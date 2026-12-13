@@ -1,0 +1,278 @@
+import { useEffect, useRef, useState } from 'react';
+import type { MentorTipAction, PrayerMode } from './types';
+import { AppStoreProvider, useAppStore } from './store';
+import {
+  dispatchRegisteredBackHandler,
+  minimizeOrExitNativeApp,
+  subscribeNativeBackButton,
+} from './services/nativeBridge';
+import {
+  countEnabledReminderSlots,
+  useReminderScheduler,
+} from './utils/reminders';
+import { AppShell, type AppTab } from './components/layout/AppShell';
+import { OnboardingFlow } from './components/onboarding/OnboardingFlow';
+import { SettingsSheet } from './components/settings/SettingsSheet';
+import { RemindersSheet } from './components/settings/RemindersSheet';
+import { ModeSelectorSheet } from './components/mode/ModeSelectorSheet';
+import { HowToUseModal } from './components/guide/HowToUseModal';
+import { TodayPage, type SessionLaunchRequest } from './pages/TodayPage';
+import { PrayerFlowPage } from './pages/PrayerFlowPage';
+import { SoulPage } from './pages/SoulPage';
+import { CommunionPage } from './pages/CommunionPage';
+import { CommemorationPage } from './pages/CommemorationPage';
+import { SchoolPage, type SchoolTab } from './pages/SchoolPage';
+
+const TAB_TITLES: Record<AppTab, string> = {
+  today: 'Молитвослов',
+  soul: 'Для души',
+  communion: 'Причастие',
+  commemoration: 'Помянник',
+};
+
+function isRegularMode(mode: PrayerMode): boolean {
+  return (
+    mode === 'first_steps' || mode === 'living_rhythm' || mode === 'deep_rhythm'
+  );
+}
+
+function AppContent() {
+  const { state, dispatch } = useAppStore();
+  const [activeTab, setActiveTab] = useState<AppTab>('today');
+  const [soulEntryHint, setSoulEntryHint] = useState<
+    'help_now' | 'everyday' | null
+  >(null);
+  const [activeSession, setActiveSession] = useState<SessionLaunchRequest | null>(
+    null,
+  );
+  const [isSchoolOpen, setIsSchoolOpen] = useState(false);
+  const [schoolInitialTab, setSchoolInitialTab] = useState<SchoolTab>('tips');
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isRemindersOpen, setIsRemindersOpen] = useState(false);
+  const [isModeSheetOpen, setIsModeSheetOpen] = useState(false);
+  const [isGuideOpen, setIsGuideOpen] = useState(false);
+  const [lastRegularMode, setLastRegularMode] = useState<PrayerMode>(() =>
+    isRegularMode(state.preferences.prayerMode)
+      ? state.preferences.prayerMode
+      : 'first_steps',
+  );
+
+  useReminderScheduler(state.preferences.reminders);
+
+  useEffect(() => {
+    if (isRegularMode(state.preferences.prayerMode)) {
+      setLastRegularMode(state.preferences.prayerMode);
+    }
+  }, [state.preferences.prayerMode]);
+
+  const backStateRef = useRef({
+    isSettingsOpen,
+    isRemindersOpen,
+    isModeSheetOpen,
+    isGuideOpen,
+    hasActiveSession: Boolean(activeSession),
+    isSchoolOpen,
+    activeTab,
+  });
+  backStateRef.current = {
+    isSettingsOpen,
+    isRemindersOpen,
+    isModeSheetOpen,
+    isGuideOpen,
+    hasActiveSession: Boolean(activeSession),
+    isSchoolOpen,
+    activeTab,
+  };
+
+  useEffect(() => {
+    return subscribeNativeBackButton(() => {
+      // 1. Сначала закрываем самый верхний открытый BottomSheet или вложенную читалку
+      // (SettingsSheet, RemindersSheet, ChurchCalendarSheet, ModeSelectorSheet,
+      // HowToUseModal, GlossaryEntrySheet, чтение псалма/акафиста/канона/памятки)
+      if (dispatchRegisteredBackHandler()) {
+        return;
+      }
+
+      const current = backStateRef.current;
+
+      // 2. Резервная проверка верхнеуровневых модальных окон
+      if (current.isSettingsOpen) {
+        setIsSettingsOpen(false);
+        return;
+      }
+      if (current.isRemindersOpen) {
+        setIsRemindersOpen(false);
+        return;
+      }
+      if (current.isModeSheetOpen) {
+        setIsModeSheetOpen(false);
+        return;
+      }
+      if (current.isGuideOpen) {
+        setIsGuideOpen(false);
+        return;
+      }
+
+      // 3. Возврат из экрана молитвы или Школы молитвы
+      if (current.hasActiveSession) {
+        setActiveSession(null);
+        return;
+      }
+      if (current.isSchoolOpen) {
+        setIsSchoolOpen(false);
+        return;
+      }
+
+      // 4. Возврат на главную вкладку «Сегодня»
+      if (current.activeTab !== 'today') {
+        setSoulEntryHint(null);
+        setActiveTab('today');
+        return;
+      }
+
+      // 5. На главном экране «Сегодня» мягко сворачиваем приложение
+      void minimizeOrExitNativeApp();
+    });
+  }, []);
+
+  const handleOpenSchoolTab = (tab: SchoolTab) => {
+    setSchoolInitialTab(tab);
+    setIsSchoolOpen(true);
+  };
+
+  const handleMentorAction = (action: MentorTipAction) => {
+    switch (action.type) {
+      case 'switch_mode':
+        dispatch({
+          type: 'SET_PRAYER_MODE',
+          mode: action.mode,
+          syncSilenceDefaults: true,
+        });
+        setIsSchoolOpen(false);
+        setActiveTab('today');
+        break;
+
+      case 'enable_timer':
+        dispatch({ type: 'SET_READING_STYLE', style: 'by_timer' });
+        setIsSchoolOpen(false);
+        setActiveTab('today');
+        break;
+
+      case 'open_everyday_prayers':
+        setIsSchoolOpen(false);
+        setSoulEntryHint('everyday');
+        setActiveTab('soul');
+        break;
+
+      case 'open_commemoration':
+        setIsSchoolOpen(false);
+        setActiveTab('commemoration');
+        break;
+
+      case 'open_reminders':
+        setIsSchoolOpen(false);
+        setIsRemindersOpen(true);
+        break;
+    }
+  };
+
+  if (!state.preferences.hasCompletedOnboarding) {
+    return <OnboardingFlow />;
+  }
+
+  if (activeSession) {
+    return (
+      <PrayerFlowPage
+        session={activeSession}
+        onBack={() => setActiveSession(null)}
+      />
+    );
+  }
+
+  if (isSchoolOpen) {
+    return (
+      <SchoolPage
+        initialTab={schoolInitialTab}
+        onBack={() => setIsSchoolOpen(false)}
+        onMentorAction={handleMentorAction}
+      />
+    );
+  }
+
+  const handleTabChange = (tab: AppTab) => {
+    if (tab !== 'soul') {
+      setSoulEntryHint(null);
+    }
+    setActiveTab(tab);
+  };
+
+  const remindersActive =
+    state.preferences.reminders.enabled &&
+    countEnabledReminderSlots(state.preferences.reminders) > 0;
+
+  return (
+    <>
+      <AppShell
+        activeTab={activeTab}
+        onTabChange={handleTabChange}
+        onOpenSettings={() => setIsSettingsOpen(true)}
+        onOpenReminders={() => setIsRemindersOpen(true)}
+        remindersActive={remindersActive}
+        headerTitle={TAB_TITLES[activeTab]}
+      >
+        {activeTab === 'today' && (
+          <TodayPage
+            lastRegularMode={lastRegularMode}
+            onOpenModeSelector={() => setIsModeSheetOpen(true)}
+            onStartSession={(request) => setActiveSession(request)}
+            onGoToSoulHelp={() => {
+              setSoulEntryHint('help_now');
+              setActiveTab('soul');
+            }}
+            onOpenGuide={() => setIsGuideOpen(true)}
+            onOpenSchoolTab={handleOpenSchoolTab}
+            onMentorAction={handleMentorAction}
+          />
+        )}
+
+        {activeTab === 'soul' && <SoulPage entryHint={soulEntryHint} />}
+        {activeTab === 'communion' && <CommunionPage />}
+        {activeTab === 'commemoration' && <CommemorationPage />}
+      </AppShell>
+
+      <ModeSelectorSheet
+        open={isModeSheetOpen}
+        onClose={() => setIsModeSheetOpen(false)}
+      />
+
+      <SettingsSheet
+        open={isSettingsOpen}
+        onClose={() => setIsSettingsOpen(false)}
+        onOpenReminders={() => setIsRemindersOpen(true)}
+        onOpenGuide={() => setIsGuideOpen(true)}
+        onOpenSchool={() => handleOpenSchoolTab('tips')}
+        onReplayOnboarding={() =>
+          dispatch({
+            type: 'UPDATE_PREFERENCES',
+            patch: { hasCompletedOnboarding: false },
+          })
+        }
+      />
+
+      <RemindersSheet
+        open={isRemindersOpen}
+        onClose={() => setIsRemindersOpen(false)}
+      />
+
+      <HowToUseModal open={isGuideOpen} onClose={() => setIsGuideOpen(false)} />
+    </>
+  );
+}
+
+export default function App() {
+  return (
+    <AppStoreProvider>
+      <AppContent />
+    </AppStoreProvider>
+  );
+}

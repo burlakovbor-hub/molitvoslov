@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Монохромная иконка для системных уведомлений Android (белый силуэт на прозрачном фоне).
+     Android автоматически окрашивает её в цвет iconColor (#9A6B38) из capacitor.config.ts. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Вертикальная основа -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M12,3.5L12,20.5"
+        android:strokeWidth="1.9"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round" />
+    <!-- Средняя перекладина -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M7.4,9.2L16.6,9.2"
+        android:strokeWidth="1.9"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round" />
+    <!-- Верхняя перекладина -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M9.4,5.9L14.6,5.9"
+        android:strokeWidth="1.4"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round" />
+    <!-- Нижняя наклонная перекладина -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M9.7,16.5L14.3,18.2"
+        android:strokeWidth="1.4"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round" />
+</vector>
