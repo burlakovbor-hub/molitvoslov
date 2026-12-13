@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { DailyScripture, GlossaryEntry, PrayerFlowStepType } from '../types';
+import type { DailyScripture, PrayerFlowStepType } from '../types';
 import { resolveDemoSession } from '../data/prayerFlowDemo';
 import { resolveReadingsForDateAsync } from '../services/bibleLoader';
 import { PRAYER_MODE_META, useAppStore } from '../store';
 import { DAILY_SLOT_LABELS } from '../utils/dayContext';
 import type { SessionLaunchRequest } from './TodayPage';
 import { Button, ChevronLeftIcon, ChevronRightIcon } from '../components/ui';
-import { GlossaryEntrySheet } from '../components/prayer/GlossaryEntrySheet';
 import {
   PrayerReadingHeader,
   type PrayerViewMode,
@@ -43,14 +42,12 @@ const STEP_LABELS: Record<PrayerFlowStepType, string> = {
 export function PrayerFlowPage({ session, onBack }: PrayerFlowPageProps) {
   const { state, dispatch } = useAppStore();
   const {
-    language,
     readingStyle,
     timerConfig,
     openingSilenceSec,
     closingSilenceSec,
     showBreathFormatting,
     showPastoralRemarks,
-    highlightCslGlossaryWords,
   } = state.preferences;
 
   const resolved = useMemo(() => resolveDemoSession(session), [session]);
@@ -59,8 +56,6 @@ export function PrayerFlowPage({ session, onBack }: PrayerFlowPageProps) {
 
   const [viewMode, setViewMode] = useState<PrayerViewMode>('steps');
   const [stepIndex, setStepIndex] = useState(0);
-  const [selectedGlossaryEntry, setSelectedGlossaryEntry] =
-    useState<GlossaryEntry | null>(null);
   const [isReadingSettingsOpen, setIsReadingSettingsOpen] = useState(false);
   const [intercessionMarked, setIntercessionMarked] = useState(false);
   const [asyncReadings, setAsyncReadings] = useState<{
@@ -160,23 +155,14 @@ export function PrayerFlowPage({ session, onBack }: PrayerFlowPageProps) {
         );
 
       case 'act_of_offering':
-        return (
-          <ActOfOfferingStep
-            prompt={resolved.offeringPrompt}
-            onSavedAndAdvance={viewMode === 'steps' ? goNextStep : undefined}
-          />
-        );
+        return <ActOfOfferingStep prompt={resolved.offeringPrompt} />;
 
       case 'prayers_and_psalms':
         return (
           <PrayersAndPsalmsStep
             items={resolved.resolvedItems}
-            language={language}
             showBreathFormatting={showBreathFormatting}
             showPastoralRemarks={showPastoralRemarks}
-            highlightCslGlossaryWords={highlightCslGlossaryWords}
-            glossary={resolved.glossary}
-            onSelectGlossaryEntry={setSelectedGlossaryEntry}
           />
         );
 
@@ -196,12 +182,8 @@ export function PrayerFlowPage({ session, onBack }: PrayerFlowPageProps) {
           <DailyScriptureStep
             scripture={primaryScripture}
             secondaryScripture={secondaryScripture}
-            language={language}
             showBreathFormatting={showBreathFormatting}
             showPastoralRemarks={showPastoralRemarks}
-            highlightCslGlossaryWords={highlightCslGlossaryWords}
-            glossary={resolved.glossary}
-            onSelectGlossaryEntry={setSelectedGlossaryEntry}
           />
         ) : null;
       }
@@ -237,13 +219,11 @@ export function PrayerFlowPage({ session, onBack }: PrayerFlowPageProps) {
     <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col bg-[var(--bg-canvas)] sm:border-x sm:border-[var(--border-soft)]">
       <PrayerReadingHeader
         title={sessionTitle}
-        language={language}
         viewMode={viewMode}
         stepIndex={stepIndex}
         totalSteps={resolved.steps.length}
         currentStepLabel={STEP_LABELS[currentStep]}
         onBack={onBack}
-        onToggleLanguage={() => dispatch({ type: 'TOGGLE_LANGUAGE' })}
         onChangeViewMode={(nextMode) => {
           setViewMode(nextMode);
           window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -304,11 +284,6 @@ export function PrayerFlowPage({ session, onBack }: PrayerFlowPageProps) {
           </div>
         </footer>
       )}
-
-      <GlossaryEntrySheet
-        entry={selectedGlossaryEntry}
-        onClose={() => setSelectedGlossaryEntry(null)}
-      />
 
       <ReadingSettingsSheet
         open={isReadingSettingsOpen}

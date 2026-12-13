@@ -143,7 +143,7 @@ export function SettingsSheet({
       dispatch({ type: 'RESTORE_APP_STATE', state: parsed.state });
       setBackupFeedback({
         tone: 'ok',
-        text: `Данные восстановлены (помянник: ${parsed.summary.commemorationsCount}, заметок: ${parsed.summary.notesCount}).`,
+        text: `Данные восстановлены (имён в помяннике: ${parsed.summary.commemorationsCount}).`,
       });
     } catch {
       setBackupFeedback({
@@ -438,7 +438,7 @@ export function SettingsSheet({
           </div>
 
           <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-            Помянник, заметки, черновик к исповеди и настройки хранятся только на
+            Помянник, черновик к исповеди и настройки хранятся только на
             вашем устройстве. Сохраните копию перед сменой телефона или очисткой
             браузера.
           </p>

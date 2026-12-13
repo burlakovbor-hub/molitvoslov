@@ -8,9 +8,18 @@ import type {
 } from '../types';
 import type { SchoolTab } from './SchoolPage';
 import { PRAYER_MODE_META, useAppStore } from '../store';
+import {
+  AMVROSY_SAYINGS,
+  AMVROSY_TOPIC_LABELS,
+  getDailyAmvrosyIndex,
+} from '../data/amvrosySayings';
 import { getDayContext, getTimeOfDayInfo, HOUR_DETAILS } from '../utils/dayContext';
 import { MentorTipCard } from '../components/mentor/MentorTipCard';
 import { ChurchCalendarSheet } from '../components/calendar/ChurchCalendarSheet';
+import {
+  SectionGuideCard,
+  SectionGuideTrigger,
+} from '../components/guide/SectionGuideCard';
 import {
   Badge,
   Button,
@@ -22,6 +31,7 @@ import {
   FeatherIcon,
   HelpCircleIcon,
   MoonIcon,
+  RotateCcwIcon,
   ShieldHeartIcon,
   SunriseIcon,
   TimerIcon,
@@ -40,6 +50,7 @@ interface TodayPageProps {
   onOpenModeSelector: () => void;
   onStartSession: (request: SessionLaunchRequest) => void;
   onGoToSoulHelp: () => void;
+  onOpenAmvrosySayings: () => void;
   onOpenGuide: () => void;
   onOpenSchoolTab: (tab: SchoolTab) => void;
   onMentorAction: (action: MentorTipAction) => void;
@@ -50,6 +61,7 @@ export function TodayPage({
   onOpenModeSelector,
   onStartSession,
   onGoToSoulHelp,
+  onOpenAmvrosySayings,
   onOpenGuide,
   onOpenSchoolTab,
   onMentorAction,
@@ -62,6 +74,12 @@ export function TodayPage({
     'hour_3' | 'hour_6' | 'hour_9'
   >('hour_6');
   const [isCalendarSheetOpen, setIsCalendarSheetOpen] = useState(false);
+  const [amvrosyIndex, setAmvrosyIndex] = useState<number>(() =>
+    getDailyAmvrosyIndex(),
+  );
+
+  const activeAmvrosySaying =
+    AMVROSY_SAYINGS[amvrosyIndex % AMVROSY_SAYINGS.length];
 
   const timeInfo = getTimeOfDayInfo();
   const dayContext = getDayContext(liturgicalContextOverride);
@@ -134,9 +152,15 @@ export function TodayPage({
           </div>
         </div>
 
-        <h1 className="font-serif text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
-          {timeInfo.greeting}
-        </h1>
+        <div className="flex items-center gap-2">
+          <h1 className="font-serif text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+            {timeInfo.greeting}
+          </h1>
+          <SectionGuideTrigger
+            id="today"
+            label="О чём этот Молитвенник"
+          />
+        </div>
 
         <button
           type="button"
@@ -147,6 +171,12 @@ export function TodayPage({
           <ChevronRightIcon className="h-3.5 w-3.5 shrink-0" />
         </button>
       </section>
+
+      <SectionGuideCard
+        id="today"
+        title="О чём этот Молитвенник (и почему он не расслабляет)"
+        body="Прочитать двадцать страниц привычного текста на автопилоте легко, а простоять хотя бы пять минут перед Богом с живым, нерассеянным сердцем — труднее и глубже. Этот Молитвенник не отменяет храмовые молитвословы. Он помогает выйти из механической вычитки, услышать живое слово Писания и снова почувствовать молитву как настоящий разговор с Богом."
+      />
 
       <section aria-label="Текущая мера молитвы" className="space-y-2.5">
         <Card tone={isSpecialMode ? 'crisis' : 'default'} padding="md">
@@ -423,18 +453,18 @@ export function TodayPage({
                   </div>
                   <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
                     {prayerMode === 'deep_rhythm'
-                      ? 'Углублённое утреннее правило с молитвами свт. Василия Великого и Псалтирью.'
-                      : 'Устойчивое утреннее правило на 7-дневном цикле.'}
+                      ? 'Углублённое библейское утро: два псалма, библейская молитва, Символ веры и Писание.'
+                      : 'Живое библейское утро на 7-дневном цикле.'}
                   </p>
                   <p className="text-[11px] text-[var(--text-muted)]">
                     {prayerMode === 'deep_rhythm'
-                      ? 'Тишина · Псалтирь · Молитвы свт. Василия · Писание · Помянник'
-                      : 'Тишина · Псалмы · Утренние молитвы · Писание · Помянник'}
+                      ? 'Тишина · 2 псалма · Библейская молитва · Символ веры · Писание'
+                      : 'Тишина · Псалом · Библейская молитва · Писание · Помянник'}
                   </p>
                 </div>
                 <div className="flex flex-col items-end gap-2 shrink-0">
                   {renderDurationBadge(
-                    prayerMode === 'deep_rhythm' ? '20–30 мин' : '10–15 мин',
+                    prayerMode === 'deep_rhythm' ? '20–25 мин' : '10–15 мин',
                   )}
                   <ChevronRightIcon className="h-4 w-4 text-[var(--text-muted)]" />
                 </div>
@@ -519,18 +549,18 @@ export function TodayPage({
                   </div>
                   <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
                     {prayerMode === 'deep_rhythm'
-                      ? 'Полный вечерний ритм с молитвами свт. Иоанна Златоуста и тихим подведением дня.'
-                      : 'Вечерние молитвы, испытание совести и благодарность.'}
+                      ? 'Глубокий вечер с Псалтирью, Первосвященнической молитвой Христа (Ин. 17) и тишиной.'
+                      : 'Вечерний псалом, библейская молитва, благодарность и мирный сон.'}
                   </p>
                   <p className="text-[11px] text-[var(--text-muted)]">
                     {prayerMode === 'deep_rhythm'
-                      ? 'Тишина · Псалтирь · Молитвы свт. Иоанна · Помянник'
-                      : 'Тишина · Псалмы · Вечерние молитвы · Помянник'}
+                      ? 'Тишина · 2 псалма · Ин. 17 · Писание · Помянник'
+                      : 'Тишина · Псалом · Библейская молитва · Писание · Помянник'}
                   </p>
                 </div>
                 <div className="flex flex-col items-end gap-2 shrink-0">
                   {renderDurationBadge(
-                    prayerMode === 'deep_rhythm' ? '20–30 мин' : '10–15 мин',
+                    prayerMode === 'deep_rhythm' ? '20–25 мин' : '10–15 мин',
                   )}
                   <ChevronRightIcon className="h-4 w-4 text-[var(--text-muted)]" />
                 </div>
@@ -538,6 +568,47 @@ export function TodayPage({
             </Card>
           </div>
         )}
+      </section>
+
+      <section aria-label="Слово дня прп. Амвросия Оптинского">
+        <Card tone="ochre" padding="md">
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-[11px] font-medium uppercase tracking-wider text-[var(--accent-ochre)]">
+                Слово дня · прп. Амвросий Оптинский
+              </p>
+              <Badge tone="neutral">
+                {AMVROSY_TOPIC_LABELS[activeAmvrosySaying.topic]}
+              </Badge>
+            </div>
+
+            <blockquote className="font-serif text-[0.95rem] italic leading-relaxed text-[var(--text-primary)]">
+              «{activeAmvrosySaying.text}»
+            </blockquote>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-soft)]/80 pt-2.5">
+              <button
+                type="button"
+                onClick={() =>
+                  setAmvrosyIndex((prev) => (prev + 1) % AMVROSY_SAYINGS.length)
+                }
+                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-soft)] bg-[var(--bg-card)] px-3 py-1 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] cursor-pointer"
+              >
+                <RotateCcwIcon className="h-3.5 w-3.5 text-[var(--accent-ochre)]" />
+                Другое слово
+              </button>
+
+              <button
+                type="button"
+                onClick={onOpenAmvrosySayings}
+                className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-ochre)] hover:underline cursor-pointer"
+              >
+                <span>Все изречения</span>
+                <ChevronRightIcon className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+        </Card>
       </section>
 
       <section aria-label="Совет наставника">
@@ -614,7 +685,7 @@ export function TodayPage({
         >
           <span className="flex items-center gap-2.5 text-xs font-medium text-[var(--text-secondary)]">
             <HelpCircleIcon className="h-4 w-4 text-[var(--accent-ochre)]" />
-            Как пользоваться молитвословом и выбирать ритм
+            Как пользоваться Молитвенником и выбирать ритм
           </span>
           <ChevronRightIcon className="h-4 w-4 text-[var(--text-muted)]" />
         </button>

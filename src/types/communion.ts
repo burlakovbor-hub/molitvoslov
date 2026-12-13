@@ -1,71 +1,35 @@
-import type { BilingualString, PastoralRemark, PrayerStanza } from './prayer';
+import type { LocalizedString, PastoralRemark, PrayerStanza } from './prayer';
 
 /**
- * Уровень подготовки ко Причастию:
- * - short_frequent — краткий (без канонов, 4 молитвы из круга + Пс. 22)
- * - full_meaningful — полный (без канонов, 9 молитв из круга + Пс. 22, 23, 115)
- * - extended_with_canons — основательный с одним чередующимся Каноном ко Святому Причащению
+ * Два спокойных ритма подготовки ко Святому Причащению:
+ * - quiet_encounter — «Тихая встреча» (~10 мин)
+ * - deep_encounter — «Глубокая встреча» (~20 мин)
  */
-export type CommunionPrepLevel =
-  | 'short_frequent'
-  | 'full_meaningful'
-  | 'extended_with_canons';
+export type CommunionPrepLevel = 'quiet_encounter' | 'deep_encounter';
 
-export type CanonId = 'communion_main' | 'communion_alt';
-
-export interface CanonOde {
-  odeNumber: 1 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
-  heading: BilingualString;
-  irmos: PrayerStanza;
-  refrain: BilingualString;
-  troparia: PrayerStanza[];
-  afterOde?: {
-    heading: BilingualString;
-    stanzas: PrayerStanza[];
-  };
-}
-
-export interface CommunionCanon {
-  id: CanonId;
-  title: BilingualString;
-  subtitle: string;
-  toneLabel: BilingualString;
-  authorOrOrigin: string;
-  introRemark?: PastoralRemark;
-  odes: CanonOde[];
-  kontakion: PrayerStanza;
-  ikos: PrayerStanza;
-  closingPrayer?: PrayerStanza;
-  estimatedMinutes: number;
-}
-
-export interface CommunionPrayerCircle {
-  index: number;
+export interface CommunionEncounterGospel {
+  id: string;
+  shortLabel: string;
   title: string;
-  theme: string;
-  shortPrayerIds: string[];
-  fullPrayerIds: string[];
+  reference: string;
+  bookTitle: string;
+  beforeChaliceNote: string;
+  stanzas: PrayerStanza[];
 }
 
 export interface CommunionPsalmRef {
   psalmId: string;
-  verseRange?: [number, number];
   note?: string;
 }
 
-/** Правило ко Причастию: каноны (на 3-м уровне) + Псалтирь + Последование (молитвы). */
+/** Ритм подготовки ко Причастию как живой Встречи. */
 export interface CommunionPrepRule {
   level: CommunionPrepLevel;
   title: string;
   subtitle: string;
-  whoIsItFor: string;
-  estimatedMinutes: {
-    min: number;
-    max: number;
-  };
+  estimatedMinutes: number;
   pastoralNote: PastoralRemark;
-  openingQuoteId: string;
-  canonIds?: CanonId[];
+  psalmHint: string;
   psalmRefs: CommunionPsalmRef[];
   prayerIds: string[];
 }
@@ -99,10 +63,10 @@ export interface ConfessionDraft {
   updatedAt: string | null;
 }
 
-/** Вкладка благодарственных молитв по Святом Причащении. */
+/** Вкладка благодарственных молитв после Святого Причащения. */
 export interface CommunionThanksgiving {
   id: string;
-  title: BilingualString;
+  title: LocalizedString;
   introRemark?: PastoralRemark;
   prayerIds: string[];
   estimatedMinutes: {

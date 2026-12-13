@@ -1,4 +1,3 @@
-import type { Language } from '../../types';
 import {
   ChevronLeftIcon,
   LayersIcon,
@@ -10,26 +9,22 @@ export type PrayerViewMode = 'steps' | 'scroll';
 
 interface PrayerReadingHeaderProps {
   title: string;
-  language: Language;
   viewMode: PrayerViewMode;
   stepIndex: number;
   totalSteps: number;
   currentStepLabel: string;
   onBack: () => void;
-  onToggleLanguage: () => void;
   onChangeViewMode: (mode: PrayerViewMode) => void;
   onOpenSettings: () => void;
 }
 
 export function PrayerReadingHeader({
   title,
-  language,
   viewMode,
   stepIndex,
   totalSteps,
   currentStepLabel,
   onBack,
-  onToggleLanguage,
   onChangeViewMode,
   onOpenSettings,
 }: PrayerReadingHeaderProps) {
@@ -67,7 +62,7 @@ export function PrayerReadingHeader({
               ].join(' ')}
             >
               <LayersIcon className="h-3.5 w-3.5" />
-              <span className="hidden xs:inline">По шагам</span>
+              <span>По шагам</span>
             </button>
             <button
               type="button"
@@ -82,36 +77,9 @@ export function PrayerReadingHeader({
               ].join(' ')}
             >
               <ScrollTextIcon className="h-3.5 w-3.5" />
-              <span className="hidden xs:inline">Лентой</span>
+              <span>Лентой</span>
             </button>
           </div>
-
-          <button
-            type="button"
-            onClick={onToggleLanguage}
-            aria-label="Переключить язык: Рус / ЦСЯ"
-            className="inline-flex h-8 items-center gap-1 rounded-full border border-[var(--border-soft)] bg-[var(--bg-card)] px-2.5 text-[11px] font-medium cursor-pointer"
-          >
-            <span
-              className={
-                language === 'ru'
-                  ? 'font-semibold text-[var(--accent-ochre)]'
-                  : 'text-[var(--text-muted)]'
-              }
-            >
-              Рус
-            </span>
-            <span className="text-[var(--border-strong)]">/</span>
-            <span
-              className={
-                language === 'csl'
-                  ? 'font-semibold text-[var(--accent-ochre)]'
-                  : 'text-[var(--text-muted)]'
-              }
-            >
-              ЦСЯ
-            </span>
-          </button>
 
           <button
             type="button"

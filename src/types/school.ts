@@ -4,8 +4,7 @@ export type SchoolArticleCategory =
   | 'getting_started'
   | 'choosing_rhythm'
   | 'prayer_practice'
-  | 'hard_times'
-  | 'csl_guide';
+  | 'hard_times';
 
 export interface SchoolArticleSection {
   heading?: string;

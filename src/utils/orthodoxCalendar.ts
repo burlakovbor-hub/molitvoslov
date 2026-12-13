@@ -21,6 +21,12 @@ interface FixedFeastMeta {
 }
 
 const FIXED_FEASTS: Record<string, FixedFeastMeta> = {
+  '01-06': {
+    title: 'Навечерие Рождества Христова (Рождественский сочельник)',
+    shortTitle: 'Рождественский сочельник',
+    lectionaryKey: 'feast:01-06',
+    strictFast: true,
+  },
   '01-07': {
     title: 'Рождество Господа Бога и Спаса нашего Иисуса Христа',
     shortTitle: 'Рождество Христово',
@@ -28,8 +34,14 @@ const FIXED_FEASTS: Record<string, FixedFeastMeta> = {
   },
   '01-14': {
     title: 'Обрезание Господне и память свт. Василия Великого',
-    shortTitle: 'Обрезание Господне',
+    shortTitle: 'Обрезание Господне и свт. Василий Великий',
     lectionaryKey: 'feast:01-14',
+  },
+  '01-18': {
+    title: 'Навечерие Богоявления (Крещенский сочельник)',
+    shortTitle: 'Крещенский сочельник',
+    lectionaryKey: 'feast:01-18',
+    strictFast: true,
   },
   '01-19': {
     title: 'Святое Богоявление. Крещение Господне',
@@ -82,7 +94,58 @@ const FIXED_FEASTS: Record<string, FixedFeastMeta> = {
     shortTitle: 'Введение во храм Богородицы',
     lectionaryKey: 'feast:12-04',
   },
+  '12-19': {
+    title: 'Святитель Николай, архиепископ Мир Ликийских, чудотворец',
+    shortTitle: 'Свт. Николай Чудотворец',
+    lectionaryKey: 'feast:12-19',
+  },
 };
+
+function getSeasonalWinterSunday(
+  month: number,
+  day: number,
+  dow: DayOfWeek,
+): FixedFeastMeta | null {
+  if (dow !== 'sun') return null;
+
+  // Неделя святых праотец: воскресенье между 24 и 30 декабря (н.ст.)
+  if (month === 12 && day >= 24 && day <= 30) {
+    return {
+      title: 'Неделя святых праотец',
+      shortTitle: 'Неделя святых праотец',
+      lectionaryKey: 'winter:forefathers',
+    };
+  }
+
+  // Неделя перед Рождеством Христовым, святых отец: воскресенье между 31 декабря и 6 января (н.ст.)
+  if ((month === 12 && day === 31) || (month === 1 && day >= 1 && day <= 6)) {
+    return {
+      title: 'Неделя перед Рождеством Христовым, святых отец',
+      shortTitle: 'Неделя святых отец',
+      lectionaryKey: 'winter:fathers',
+    };
+  }
+
+  // Неделя по Рождестве Христовом: воскресенье между 8 и 13 января (н.ст.)
+  if (month === 1 && day >= 8 && day <= 13) {
+    return {
+      title: 'Неделя по Рождестве Христовом (прав. Иосифа, Давида царя и Иакова)',
+      shortTitle: 'Неделя по Рождестве',
+      lectionaryKey: 'winter:post-nativity',
+    };
+  }
+
+  // Неделя перед Богоявлением: воскресенье между 15 и 17 января (н.ст.)
+  if (month === 1 && day >= 15 && day <= 17) {
+    return {
+      title: 'Неделя перед Богоявлением',
+      shortTitle: 'Неделя перед Богоявлением',
+      lectionaryKey: 'winter:pre-theophany',
+    };
+  }
+
+  return null;
+}
 
 const JS_DAY_TO_DOW: DayOfWeek[] = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 
@@ -293,6 +356,9 @@ export function getOrthodoxDayInfo(date: Date = new Date()): OrthodoxDayInfo {
   const daysFromPascha = diffDaysUtc(date, effectivePascha);
 
   const fixedFeast = FIXED_FEASTS[monthDayKey];
+  const seasonalWinterSunday = !fixedFeast
+    ? getSeasonalWinterSunday(month, day, dow)
+    : null;
   const movable = describeMovableDay(daysFromPascha, dow);
 
   // Определение сплошных седмиц (нет поста в среду и пятницу)
@@ -354,10 +420,13 @@ export function getOrthodoxDayInfo(date: Date = new Date()): OrthodoxDayInfo {
     fastLabel = 'Постный день';
   }
 
-  const feastTitle = fixedFeast?.title ?? movable.movableFeast;
+  const feastTitle =
+    fixedFeast?.title ?? seasonalWinterSunday?.title ?? movable.movableFeast;
   const liturgicalTitle = fixedFeast
     ? `${fixedFeast.shortTitle} · ${movable.title}`
-    : movable.title;
+    : seasonalWinterSunday
+      ? `${seasonalWinterSunday.shortTitle} · ${movable.title}`
+      : movable.title;
 
   let season: LiturgicalSeason;
   if (isBrightWeek) {
@@ -382,7 +451,9 @@ export function getOrthodoxDayInfo(date: Date = new Date()): OrthodoxDayInfo {
 
   const lectionaryKey = fixedFeast
     ? fixedFeast.lectionaryKey
-    : `pascha:${daysFromPascha}`;
+    : seasonalWinterSunday
+      ? seasonalWinterSunday.lectionaryKey
+      : `pascha:${daysFromPascha}`;
 
   return {
     dateKey,

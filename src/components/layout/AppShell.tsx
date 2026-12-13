@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import { useAppStore } from '../../store';
 import {
   BellIcon,
+  BloomingCrossIcon,
   ChaliceIcon,
   HeartIcon,
   SlidersIcon,
@@ -41,46 +41,19 @@ export function AppShell({
   headerTitle,
   children,
 }: AppShellProps) {
-  const { state, dispatch } = useAppStore();
-  const language = state.preferences.language;
-
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col bg-[var(--bg-canvas)] sm:border-x sm:border-[var(--border-soft)]">
       <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-[var(--border-soft)] bg-[var(--bg-canvas)]/92 px-4 py-3 backdrop-blur-md">
-        <div className="min-w-0">
+        <div className="flex min-w-0 items-center gap-2">
+          {activeTab === 'today' && (
+            <BloomingCrossIcon className="h-5 w-5 shrink-0 text-[var(--accent-ochre)]" />
+          )}
           <p className="truncate font-serif text-lg font-semibold text-[var(--text-primary)]">
             {headerTitle}
           </p>
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
-          <button
-            type="button"
-            onClick={() => dispatch({ type: 'TOGGLE_LANGUAGE' })}
-            aria-label="Переключить язык молитв: русский или церковнославянский"
-            className="inline-flex h-9 items-center gap-1 rounded-full border border-[var(--border-soft)] bg-[var(--bg-card)] px-3 text-xs font-medium transition-colors hover:border-[var(--border-strong)] cursor-pointer"
-          >
-            <span
-              className={
-                language === 'ru'
-                  ? 'font-semibold text-[var(--accent-ochre)]'
-                  : 'text-[var(--text-muted)]'
-              }
-            >
-              Рус
-            </span>
-            <span className="text-[var(--border-strong)]">/</span>
-            <span
-              className={
-                language === 'csl'
-                  ? 'font-semibold text-[var(--accent-ochre)]'
-                  : 'text-[var(--text-muted)]'
-              }
-            >
-              ЦСЯ
-            </span>
-          </button>
-
           {activeTab === 'today' && onOpenReminders && (
             <button
               type="button"

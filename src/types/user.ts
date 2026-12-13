@@ -1,7 +1,6 @@
 import type { CommunionPrepLevel, ConfessionDraft } from './communion';
 import type { AkathistId } from './soul';
 import type {
-  Language,
   LiturgicalSeason,
   PrayerMode,
   ReadingStyle,
@@ -63,7 +62,6 @@ export interface ReminderPreferences {
 }
 
 export interface UserPreferences {
-  language: Language;
   prayerMode: PrayerMode;
   readingStyle: ReadingStyle;
   timerConfig: TimerPrayerConfig;
@@ -71,29 +69,12 @@ export interface UserPreferences {
   closingSilenceSec: SilenceDurationSec;
   showPastoralRemarks: boolean;
   showBreathFormatting: boolean;
-  highlightCslGlossaryWords: boolean;
   fontSize: FontSizePreference;
   theme: ThemePreference;
   liturgicalContextOverride: LiturgicalSeason | 'auto';
   communionPrepLevel: CommunionPrepLevel;
   hasCompletedOnboarding: boolean;
   reminders: ReminderPreferences;
-}
-
-export type PersonalNoteKind =
-  | 'own_words'
-  | 'scripture_reflection'
-  | 'offering_state'
-  | 'general';
-
-export interface PersonalNote {
-  id: string;
-  kind: PersonalNoteKind;
-  content: string;
-  stateTags?: string[];
-  scriptureRef?: string;
-  createdAt: string;
-  updatedAt: string;
 }
 
 /** Корневое состояние приложения, сохраняемое в localStorage. */
@@ -103,12 +84,8 @@ export interface AppState {
   commemorations: CommemorationCard[];
   commemorationSettings: CommemorationRotationSettings;
   confessionDraft: ConfessionDraft;
-  notes: PersonalNote[];
   favoritePsalmIds: string[];
   favoriteEverydayPrayerIds: string[];
   akathistPositions: Partial<Record<AkathistId, number>>;
-  communionCheckedItemIds: string[];
-  communionPrayerCircleIndex: number;
-  communionCanonOffset: number;
   completedLadderStepIds: string[];
 }

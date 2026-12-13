@@ -5,7 +5,7 @@ import type {
   PrayerModeMeta,
 } from '../types';
 
-export const APP_STATE_VERSION = 1;
+export const APP_STATE_VERSION = 3;
 export const STORAGE_KEY = 'molitvoslov_app_state_v1';
 
 export const PRAYER_MODE_META: Record<PrayerMode, PrayerModeMeta> = {
@@ -27,7 +27,7 @@ export const PRAYER_MODE_META: Record<PrayerMode, PrayerModeMeta> = {
   hard_times: {
     id: 'hard_times',
     label: 'Тяжело',
-    shortDescription: 'Кризисный режим: скорбные псалмы, акт предложения и утешение',
+    shortDescription: 'Кризисный режим: псалмы утешения, молитвы Ионы и Аввакума',
     whenToChoose:
       'Когда на душе скорбь, тревога, боль, растерянность или внутренний тупик.',
     durationMinutes: { min: 5, max: 10 },
@@ -42,7 +42,7 @@ export const PRAYER_MODE_META: Record<PrayerMode, PrayerModeMeta> = {
   first_steps: {
     id: 'first_steps',
     label: 'Первые шаги',
-    shortDescription: 'Мягкий старт: малый объём молитв, цитата и тишина',
+    shortDescription: 'Псалом или библейская молитва, Евангелие дня и «Отче наш»',
     whenToChoose:
       'Чтобы выстроить спокойную ежедневную привычку без спешки и перегрузки.',
     durationMinutes: { min: 5, max: 7 },
@@ -57,9 +57,9 @@ export const PRAYER_MODE_META: Record<PrayerMode, PrayerModeMeta> = {
   living_rhythm: {
     id: 'living_rhythm',
     label: 'Живой ритм',
-    shortDescription: 'Утро, краткие Часы (3-й, 6-й, 9-й), вечер и Писание дня',
+    shortDescription: 'Псалом дня, библейская молитва, слово святого, Писание и Часы',
     whenToChoose:
-      'Устойчивый дневной ритм для будней и воскресных дней с опорой в течение дня.',
+      'Устойчивый библейский ритм на 7 дней с Евангелием, Апостолом и опорой в течение дня.',
     durationMinutes: { min: 10, max: 15 },
     includesHours: true,
     includesScripture: true,
@@ -73,10 +73,10 @@ export const PRAYER_MODE_META: Record<PrayerMode, PrayerModeMeta> = {
     id: 'deep_rhythm',
     label: 'Глубокий ритм',
     shortDescription:
-      'Расширенные молитвы свт. Василия Великого и свт. Иоанна Златоуста, больше Псалтири, Часы и Писание',
+      'Два псалма, библейская молитва, Символ веры / Ин. 17, Писание и Часы',
     whenToChoose:
-      'Когда есть время, тишина и внутренний простор для углублённой молитвы.',
-    durationMinutes: { min: 20, max: 30 },
+      'Когда есть время, тишина и внутренний простор для глубокой библейской молитвы.',
+    durationMinutes: { min: 20, max: 25 },
     includesHours: true,
     includesScripture: true,
     includesIntercession: true,
@@ -98,7 +98,6 @@ export const COMMEMORATION_CATEGORY_LABELS: Record<CommemorationCategory, string
 export const DEFAULT_APP_STATE: AppState = {
   version: APP_STATE_VERSION,
   preferences: {
-    language: 'ru',
     prayerMode: 'first_steps',
     readingStyle: 'by_rule',
     timerConfig: {
@@ -111,11 +110,10 @@ export const DEFAULT_APP_STATE: AppState = {
     closingSilenceSec: 30,
     showPastoralRemarks: true,
     showBreathFormatting: true,
-    highlightCslGlossaryWords: true,
     fontSize: 'md',
     theme: 'warm_light',
     liturgicalContextOverride: 'auto',
-    communionPrepLevel: 'short_frequent',
+    communionPrepLevel: 'quiet_encounter',
     hasCompletedOnboarding: false,
     reminders: {
       enabled: false,
@@ -137,12 +135,8 @@ export const DEFAULT_APP_STATE: AppState = {
     freeNotes: '',
     updatedAt: null,
   },
-  notes: [],
   favoritePsalmIds: [],
   favoriteEverydayPrayerIds: [],
   akathistPositions: {},
-  communionCheckedItemIds: [],
-  communionPrayerCircleIndex: 0,
-  communionCanonOffset: 0,
   completedLadderStepIds: [],
 };

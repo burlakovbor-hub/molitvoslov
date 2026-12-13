@@ -1,229 +1,59 @@
 import type {
-  CanonId,
-  CommunionCanon,
-  CommunionPrayerCircle,
   CommunionPrepLevel,
   CommunionPrepRule,
   CommunionThanksgiving,
   ConfessionQuestion,
   ConfessionTopicCategory,
-  PrayerItem,
 } from '../types';
-import {
-  COMMUNION_PRAYERS as BASE_COMMUNION_PRAYERS,
-  THANKSGIVING_PRAYERS,
-} from './communionPrayers';
-import { COMMUNION_PRAYERS_EXTRA } from './communionPrayersExtra';
-import { canonCommunion } from './canonCommunion';
-import { canonCommunionAlt } from './canonCommunionAlt';
+import { COMMUNION_ENCOUNTER_GOSPELS } from './communionGospels';
+import { COMMUNION_PRAYERS, THANKSGIVING_PRAYERS } from './communionPrayers';
 
-export const COMMUNION_PRAYERS: Record<string, PrayerItem> = {
-  ...BASE_COMMUNION_PRAYERS,
-  ...COMMUNION_PRAYERS_EXTRA,
-};
-
-export { THANKSGIVING_PRAYERS, canonCommunion, canonCommunionAlt };
-
-export const COMMUNION_CANONS: Record<CanonId, CommunionCanon> = {
-  communion_main: canonCommunion,
-  communion_alt: canonCommunionAlt,
-};
-
-export const COMMUNION_CANON_ORDER: CanonId[] = [
-  'communion_main',
-  'communion_alt',
-];
-
-export function getActiveCommunionCanonId(
-  circleIndex: number,
-  canonOffset = 0,
-): CanonId {
-  const total = COMMUNION_CANON_ORDER.length;
-  const idx = (((Math.trunc(circleIndex) + Math.trunc(canonOffset)) % total) + total) % total;
-  return COMMUNION_CANON_ORDER[idx];
-}
-
-export const COMMUNION_ANCHOR_PRAYER_ID = 'comm-10-creed-confess';
-
-export const COMMUNION_PRAYER_ORDER: string[] = [
-  'comm-1-basil',
-  'comm-2-chrysostom',
-  'comm-3-metaphrastes',
-  'comm-4-damascene',
-  'comm-5-basil',
-  'comm-6-symeon',
-  'comm-7-chrysostom',
-  'comm-8-chrysostom',
-  'comm-9-damascene',
-  'comm-11-chrysostom-extra',
-  'comm-12-basil-extra',
-  'comm-13-symeon-extra',
-  'comm-14-ephraim',
-  'comm-15-palamas',
-  'comm-16-mark-ephesus',
-  'comm-17-ambrose',
-  'comm-18-damascene-extra',
-  'comm-19-chrysostom-short',
-  COMMUNION_ANCHOR_PRAYER_ID,
-];
-
-/**
- * Три сбалансированных круга молитв из общего пула (19 молитв),
- * чтобы правило оставалось живым и не приедалось, а объём оставался посильным.
- * Молитва «Верую, Господи, и исповедую» неизменно завершает любой набор.
- */
-export const COMMUNION_PRAYER_CIRCLES: CommunionPrayerCircle[] = [
-  {
-    index: 0,
-    title: 'Набор 1 · Классический круг',
-    theme: 'Основа Последования: святители Василий, Иоанн Златоуст и прп. Симеон',
-    shortPrayerIds: [
-      'comm-1-basil',
-      'comm-2-chrysostom',
-      'comm-6-symeon',
-      COMMUNION_ANCHOR_PRAYER_ID,
-    ],
-    fullPrayerIds: [
-      'comm-1-basil',
-      'comm-2-chrysostom',
-      'comm-3-metaphrastes',
-      'comm-4-damascene',
-      'comm-5-basil',
-      'comm-6-symeon',
-      'comm-7-chrysostom',
-      'comm-8-chrysostom',
-      COMMUNION_ANCHOR_PRAYER_ID,
-    ],
-  },
-  {
-    index: 1,
-    title: 'Набор 2 · Покаяние и врачевание',
-    theme: 'Молитвы о прощении, надежде и исцелении сердца перед Чашей',
-    shortPrayerIds: [
-      'comm-3-metaphrastes',
-      'comm-11-chrysostom-extra',
-      'comm-14-ephraim',
-      COMMUNION_ANCHOR_PRAYER_ID,
-    ],
-    fullPrayerIds: [
-      'comm-9-damascene',
-      'comm-11-chrysostom-extra',
-      'comm-12-basil-extra',
-      'comm-14-ephraim',
-      'comm-17-ambrose',
-      'comm-18-damascene-extra',
-      'comm-1-basil',
-      'comm-19-chrysostom-short',
-      COMMUNION_ANCHOR_PRAYER_ID,
-    ],
-  },
-  {
-    index: 2,
-    title: 'Набор 3 · Свет, мир и любовь',
-    theme: 'Прп. Симеон Новый Богослов, свт. Григорий Палама и свт. Марк Эфесский',
-    shortPrayerIds: [
-      'comm-4-damascene',
-      'comm-13-symeon-extra',
-      'comm-15-palamas',
-      COMMUNION_ANCHOR_PRAYER_ID,
-    ],
-    fullPrayerIds: [
-      'comm-13-symeon-extra',
-      'comm-15-palamas',
-      'comm-16-mark-ephesus',
-      'comm-2-chrysostom',
-      'comm-5-basil',
-      'comm-6-symeon',
-      'comm-12-basil-extra',
-      'comm-17-ambrose',
-      COMMUNION_ANCHOR_PRAYER_ID,
-    ],
-  },
-];
-
-export function normalizeCommunionCircleIndex(circleIndex: number): number {
-  const total = COMMUNION_PRAYER_CIRCLES.length;
-  return ((Math.trunc(circleIndex) % total) + total) % total;
-}
-
-export function getCommunionCircle(circleIndex: number): CommunionPrayerCircle {
-  return COMMUNION_PRAYER_CIRCLES[normalizeCommunionCircleIndex(circleIndex)];
-}
-
-export function getCommunionPrayerIdsForCircle(
-  level: CommunionPrepLevel,
-  circleIndex: number,
-): string[] {
-  const circle = getCommunionCircle(circleIndex);
-  return level === 'short_frequent'
-    ? circle.shortPrayerIds
-    : circle.fullPrayerIds;
-}
+export { COMMUNION_ENCOUNTER_GOSPELS, COMMUNION_PRAYERS, THANKSGIVING_PRAYERS };
 
 export const COMMUNION_PREP_RULES: Record<CommunionPrepLevel, CommunionPrepRule> = {
-  short_frequent: {
-    level: 'short_frequent',
-    title: 'Краткий (частый причастник)',
-    subtitle: 'Псалом 22 + 4 молитвы подвижного круга (без канонов)',
-    whoIsItFor:
-      'Для регулярного причащения и будней: живая, собранная молитва без перегрузки.',
-    estimatedMinutes: { min: 15, max: 20 },
+  quiet_encounter: {
+    level: 'quiet_encounter',
+    title: 'Тихая встреча',
+    subtitle: '1 Евангелие о Встрече · 1 светлый псалом · 2 ключевые молитвы · тихая пауза',
+    estimatedMinutes: 10,
     pastoralNote: {
-      id: 'comm-note-short',
-      placement: 'before',
-      tone: 'honesty',
-      text: 'Без канонов — Псалом 22 и 4 молитвы текущего круга (включая «Верую, Господи, и исповедую»). Объём остаётся компактным, а состав можно обновлять перед каждой подготовкой.',
-    },
-    openingQuoteId: 'quote-communion-prep',
-    canonIds: [],
-    psalmRefs: [
-      { psalmId: 'psalm-22', note: 'О Пастыре, Который Сам питает душу' },
-    ],
-    prayerIds: COMMUNION_PRAYER_CIRCLES[0].shortPrayerIds,
-  },
-  full_meaningful: {
-    level: 'full_meaningful',
-    title: 'Полный осмысленный',
-    subtitle: 'Псалмы 22, 23, 115 + 9 молитв подвижного круга (без канонов)',
-    whoIsItFor:
-      'Когда есть время спокойно подготовиться за 1–2 дня и прочитать каждую молитву без спешки.',
-    estimatedMinutes: { min: 30, max: 40 },
-    pastoralNote: {
-      id: 'comm-note-full',
-      placement: 'before',
-      tone: 'honesty',
-      text: 'Без канонов — Псалтирь (22, 23, 115) и 9 молитв текущего круга с отметкой прочитанного.',
-    },
-    openingQuoteId: 'quote-communion-prep',
-    canonIds: [],
-    psalmRefs: [
-      { psalmId: 'psalm-22', note: '«Господь — Пастырь мой»' },
-      { psalmId: 'psalm-23', note: '«Поднимите, врата, верхи ваши — войдёт Царь славы»' },
-      { psalmId: 'psalm-115', note: '«Чашу спасения приму»' },
-    ],
-    prayerIds: COMMUNION_PRAYER_CIRCLES[0].fullPrayerIds,
-  },
-  extended_with_canons: {
-    level: 'extended_with_canons',
-    title: 'Основательный с каноном',
-    subtitle: '1 Канон ко Причащению (чередуются 2) + Псалмы 22, 23, 115 + 9 молитв круга',
-    whoIsItFor:
-      'Для тех, кто любит длинную подготовку с одним из двух Канонов ко Святому Причащению.',
-    estimatedMinutes: { min: 40, max: 50 },
-    pastoralNote: {
-      id: 'comm-note-extended',
+      id: 'comm-note-quiet',
       placement: 'before',
       tone: 'comfort',
-      text: 'В подготовку входит один Канон ко Святому Причащению — два канона чередуются автоматически при смене набора молитв (при желании канон можно переключить вручную). Правило удобно разделить на 1–2 дня с отметками.',
+      text: 'Спокойная, собранная подготовка к Чаше — для частых причастников и тех дней, когда важно сохранить ясность и тишину сердца без перегрузки.',
     },
-    openingQuoteId: 'quote-communion-prep',
-    canonIds: ['communion_main', 'communion_alt'],
+    psalmHint: 'Выберите один светлый псалом (или прочтите оба — не спеша)',
     psalmRefs: [
       { psalmId: 'psalm-22', note: '«Господь — Пастырь мой»' },
-      { psalmId: 'psalm-23', note: '«Поднимите, врата, верхи ваши — войдёт Царь славы»' },
-      { psalmId: 'psalm-115', note: '«Чашу спасения приму»' },
+      { psalmId: 'psalm-33', note: '«Вкусите и увидите, как благ Господь»' },
     ],
-    prayerIds: COMMUNION_PRAYER_CIRCLES[0].fullPrayerIds,
+    prayerIds: ['comm-2-chrysostom', 'comm-10-creed-confess'],
+  },
+
+  deep_encounter: {
+    level: 'deep_encounter',
+    title: 'Глубокая встреча',
+    subtitle: '1 Евангелие о Встрече · 2–3 светлых псалма · 4 молитвы Последования · тихая пауза',
+    estimatedMinutes: 20,
+    pastoralNote: {
+      id: 'comm-note-deep',
+      placement: 'before',
+      tone: 'honesty',
+      text: 'Неспешная библейско-молитвенная подготовка к Встрече: чтение Евангелия, светлые псалмы и четыре самые пронзительные молитвы Последования.',
+    },
+    psalmHint: 'Прочтите 2–3 псалма или все четыре — спокойно, без спешки',
+    psalmRefs: [
+      { psalmId: 'psalm-22', note: '«Господь — Пастырь мой»' },
+      { psalmId: 'psalm-33', note: '«Вкусите и увидите, как благ Господь»' },
+      { psalmId: 'psalm-41', note: '«Как лань желает к потокам воды, так желает душа моя к Тебе, Боже»' },
+      { psalmId: 'psalm-115', note: '«Чашу спасения приму и имя Господне призову»' },
+    ],
+    prayerIds: [
+      'comm-1-basil',
+      'comm-2-chrysostom',
+      'comm-6-symeon',
+      'comm-10-creed-confess',
+    ],
   },
 };
 
@@ -313,8 +143,7 @@ export const CONFESSION_QUESTIONS: ConfessionQuestion[] = [
 export const COMMUNION_THANKSGIVING: CommunionThanksgiving = {
   id: 'communion-thanksgiving-main',
   title: {
-    ru: 'Благодарственные молитвы по Святом Причащении',
-    csl: 'Моли́твы по Святе́м Причаще́нии',
+    ru: 'Благодарственные молитвы после Причастия',
   },
   introRemark: {
     id: 'rem-thanks-1',

@@ -24,7 +24,7 @@ import { CommemorationPage } from './pages/CommemorationPage';
 import { SchoolPage, type SchoolTab } from './pages/SchoolPage';
 
 const TAB_TITLES: Record<AppTab, string> = {
-  today: 'Молитвослов',
+  today: 'Молитвенник',
   soul: 'Для души',
   communion: 'Причастие',
   commemoration: 'Помянник',
@@ -40,7 +40,7 @@ function AppContent() {
   const { state, dispatch } = useAppStore();
   const [activeTab, setActiveTab] = useState<AppTab>('today');
   const [soulEntryHint, setSoulEntryHint] = useState<
-    'help_now' | 'everyday' | null
+    'help_now' | 'everyday' | 'amvrosy' | null
   >(null);
   const [activeSession, setActiveSession] = useState<SessionLaunchRequest | null>(
     null,
@@ -88,7 +88,7 @@ function AppContent() {
     return subscribeNativeBackButton(() => {
       // 1. Сначала закрываем самый верхний открытый BottomSheet или вложенную читалку
       // (SettingsSheet, RemindersSheet, ChurchCalendarSheet, ModeSelectorSheet,
-      // HowToUseModal, GlossaryEntrySheet, чтение псалма/акафиста/канона/памятки)
+      // HowToUseModal, чтение псалма/акафиста/канона/памятки)
       if (dispatchRegisteredBackHandler()) {
         return;
       }
@@ -227,6 +227,10 @@ function AppContent() {
             onStartSession={(request) => setActiveSession(request)}
             onGoToSoulHelp={() => {
               setSoulEntryHint('help_now');
+              setActiveTab('soul');
+            }}
+            onOpenAmvrosySayings={() => {
+              setSoulEntryHint('amvrosy');
               setActiveTab('soul');
             }}
             onOpenGuide={() => setIsGuideOpen(true)}

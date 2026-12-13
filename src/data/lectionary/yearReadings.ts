@@ -38,6 +38,26 @@ function ref(
  * Неподвижные великие и двунадесятые праздники (по новому стилю, ключ `MM-DD`).
  */
 export const FIXED_FEAST_READINGS: Record<string, DayLectionaryPair> = {
+  '01-06': {
+    gospel: ref(
+      'feast-01-06-gospel',
+      'gospel',
+      'lk',
+      'Зач. 5',
+      'Лк. 2:1–20',
+      [{ chapter: 2, from: 1, to: 20 }],
+      'Рождество в Вифлееме и благовестие пастухам',
+    ),
+    apostle: ref(
+      'feast-01-06-apostle',
+      'apostle',
+      'heb',
+      'Зач. 303',
+      'Евр. 1:1–12',
+      [{ chapter: 1, from: 1, to: 12 }],
+      'Бог в последние дни говорил нам в Сыне',
+    ),
+  },
   '01-07': {
     gospel: ref(
       'feast-01-07-gospel',
@@ -79,6 +99,26 @@ export const FIXED_FEAST_READINGS: Record<string, DayLectionaryPair> = {
       'Кол. 2:8–12',
       [{ chapter: 2, from: 8, to: 12 }],
       'Обрезание сердца во Христе',
+    ),
+  },
+  '01-18': {
+    gospel: ref(
+      'feast-01-18-gospel',
+      'gospel',
+      'lk',
+      'Зач. 9',
+      'Лк. 3:1–18',
+      [{ chapter: 3, from: 1, to: 18 }],
+      'Проповедь Иоанна Предтечи на Иордане',
+    ),
+    apostle: ref(
+      'feast-01-18-apostle',
+      'apostle',
+      '1cor',
+      'Зач. 143',
+      '1 Кор. 9:19–27',
+      [{ chapter: 9, from: 19, to: 27 }],
+      'Для всех я сделался всем, чтобы спасти хотя бы некоторых',
     ),
   },
   '01-19': {
@@ -302,6 +342,117 @@ export const FIXED_FEAST_READINGS: Record<string, DayLectionaryPair> = {
       'Евр. 9:1–7',
       [{ chapter: 9, from: 1, to: 7 }],
       'Вход во Святое Святых',
+    ),
+  },
+  '12-19': {
+    gospel: ref(
+      'feast-12-19-gospel',
+      'gospel',
+      'lk',
+      'Зач. 24',
+      'Лк. 6:17–23',
+      [{ chapter: 6, from: 17, to: 23 }],
+      'Заповеди блаженства и исцеление народа (свт. Николай Чудотворец)',
+    ),
+    apostle: ref(
+      'feast-12-19-apostle',
+      'apostle',
+      'heb',
+      'Зач. 335',
+      'Евр. 13:17–21',
+      [{ chapter: 13, from: 17, to: 21 }],
+      'Поминайте наставников ваших и мир Божий',
+    ),
+  },
+};
+
+/**
+ * Особые воскресные дни Рождественского и Богоявленского круга
+ * (ключ совпадает с `dayInfo.lectionaryKey`).
+ */
+export const SEASONAL_KEY_READINGS: Record<string, DayLectionaryPair> = {
+  'winter:forefathers': {
+    gospel: ref(
+      'winter-forefathers-gospel',
+      'gospel',
+      'lk',
+      'Зач. 76',
+      'Лк. 14:16–24',
+      [{ chapter: 14, from: 16, to: 24 }],
+      'Притча о званых на великий ужин (Неделя святых праотец)',
+    ),
+    apostle: ref(
+      'winter-forefathers-apostle',
+      'apostle',
+      'col',
+      'Зач. 257',
+      'Кол. 3:4–11',
+      [{ chapter: 3, from: 4, to: 11 }],
+      'Жизнь ваша сокрыта со Христом в Боге',
+    ),
+  },
+  'winter:fathers': {
+    gospel: ref(
+      'winter-fathers-gospel',
+      'gospel',
+      'mt',
+      'Зач. 1',
+      'Мф. 1:1–25',
+      [{ chapter: 1, from: 1, to: 25 }],
+      'Родословие Иисуса Христа и весть Ангела праведному Иосифу',
+    ),
+    apostle: ref(
+      'winter-fathers-apostle',
+      'apostle',
+      'heb',
+      'Зач. 328',
+      'Евр. 11:9–10, 17–23, 32–40',
+      [
+        { chapter: 11, from: 9, to: 10 },
+        { chapter: 11, from: 17, to: 23 },
+        { chapter: 11, from: 32, to: 40 },
+      ],
+      'Вера праотцев и пророков Ветхого Завета',
+    ),
+  },
+  'winter:post-nativity': {
+    gospel: ref(
+      'winter-post-nativity-gospel',
+      'gospel',
+      'mt',
+      'Зач. 4',
+      'Мф. 2:13–23',
+      [{ chapter: 2, from: 13, to: 23 }],
+      'Бегство Святого Семейства в Египет и возвращение в Назарет',
+    ),
+    apostle: ref(
+      'winter-post-nativity-apostle',
+      'apostle',
+      'gal',
+      'Зач. 200',
+      'Гал. 1:11–19',
+      [{ chapter: 1, from: 11, to: 19 }],
+      'Благовестие апостола Павла и встреча с Иаковом, братом Господним',
+    ),
+  },
+  'winter:pre-theophany': {
+    gospel: ref(
+      'winter-pre-theophany-gospel',
+      'gospel',
+      'mk',
+      'Зач. 1',
+      'Мк. 1:1–8',
+      [{ chapter: 1, from: 1, to: 8 }],
+      'Начало Евангелия: голос в пустыне перед приходом Христа',
+    ),
+    apostle: ref(
+      'winter-pre-theophany-apostle',
+      'apostle',
+      '2tim',
+      'Зач. 298',
+      '2 Тим. 4:5–8',
+      [{ chapter: 4, from: 5, to: 8 }],
+      'Будь бдителен во всём, совершай служение твоё',
     ),
   },
 };
@@ -1271,6 +1422,15 @@ export function getReadingsForDate(date: Date = new Date()): DateReadingsLookup 
       dayInfo,
       gospel: fixed.gospel,
       apostle: fixed.apostle,
+    };
+  }
+
+  const seasonal = SEASONAL_KEY_READINGS[dayInfo.lectionaryKey];
+  if (seasonal) {
+    return {
+      dayInfo,
+      gospel: seasonal.gospel,
+      apostle: seasonal.apostle,
     };
   }
 

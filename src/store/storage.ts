@@ -1,13 +1,23 @@
-import type { AppState } from '../types';
+import type { AppState, CommunionPrepLevel, UserPreferences } from '../types';
 import { APP_STATE_VERSION, DEFAULT_APP_STATE, STORAGE_KEY } from './defaults';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+function normalizeCommunionPrepLevel(raw: unknown): CommunionPrepLevel {
+  if (raw === 'quiet_encounter' || raw === 'deep_encounter') {
+    return raw;
+  }
+  if (raw === 'full_meaningful' || raw === 'extended_with_canons') {
+    return 'deep_encounter';
+  }
+  return 'quiet_encounter';
+}
+
 /**
  * Безопасно восстанавливает и нормализует состояние приложения из произвольного объекта,
- * объединяя его с дефолтами, чтобы старые версии/бэкапы не ломали новые поля.
+ * мягко мигрируя устаревшие поля к актуальной схеме.
  */
 export function hydrateAppState(parsed: unknown): AppState {
   if (!isRecord(parsed)) {
@@ -21,7 +31,8 @@ export function hydrateAppState(parsed: unknown): AppState {
   const remindersRaw = isRecord(preferencesRaw.reminders)
     ? preferencesRaw.reminders
     : {};
-  const defaultReminders = DEFAULT_APP_STATE.preferences.reminders;
+  const defaultPrefs = DEFAULT_APP_STATE.preferences;
+  const defaultReminders = defaultPrefs.reminders;
   const mergeSlot = (
     slot: 'morning' | 'hour3' | 'hour6' | 'hour9' | 'evening',
   ) => ({
@@ -35,25 +46,71 @@ export function hydrateAppState(parsed: unknown): AppState {
     ? parsed.confessionDraft
     : {};
 
+  const preferences: UserPreferences = {
+    prayerMode:
+      typeof preferencesRaw.prayerMode === 'string'
+        ? (preferencesRaw.prayerMode as UserPreferences['prayerMode'])
+        : defaultPrefs.prayerMode,
+    readingStyle:
+      preferencesRaw.readingStyle === 'by_rule' ||
+      preferencesRaw.readingStyle === 'by_timer'
+        ? preferencesRaw.readingStyle
+        : defaultPrefs.readingStyle,
+    timerConfig: {
+      ...defaultPrefs.timerConfig,
+      ...timerRaw,
+    },
+    openingSilenceSec:
+      typeof preferencesRaw.openingSilenceSec === 'number'
+        ? (preferencesRaw.openingSilenceSec as UserPreferences['openingSilenceSec'])
+        : defaultPrefs.openingSilenceSec,
+    closingSilenceSec:
+      typeof preferencesRaw.closingSilenceSec === 'number'
+        ? (preferencesRaw.closingSilenceSec as UserPreferences['closingSilenceSec'])
+        : defaultPrefs.closingSilenceSec,
+    showPastoralRemarks:
+      typeof preferencesRaw.showPastoralRemarks === 'boolean'
+        ? preferencesRaw.showPastoralRemarks
+        : defaultPrefs.showPastoralRemarks,
+    showBreathFormatting:
+      typeof preferencesRaw.showBreathFormatting === 'boolean'
+        ? preferencesRaw.showBreathFormatting
+        : defaultPrefs.showBreathFormatting,
+    fontSize:
+      typeof preferencesRaw.fontSize === 'string'
+        ? (preferencesRaw.fontSize as UserPreferences['fontSize'])
+        : defaultPrefs.fontSize,
+    theme:
+      typeof preferencesRaw.theme === 'string'
+        ? (preferencesRaw.theme as UserPreferences['theme'])
+        : defaultPrefs.theme,
+    liturgicalContextOverride:
+      typeof preferencesRaw.liturgicalContextOverride === 'string'
+        ? (preferencesRaw.liturgicalContextOverride as UserPreferences['liturgicalContextOverride'])
+        : defaultPrefs.liturgicalContextOverride,
+    communionPrepLevel: normalizeCommunionPrepLevel(
+      preferencesRaw.communionPrepLevel,
+    ),
+    hasCompletedOnboarding:
+      typeof preferencesRaw.hasCompletedOnboarding === 'boolean'
+        ? preferencesRaw.hasCompletedOnboarding
+        : defaultPrefs.hasCompletedOnboarding,
+    reminders: {
+      enabled:
+        typeof remindersRaw.enabled === 'boolean'
+          ? remindersRaw.enabled
+          : defaultReminders.enabled,
+      morning: mergeSlot('morning'),
+      hour3: mergeSlot('hour3'),
+      hour6: mergeSlot('hour6'),
+      hour9: mergeSlot('hour9'),
+      evening: mergeSlot('evening'),
+    },
+  };
+
   return {
     version: APP_STATE_VERSION,
-    preferences: {
-      ...DEFAULT_APP_STATE.preferences,
-      ...preferencesRaw,
-      timerConfig: {
-        ...DEFAULT_APP_STATE.preferences.timerConfig,
-        ...timerRaw,
-      },
-      reminders: {
-        ...defaultReminders,
-        ...remindersRaw,
-        morning: mergeSlot('morning'),
-        hour3: mergeSlot('hour3'),
-        hour6: mergeSlot('hour6'),
-        hour9: mergeSlot('hour9'),
-        evening: mergeSlot('evening'),
-      },
-    },
+    preferences,
     commemorations: Array.isArray(parsed.commemorations)
       ? parsed.commemorations
       : DEFAULT_APP_STATE.commemorations,
@@ -65,7 +122,6 @@ export function hydrateAppState(parsed: unknown): AppState {
       ...DEFAULT_APP_STATE.confessionDraft,
       ...confessionRaw,
     },
-    notes: Array.isArray(parsed.notes) ? parsed.notes : DEFAULT_APP_STATE.notes,
     favoritePsalmIds: Array.isArray(parsed.favoritePsalmIds)
       ? parsed.favoritePsalmIds
       : DEFAULT_APP_STATE.favoritePsalmIds,
@@ -75,31 +131,12 @@ export function hydrateAppState(parsed: unknown): AppState {
     akathistPositions: isRecord(parsed.akathistPositions)
       ? (parsed.akathistPositions as AppState['akathistPositions'])
       : DEFAULT_APP_STATE.akathistPositions,
-    communionCheckedItemIds: Array.isArray(parsed.communionCheckedItemIds)
-      ? parsed.communionCheckedItemIds
-      : DEFAULT_APP_STATE.communionCheckedItemIds,
-    communionPrayerCircleIndex:
-      typeof parsed.communionPrayerCircleIndex === 'number' &&
-      Number.isInteger(parsed.communionPrayerCircleIndex) &&
-      parsed.communionPrayerCircleIndex >= 0
-        ? parsed.communionPrayerCircleIndex
-        : DEFAULT_APP_STATE.communionPrayerCircleIndex,
-    communionCanonOffset:
-      typeof parsed.communionCanonOffset === 'number' &&
-      Number.isInteger(parsed.communionCanonOffset) &&
-      parsed.communionCanonOffset >= 0
-        ? parsed.communionCanonOffset
-        : DEFAULT_APP_STATE.communionCanonOffset,
     completedLadderStepIds: Array.isArray(parsed.completedLadderStepIds)
       ? parsed.completedLadderStepIds
       : DEFAULT_APP_STATE.completedLadderStepIds,
   };
 }
 
-/**
- * Безопасно читает состояние из localStorage и объединяет его с дефолтами,
- * чтобы новые поля схемы не ломали сохранённые данные пользователя.
- */
 export function loadAppState(): AppState {
   if (typeof window === 'undefined' || !window.localStorage) {
     return DEFAULT_APP_STATE;
@@ -142,16 +179,16 @@ export function clearAppState(): void {
 }
 
 export interface AppBackupPayload {
-  app: 'molitvoslov-nastavnik';
-  backupVersion: 1;
+  app: 'molitvennik';
+  backupVersion: 2;
   exportedAt: string;
   state: AppState;
 }
 
 export function serializeAppBackup(state: AppState): string {
   const payload: AppBackupPayload = {
-    app: 'molitvoslov-nastavnik',
-    backupVersion: 1,
+    app: 'molitvennik',
+    backupVersion: 2,
     exportedAt: new Date().toISOString(),
     state,
   };
@@ -164,7 +201,6 @@ export type ParseBackupResult =
       state: AppState;
       summary: {
         commemorationsCount: number;
-        notesCount: number;
       };
     }
   | {
@@ -172,9 +208,6 @@ export type ParseBackupResult =
       error: string;
     };
 
-/**
- * Проверяет и восстанавливает резервную копию из JSON (поддерживает обёртку AppBackupPayload и прямой AppState).
- */
 export function parseAppBackup(rawJson: string): ParseBackupResult {
   let parsed: unknown;
   try {
@@ -198,6 +231,7 @@ export function parseAppBackup(rawJson: string): ParseBackupResult {
     if (
       'app' in parsed &&
       parsed.app !== undefined &&
+      parsed.app !== 'molitvennik' &&
       parsed.app !== 'molitvoslov-nastavnik'
     ) {
       return {
@@ -218,13 +252,12 @@ export function parseAppBackup(rawJson: string): ParseBackupResult {
   const hasRecognizedFields =
     'preferences' in candidateState ||
     'commemorations' in candidateState ||
-    'notes' in candidateState ||
     'confessionDraft' in candidateState;
 
   if (!hasRecognizedFields) {
     return {
       ok: false,
-      error: 'В файле не найдены данные молитвослова (настройки, помянник или заметки).',
+      error: 'В файле не найдены данные Молитвенника (настройки, помянник или черновик).',
     };
   }
 
@@ -234,7 +267,6 @@ export function parseAppBackup(rawJson: string): ParseBackupResult {
     state,
     summary: {
       commemorationsCount: state.commemorations.length,
-      notesCount: state.notes.length,
     },
   };
 }
@@ -246,7 +278,7 @@ export function downloadAppBackup(state: AppState): string | null {
 
   const now = new Date();
   const dateStamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-  const filename = `molitvoslov-backup-${dateStamp}.json`;
+  const filename = `molitvennik-backup-${dateStamp}.json`;
 
   const blob = new Blob([serializeAppBackup(state)], {
     type: 'application/json;charset=utf-8',

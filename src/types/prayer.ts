@@ -1,40 +1,15 @@
-/** Язык отображения молитвенных текстов. */
-export type Language = 'ru' | 'csl';
-
-/** Двуязычная строка: живой русский и церковнославянский гражданским шрифтом с ударениями. */
-export interface BilingualString {
+/** Русская строка молитвенного заголовка или припева. */
+export interface LocalizedString {
   ru: string;
-  csl: string;
 }
 
 /**
- * Двуязычный текст, разбитый на смысловые строки «по дыханию».
+ * Текст молитвы или стиха на русском языке, разбитый на смысловые строки «по дыханию».
  * Каждый элемент массива — отдельная дыхательная / смысловая строка.
  */
-export interface BilingualBreathText {
+export interface BreathText {
   ru: string[];
-  csl: string[];
 }
-
-/**
- * Запись словаря-подсказки для трудных церковнославянских слов
- * и «ложных друзей переводчика» (открывается по тапу на слово).
- */
-export interface GlossaryEntry {
-  id: string;
-  /** Начальная форма слова с ударением (напр. «живо́т», «преле́сть»). */
-  cslWord: string;
-  /** Словоформы, по которым слово распознаётся в тексте. */
-  forms?: string[];
-  /** Точное значение на современном русском языке. */
-  ruMeaning: string;
-  /** Пояснение про «ложного друга переводчика», если слово изменило смысл. */
-  falseFriendNote?: string;
-  /** Краткий пример употребления. */
-  example?: BilingualString;
-}
-
-export type GlossaryDictionary = Record<string, GlossaryEntry>;
 
 export type PastoralRemarkTone =
   | 'honesty'
@@ -67,7 +42,7 @@ export interface PrayerStanza {
   id?: string;
   verseNumber?: number | string;
   kind?: StanzaKind;
-  lines: BilingualBreathText;
+  lines: BreathText;
   remark?: PastoralRemark;
 }
 
@@ -161,14 +136,13 @@ export type PrayerCategory =
 /** Отдельная молитва в приложении. */
 export interface PrayerItem {
   id: string;
-  title: BilingualString;
+  title: LocalizedString;
   author?: string;
   category: PrayerCategory;
   modes?: PrayerMode[];
   stanzas: PrayerStanza[];
   introRemark?: PastoralRemark;
   outroRemark?: PastoralRemark;
-  glossaryIds?: string[];
   estimatedSeconds?: number;
   sourceNote?: string;
 }

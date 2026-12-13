@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Молитвослов</string>
-    <string name="title_activity_main">Молитвослов</string>
+    <string name="app_name">Молитвенник</string>
+    <string name="title_activity_main">Молитвенник</string>
     <string name="package_name">ru.molitvoslov.guide</string>
     <string name="custom_url_scheme">ru.molitvoslov.guide</string>
 </resources>

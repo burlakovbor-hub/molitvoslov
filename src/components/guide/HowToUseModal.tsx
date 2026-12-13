@@ -10,7 +10,7 @@ export function HowToUseModal({ open, onClose }: HowToUseModalProps) {
     <BottomSheet
       open={open}
       onClose={onClose}
-      title="Как пользоваться молитвословом"
+      title="Как пользоваться Молитвенником"
       subtitle="Краткая памятка о мере, тишине и живом ритме"
     >
       <div className="space-y-4 text-sm leading-relaxed text-[var(--text-secondary)]">
@@ -58,12 +58,11 @@ export function HowToUseModal({ open, onClose }: HowToUseModalProps) {
 
         <section className="space-y-1.5">
           <h3 className="font-serif text-base font-semibold text-[var(--text-primary)]">
-            Русский и ЦСЯ в один тап
+            Ясный русский язык и строки «по дыханию»
           </h3>
           <p className="text-xs sm:text-sm">
-            Кнопка <strong className="text-[var(--text-primary)]">Рус / ЦСЯ</strong> в
-            верхней шапке мгновенно переключает язык молитв. На церковнославянском
-            расставлены ударения и доступны подсказки по сложным словам.
+            Тексты молитв, Псалтири и Нового Завета собраны на выверенном русском языке
+            и разбиты на смысловые строки, чтобы ум не скользил по словам механически.
           </p>
         </section>
 

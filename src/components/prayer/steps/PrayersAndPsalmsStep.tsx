@@ -1,8 +1,3 @@
-import type {
-  GlossaryDictionary,
-  GlossaryEntry,
-  Language,
-} from '../../../types';
 import type { ResolvedSessionItem } from '../../../data/prayerFlowDemo';
 import { Badge, Card } from '../../ui';
 import {
@@ -12,31 +7,17 @@ import {
 
 interface PrayersAndPsalmsStepProps {
   items: ResolvedSessionItem[];
-  language: Language;
   showBreathFormatting: boolean;
   showPastoralRemarks: boolean;
-  highlightCslGlossaryWords: boolean;
-  glossary: GlossaryDictionary;
-  onSelectGlossaryEntry: (entry: GlossaryEntry) => void;
 }
 
 export function PrayersAndPsalmsStep({
   items,
-  language,
   showBreathFormatting,
   showPastoralRemarks,
-  highlightCslGlossaryWords,
-  glossary,
-  onSelectGlossaryEntry,
 }: PrayersAndPsalmsStepProps) {
   return (
     <div className="space-y-4">
-      {language === 'csl' && highlightCslGlossaryWords && (
-        <p className="text-[11px] text-[var(--text-muted)]">
-          Подчёркнутые слова можно нажать — откроется перевод и пояснение.
-        </p>
-      )}
-
       {items.map((item) => {
         if (item.kind === 'prayer') {
           const { prayer } = item;
@@ -45,7 +26,7 @@ export function PrayersAndPsalmsStep({
               <article className="space-y-4">
                 <header className="space-y-1">
                   <h2 className="font-serif text-lg font-semibold leading-snug text-[var(--text-primary)]">
-                    {prayer.title[language]}
+                    {prayer.title.ru}
                   </h2>
                   {prayer.author && (
                     <p className="text-xs text-[var(--text-muted)]">
@@ -60,12 +41,8 @@ export function PrayersAndPsalmsStep({
 
                 <BreathTextRenderer
                   stanzas={prayer.stanzas}
-                  language={language}
                   showBreathFormatting={showBreathFormatting}
                   showPastoralRemarks={showPastoralRemarks}
-                  highlightCslGlossaryWords={highlightCslGlossaryWords}
-                  glossary={glossary}
-                  onSelectGlossaryEntry={onSelectGlossaryEntry}
                 />
 
                 {showPastoralRemarks && prayer.outroRemark && (
@@ -91,9 +68,9 @@ export function PrayersAndPsalmsStep({
                     )}
                 </div>
                 <h2 className="font-serif text-lg font-semibold leading-snug text-[var(--text-primary)]">
-                  {psalm.title[language]}
+                  {psalm.title.ru}
                 </h2>
-                {psalm.translationCredit && language === 'ru' && (
+                {psalm.translationCredit && (
                   <p className="text-[11px] text-[var(--text-muted)]">
                     {psalm.translationCredit}
                   </p>
@@ -112,12 +89,8 @@ export function PrayersAndPsalmsStep({
 
               <BreathTextRenderer
                 stanzas={psalm.stanzas}
-                language={language}
                 showBreathFormatting={showBreathFormatting}
                 showPastoralRemarks={showPastoralRemarks}
-                highlightCslGlossaryWords={highlightCslGlossaryWords}
-                glossary={glossary}
-                onSelectGlossaryEntry={onSelectGlossaryEntry}
               />
             </article>
           </Card>

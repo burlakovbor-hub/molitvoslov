@@ -1,29 +1,20 @@
 import { useState } from 'react';
 import type {
-  CommunionCanon,
+  CommunionEncounterGospel,
   CommunionPrepLevel,
   ConfessionTopicCategory,
-  GlossaryEntry,
   PrayerItem,
   PsalmEntry,
 } from '../types';
 import {
-  COMMUNION_ANCHOR_PRAYER_ID,
-  COMMUNION_CANONS,
-  COMMUNION_CANON_ORDER,
+  COMMUNION_ENCOUNTER_GOSPELS,
   COMMUNION_PRAYERS,
-  COMMUNION_PRAYER_CIRCLES,
-  COMMUNION_PRAYER_ORDER,
   COMMUNION_PREP_RULES,
   COMMUNION_THANKSGIVING,
   CONFESSION_CATEGORY_LABELS,
   CONFESSION_QUESTIONS,
   THANKSGIVING_PRAYERS,
-  getActiveCommunionCanonId,
-  getCommunionCircle,
-  getCommunionPrayerIdsForCircle,
 } from '../data/communion';
-import { GLOSSARY } from '../data/glossary';
 import { PSALMS_BY_ID } from '../data/psalms';
 import { useAppStore } from '../store';
 import { useBackButtonHandler } from '../services/nativeBridge';
@@ -35,8 +26,8 @@ import {
   CheckIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+  MessageCircleIcon,
   PlusIcon,
-  RotateCcwIcon,
   SegmentedControl,
   TrashIcon,
 } from '../components/ui';
@@ -44,26 +35,27 @@ import {
   BreathTextRenderer,
   PastoralRemarkCallout,
 } from '../components/prayer/BreathTextRenderer';
-import { GlossaryEntrySheet } from '../components/prayer/GlossaryEntrySheet';
-import { CanonReader } from '../components/communion/CanonReader';
+import {
+  SectionGuideCard,
+  SectionGuideTrigger,
+} from '../components/guide/SectionGuideCard';
 
 type CommunionTab = 'prep' | 'confession' | 'thanksgiving';
 
 type ReadingTarget =
-  | { kind: 'psalm'; itemKey: string; psalm: PsalmEntry }
-  | { kind: 'prayer'; itemKey: string; prayer: PrayerItem }
-  | { kind: 'canon'; itemKey: string; canon: CommunionCanon };
+  | { kind: 'gospel'; gospel: CommunionEncounterGospel }
+  | { kind: 'psalm'; psalm: PsalmEntry }
+  | { kind: 'prayer'; prayer: PrayerItem };
 
 const COMMUNION_TABS: { value: CommunionTab; label: string }[] = [
   { value: 'prep', label: 'Подготовка' },
   { value: 'confession', label: 'К исповеди' },
-  { value: 'thanksgiving', label: 'Благодарственные' },
+  { value: 'thanksgiving', label: 'После Причастия' },
 ];
 
 const PREP_LEVEL_OPTIONS: { value: CommunionPrepLevel; label: string }[] = [
-  { value: 'short_frequent', label: 'Краткий' },
-  { value: 'full_meaningful', label: 'Полный' },
-  { value: 'extended_with_canons', label: 'С каноном' },
+  { value: 'quiet_encounter', label: 'Тихая встреча (~10 мин)' },
+  { value: 'deep_encounter', label: 'Глубокая встреча (~20 мин)' },
 ];
 
 const CONFESSION_CATEGORIES: ConfessionTopicCategory[] = [
@@ -74,90 +66,33 @@ const CONFESSION_CATEGORIES: ConfessionTopicCategory[] = [
   'wounds_and_struggles',
 ];
 
+const ENCOUNTER_PAUSE_EXAMPLES = [
+  '«Господи, я иду к Тебе не с заслугами, а с тем, что сейчас на сердце — с усталостью, тревогами и надеждой…»',
+  '«Христе, войди в мой дом, как Ты вошёл к Закхею, и исцели то, с чем я не справляюсь сам…»',
+];
+
 export function CommunionPage() {
   const { state, dispatch } = useAppStore();
-  const {
-    language,
-    communionPrepLevel,
-    showBreathFormatting,
-    showPastoralRemarks,
-    highlightCslGlossaryWords,
-  } = state.preferences;
+  const { communionPrepLevel, showBreathFormatting, showPastoralRemarks } =
+    state.preferences;
 
   const [activeTab, setActiveTab] = useState<CommunionTab>('prep');
+  const [selectedGospelIndex, setSelectedGospelIndex] = useState(0);
   const [readingTarget, setReadingTarget] = useState<ReadingTarget | null>(null);
-  const [showAllPrayersCatalog, setShowAllPrayersCatalog] = useState(false);
   const [confessionCategory, setConfessionCategory] =
     useState<ConfessionTopicCategory>('god_and_prayer');
   const [confirmClearDraft, setConfirmClearDraft] = useState(false);
-  const [glossaryEntry, setGlossaryEntry] = useState<GlossaryEntry | null>(null);
 
   useBackButtonHandler(Boolean(readingTarget), () => setReadingTarget(null));
-  useBackButtonHandler(
-    activeTab === 'prep' && showAllPrayersCatalog && !readingTarget,
-    () => setShowAllPrayersCatalog(false),
-  );
 
-  const activeRule = COMMUNION_PREP_RULES[communionPrepLevel];
-  const activeCircle = getCommunionCircle(state.communionPrayerCircleIndex);
-  const activePrayerIds = getCommunionPrayerIdsForCircle(
-    communionPrepLevel,
-    state.communionPrayerCircleIndex,
-  );
-  const activePrayerSet = new Set(activePrayerIds);
-  const checkedSet = new Set(state.communionCheckedItemIds);
+  const activeRule =
+    COMMUNION_PREP_RULES[communionPrepLevel] ?? COMMUNION_PREP_RULES.quiet_encounter;
+  const activeGospel =
+    COMMUNION_ENCOUNTER_GOSPELS[selectedGospelIndex] ??
+    COMMUNION_ENCOUNTER_GOSPELS[0];
 
-  const activeCanonIds = activeRule.canonIds ?? [];
-  const activeCanonId =
-    activeCanonIds.length > 0
-      ? getActiveCommunionCanonId(
-          state.communionPrayerCircleIndex,
-          state.communionCanonOffset,
-        )
-      : null;
-  const activeCanon = activeCanonId ? COMMUNION_CANONS[activeCanonId] : null;
-  const activeCanonNumber = activeCanonId
-    ? COMMUNION_CANON_ORDER.indexOf(activeCanonId) + 1
-    : 1;
-
-  const ruleItemKeys = [
-    ...(activeCanon ? [`canon:${activeCanon.id}`] : []),
-    ...activeRule.psalmRefs.map((ref) => `psalm:${ref.psalmId}`),
-    ...activePrayerIds.map((id) => `prayer:${id}`),
-  ];
-  const completedCount = ruleItemKeys.filter((key) => checkedSet.has(key)).length;
-
-  // Экран чтения канона, псалма или молитвы подготовки
+  // Экран чтения Евангелия о Встрече, псалма или молитвы
   if (readingTarget) {
-    const isChecked = checkedSet.has(readingTarget.itemKey);
-
-    if (readingTarget.kind === 'canon') {
-      return (
-        <>
-          <CanonReader
-            canon={readingTarget.canon}
-            language={language}
-            showBreathFormatting={showBreathFormatting}
-            showPastoralRemarks={showPastoralRemarks}
-            highlightCslGlossaryWords={highlightCslGlossaryWords}
-            isChecked={isChecked}
-            onToggleChecked={() =>
-              dispatch({
-                type: 'TOGGLE_COMMUNION_CHECKED_ITEM',
-                itemId: readingTarget.itemKey,
-              })
-            }
-            onBack={() => setReadingTarget(null)}
-            onSelectGlossaryEntry={setGlossaryEntry}
-          />
-          <GlossaryEntrySheet
-            entry={glossaryEntry}
-            onClose={() => setGlossaryEntry(null)}
-          />
-        </>
-      );
-    }
-
     return (
       <div className="space-y-4">
         <div className="flex items-center justify-between gap-2">
@@ -168,32 +103,53 @@ export function CommunionPage() {
             className="-ml-2"
           >
             <ChevronLeftIcon className="h-4 w-4" />
-            {showAllPrayersCatalog ? 'Ко всем молитвам' : 'К правилу подготовки'}
+            К подготовке
           </Button>
 
-          <Button
-            variant={isChecked ? 'ochre' : 'secondary'}
-            size="sm"
-            onClick={() =>
-              dispatch({
-                type: 'TOGGLE_COMMUNION_CHECKED_ITEM',
-                itemId: readingTarget.itemKey,
-              })
-            }
-          >
-            <CheckIcon className="h-3.5 w-3.5" />
-            {isChecked ? 'Прочитано' : 'Отметить'}
-          </Button>
+          {readingTarget.kind === 'gospel' && (
+            <Badge tone="slate">{readingTarget.gospel.reference}</Badge>
+          )}
         </div>
 
         <Card tone="default" padding="lg">
-          {readingTarget.kind === 'psalm' ? (
+          {readingTarget.kind === 'gospel' && (
+            <div className="space-y-4">
+              <header className="space-y-1.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge tone="ochre">Евангелие о Встрече</Badge>
+                  <span className="text-xs text-[var(--text-muted)]">
+                    {readingTarget.gospel.bookTitle}
+                  </span>
+                </div>
+                <h1 className="font-serif text-xl font-semibold leading-snug text-[var(--text-primary)]">
+                  {readingTarget.gospel.title}
+                </h1>
+              </header>
+
+              <aside className="rounded-xl border border-[var(--border-soft)] bg-[var(--accent-ochre-soft)]/60 px-3.5 py-3 space-y-1">
+                <p className="text-[11px] font-medium uppercase tracking-wider text-[var(--accent-ochre)]">
+                  О чём это перед Чашей
+                </p>
+                <p className="text-xs leading-relaxed text-[var(--text-primary)]">
+                  {readingTarget.gospel.beforeChaliceNote}
+                </p>
+              </aside>
+
+              <BreathTextRenderer
+                stanzas={readingTarget.gospel.stanzas}
+                showBreathFormatting={showBreathFormatting}
+                showPastoralRemarks={showPastoralRemarks}
+              />
+            </div>
+          )}
+
+          {readingTarget.kind === 'psalm' && (
             <div className="space-y-4">
               <Badge tone="ochre">
                 Псалтирь · Пс. {readingTarget.psalm.numberLxx}
               </Badge>
               <h1 className="font-serif text-xl font-semibold text-[var(--text-primary)]">
-                {readingTarget.psalm.title[language]}
+                {readingTarget.psalm.title.ru}
               </h1>
               {readingTarget.psalm.athanasiusNote && (
                 <aside className="rounded-xl bg-[var(--bg-subtle)] px-3 py-2 text-xs text-[var(--text-secondary)]">
@@ -202,128 +158,75 @@ export function CommunionPage() {
               )}
               <BreathTextRenderer
                 stanzas={readingTarget.psalm.stanzas}
-                language={language}
                 showBreathFormatting={showBreathFormatting}
                 showPastoralRemarks={showPastoralRemarks}
-                highlightCslGlossaryWords={highlightCslGlossaryWords}
-                glossary={GLOSSARY}
-                onSelectGlossaryEntry={setGlossaryEntry}
               />
             </div>
-          ) : (
+          )}
+
+          {readingTarget.kind === 'prayer' && (
             <div className="space-y-4">
               {readingTarget.prayer.author && (
                 <Badge tone="ochre">{readingTarget.prayer.author}</Badge>
               )}
               <h1 className="font-serif text-xl font-semibold text-[var(--text-primary)]">
-                {readingTarget.prayer.title[language]}
+                {readingTarget.prayer.title.ru}
               </h1>
               {showPastoralRemarks && readingTarget.prayer.introRemark && (
                 <PastoralRemarkCallout remark={readingTarget.prayer.introRemark} />
               )}
               <BreathTextRenderer
                 stanzas={readingTarget.prayer.stanzas}
-                language={language}
                 showBreathFormatting={showBreathFormatting}
                 showPastoralRemarks={showPastoralRemarks}
-                highlightCslGlossaryWords={highlightCslGlossaryWords}
-                glossary={GLOSSARY}
-                onSelectGlossaryEntry={setGlossaryEntry}
               />
             </div>
           )}
         </Card>
 
-        <GlossaryEntrySheet
-          entry={glossaryEntry}
-          onClose={() => setGlossaryEntry(null)}
-        />
-      </div>
-    );
-  }
-
-  // Полный каталог всех 19 молитв ко Причастию
-  if (activeTab === 'prep' && showAllPrayersCatalog) {
-    return (
-      <div className="space-y-4">
-        <div className="flex items-center justify-between gap-2">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setShowAllPrayersCatalog(false)}
-            className="-ml-2"
-          >
-            <ChevronLeftIcon className="h-4 w-4" />
-            К правилу подготовки
-          </Button>
-          <Badge tone="ochre">
-            Всего: {COMMUNION_PRAYER_ORDER.length}
-          </Badge>
-        </div>
-
-        <div className="space-y-1">
-          <h1 className="font-serif text-xl font-semibold text-[var(--text-primary)]">
-            Все молитвы ко Святому Причащению
-          </h1>
-          <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-            Полный пул из {COMMUNION_PRAYER_ORDER.length} молитв, из которых
-            формируются 3 подвижных круга подготовки. Можно открыть любую
-            молитву напрямую.
-          </p>
-        </div>
-
-        <div className="space-y-2">
-          {COMMUNION_PRAYER_ORDER.map((id, idx) => {
-            const prayer = COMMUNION_PRAYERS[id];
-            if (!prayer) return null;
-            const itemKey = `prayer:${prayer.id}`;
-            const inActiveCircle = activePrayerSet.has(id);
-            const isAnchor = id === COMMUNION_ANCHOR_PRAYER_ID;
-
-            return (
-              <Card
-                key={id}
-                tone={inActiveCircle ? 'ochre' : 'default'}
-                padding="sm"
-                interactive
-                onClick={() =>
-                  setReadingTarget({ kind: 'prayer', itemKey, prayer })
-                }
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <div className="min-w-0 space-y-1">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-[11px] font-medium text-[var(--text-muted)]">
-                        #{idx + 1}
-                      </span>
-                      {isAnchor && (
-                        <Badge tone="slate">Завершающий якорь</Badge>
-                      )}
-                      {inActiveCircle && !isAnchor && (
-                        <Badge tone="ochre">В текущем наборе</Badge>
-                      )}
-                    </div>
-                    <p className="font-serif text-sm font-semibold text-[var(--text-primary)]">
-                      {prayer.title[language]}
-                    </p>
-                    {prayer.author && (
-                      <p className="text-[11px] text-[var(--text-secondary)]">
-                        {prayer.author}
-                      </p>
-                    )}
-                  </div>
-                  <ChevronRightIcon className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
-                </div>
-              </Card>
-            );
-          })}
-        </div>
+        {readingTarget.kind === 'gospel' && (
+          <div className="flex justify-end">
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                const nextIdx =
+                  (selectedGospelIndex + 1) % COMMUNION_ENCOUNTER_GOSPELS.length;
+                setSelectedGospelIndex(nextIdx);
+                setReadingTarget({
+                  kind: 'gospel',
+                  gospel: COMMUNION_ENCOUNTER_GOSPELS[nextIdx],
+                });
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            >
+              Следующее Евангелие о Встрече
+              <ChevronRightIcon className="h-4 w-4" />
+            </Button>
+          </div>
+        )}
       </div>
     );
   }
 
   return (
     <div className="space-y-4">
+      <div className="flex items-center justify-between gap-2">
+        <h1 className="font-serif text-xl font-semibold text-[var(--text-primary)]">
+          Ко Святому Причащению
+        </h1>
+        <SectionGuideTrigger
+          id="communion"
+          label="О подготовке ко Причастию"
+        />
+      </div>
+
+      <SectionGuideCard
+        id="communion"
+        title="Тихая подготовка ко Встрече, а не экзамен"
+        body="Молитвы перед Причастием — это не «билет на вход» и не экзамен на вычитанность, а тихая настройка сердца перед Встречей со Христом. Лучше неспешно и с пониманием прожить Евангелие, светлый псалом и несколько молитв, чем в тревоге пробежать глазами длинный текст. А если душа просит привычного полного последования и канонов — их всегда можно взять в любом храмовом молитвослове."
+      />
+
       <SegmentedControl
         ariaLabel="Разделы ко Причастию"
         options={COMMUNION_TABS}
@@ -332,19 +235,13 @@ export function CommunionPage() {
       />
 
       {activeTab === 'prep' && (
-        <div className="space-y-4">
-          <Card tone="ochre" padding="md">
-            <p className="text-xs leading-relaxed text-[var(--text-primary)]">
-              {activeRule.pastoralNote.text}
-            </p>
-          </Card>
-
+        <div className="space-y-5">
           <div className="space-y-2">
             <SegmentedControl
-              ariaLabel="Уровень подготовки ко Причастию"
+              ariaLabel="Ритм подготовки ко Причастию"
               size="sm"
               options={PREP_LEVEL_OPTIONS}
-              value={communionPrepLevel}
+              value={activeRule.level}
               onChange={(level) =>
                 dispatch({
                   type: 'UPDATE_PREFERENCES',
@@ -352,198 +249,109 @@ export function CommunionPage() {
                 })
               }
             />
-            <div className="flex items-center justify-between gap-2 px-1 text-xs text-[var(--text-secondary)]">
-              <span>{activeRule.subtitle}</span>
-              <span className="shrink-0 font-medium text-[var(--text-primary)]">
-                {activeRule.estimatedMinutes.min}–{activeRule.estimatedMinutes.max} мин
+            <Card tone="ochre" padding="md">
+              <p className="text-xs leading-relaxed text-[var(--text-primary)]">
+                {activeRule.pastoralNote.text}
+              </p>
+            </Card>
+          </div>
+
+          {/* 1. Евангелие о Встрече (5 отрывков) */}
+          <section className="space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                1. Евангелие о Встрече
+              </p>
+              <span className="text-[11px] text-[var(--text-muted)]">
+                {selectedGospelIndex + 1} из {COMMUNION_ENCOUNTER_GOSPELS.length}
               </span>
             </div>
-          </div>
 
-          <Card tone="subtle" padding="sm">
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0 space-y-0.5">
-                <p className="text-xs font-semibold text-[var(--text-primary)]">
-                  Подвижный круг молитв: Набор {activeCircle.index + 1} из{' '}
-                  {COMMUNION_PRAYER_CIRCLES.length}
-                </p>
-                <p className="text-[11px] leading-relaxed text-[var(--text-secondary)]">
-                  {activeCircle.title} — {activeCircle.theme}
-                </p>
-              </div>
-              <Button
-                variant="secondary"
-                size="sm"
-                className="shrink-0"
-                onClick={() =>
-                  dispatch({
-                    type: 'NEXT_COMMUNION_CIRCLE',
-                    totalCircles: COMMUNION_PRAYER_CIRCLES.length,
-                  })
-                }
-              >
-                <RotateCcwIcon className="h-3.5 w-3.5 text-[var(--accent-ochre)]" />
-                Следующий набор
-              </Button>
+            <div className="flex gap-1.5 overflow-x-auto pb-1">
+              {COMMUNION_ENCOUNTER_GOSPELS.map((gospel, idx) => {
+                const active = idx === selectedGospelIndex;
+                return (
+                  <button
+                    key={gospel.id}
+                    type="button"
+                    onClick={() => setSelectedGospelIndex(idx)}
+                    className={[
+                      'shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer',
+                      active
+                        ? 'border-[var(--accent-ochre)] bg-[var(--accent-ochre)] text-white'
+                        : 'border-[var(--border-soft)] bg-[var(--bg-card)] text-[var(--text-secondary)]',
+                    ].join(' ')}
+                  >
+                    {gospel.shortLabel}
+                  </button>
+                );
+              })}
             </div>
-          </Card>
 
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-medium text-[var(--text-secondary)]">
-              Отмечено: {completedCount} из {ruleItemKeys.length}
-            </span>
-            {completedCount > 0 && (
-              <button
-                type="button"
-                onClick={() => dispatch({ type: 'RESET_COMMUNION_CHECKED_ITEMS' })}
-                className="text-xs font-medium text-[var(--accent-ochre)] hover:underline cursor-pointer"
-              >
-                Сбросить отметки
-              </button>
-            )}
-          </div>
+            <Card
+              tone="default"
+              padding="md"
+              interactive
+              onClick={() =>
+                setReadingTarget({ kind: 'gospel', gospel: activeGospel })
+              }
+            >
+              <div className="space-y-2.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <Badge tone="slate">{activeGospel.reference}</Badge>
+                      <span className="text-[11px] text-[var(--text-muted)]">
+                        {activeGospel.bookTitle}
+                      </span>
+                    </div>
+                    <h2 className="font-serif text-base font-semibold leading-snug text-[var(--text-primary)]">
+                      {activeGospel.title}
+                    </h2>
+                  </div>
+                  <ChevronRightIcon className="mt-1 h-4 w-4 shrink-0 text-[var(--text-muted)]" />
+                </div>
 
-          {activeCanon && (
-            <section className="space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
-                  Канон ко Святому Причащению
+                <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                  {activeGospel.beforeChaliceNote}
                 </p>
-                <span className="text-[11px] text-[var(--text-muted)]">
-                  Чередуются {COMMUNION_CANON_ORDER.length} канона
+
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent-ochre)]">
+                  <BookOpenIcon className="h-3.5 w-3.5" />
+                  Читать отрывок
                 </span>
               </div>
+            </Card>
+          </section>
 
-              {(() => {
-                const itemKey = `canon:${activeCanon.id}`;
-                const checked = checkedSet.has(itemKey);
+          {/* 2. Светлые псалмы */}
+          <section className="space-y-2">
+            <div>
+              <p className="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                2. Светлые псалмы
+              </p>
+              <p className="mt-0.5 text-[11px] text-[var(--text-secondary)]">
+                {activeRule.psalmHint}
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              {activeRule.psalmRefs.map((ref) => {
+                const psalm = PSALMS_BY_ID[ref.psalmId];
+                if (!psalm) return null;
 
                 return (
-                  <Card key={itemKey} tone="default" padding="sm">
-                    <div className="space-y-2.5">
-                      <div className="flex items-center gap-3">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            dispatch({
-                              type: 'TOGGLE_COMMUNION_CHECKED_ITEM',
-                              itemId: itemKey,
-                            })
-                          }
-                          aria-label="Отметить прочитанным"
-                          className={[
-                            'flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors cursor-pointer',
-                            checked
-                              ? 'border-[var(--accent-ochre)] bg-[var(--accent-ochre)] text-white'
-                              : 'border-[var(--border-strong)] bg-transparent',
-                          ].join(' ')}
-                        >
-                          {checked && <CheckIcon className="h-3.5 w-3.5" />}
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setReadingTarget({
-                              kind: 'canon',
-                              itemKey,
-                              canon: activeCanon,
-                            })
-                          }
-                          className="flex min-w-0 flex-1 items-center justify-between gap-2 text-left cursor-pointer"
-                        >
-                          <div className="min-w-0 space-y-0.5">
-                            <p
-                              className={[
-                                'font-serif text-sm font-semibold',
-                                checked
-                                  ? 'text-[var(--text-muted)] line-through'
-                                  : 'text-[var(--text-primary)]',
-                              ].join(' ')}
-                            >
-                              {activeCanon.title[language]}
-                            </p>
-                            <p className="text-[11px] text-[var(--text-secondary)]">
-                              {activeCanon.toneLabel[language]} ·{' '}
-                              {activeCanon.odes.length} песен · ~
-                              {activeCanon.estimatedMinutes} мин
-                            </p>
-                          </div>
-                          <ChevronRightIcon className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
-                        </button>
-                      </div>
-
-                      <div className="flex justify-end border-t border-[var(--border-soft)] pt-2">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            dispatch({ type: 'TOGGLE_COMMUNION_CANON' })
-                          }
-                          className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-soft)] bg-[var(--bg-subtle)] px-3 py-1 text-[11px] font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] cursor-pointer"
-                        >
-                          <RotateCcwIcon className="h-3 w-3 text-[var(--accent-ochre)]" />
-                          <span>
-                            Сменить канон ({activeCanonNumber} /{' '}
-                            {COMMUNION_CANON_ORDER.length})
-                          </span>
-                        </button>
-                      </div>
-                    </div>
-                  </Card>
-                );
-              })()}
-            </section>
-          )}
-
-          <section className="space-y-2">
-            <p className="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
-              Псалтирь
-            </p>
-            {activeRule.psalmRefs.map((ref) => {
-              const psalm = PSALMS_BY_ID[ref.psalmId];
-              if (!psalm) return null;
-              const itemKey = `psalm:${psalm.id}`;
-              const checked = checkedSet.has(itemKey);
-
-              return (
-                <Card key={itemKey} tone="default" padding="sm">
-                  <div className="flex items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        dispatch({
-                          type: 'TOGGLE_COMMUNION_CHECKED_ITEM',
-                          itemId: itemKey,
-                        })
-                      }
-                      aria-label="Отметить прочитанным"
-                      className={[
-                        'flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors cursor-pointer',
-                        checked
-                          ? 'border-[var(--accent-ochre)] bg-[var(--accent-ochre)] text-white'
-                          : 'border-[var(--border-strong)] bg-transparent',
-                      ].join(' ')}
-                    >
-                      {checked && <CheckIcon className="h-3.5 w-3.5" />}
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setReadingTarget({ kind: 'psalm', itemKey, psalm })
-                      }
-                      className="flex min-w-0 flex-1 items-center justify-between gap-2 text-left cursor-pointer"
-                    >
+                  <Card
+                    key={psalm.id}
+                    tone="default"
+                    padding="sm"
+                    interactive
+                    onClick={() => setReadingTarget({ kind: 'psalm', psalm })}
+                  >
+                    <div className="flex items-center justify-between gap-2 px-1 py-0.5">
                       <div className="min-w-0">
-                        <p
-                          className={[
-                            'font-serif text-sm font-semibold',
-                            checked
-                              ? 'text-[var(--text-muted)] line-through'
-                              : 'text-[var(--text-primary)]',
-                          ].join(' ')}
-                        >
-                          {psalm.title[language]}
+                        <p className="font-serif text-sm font-semibold text-[var(--text-primary)]">
+                          {psalm.title.ru}
                         </p>
                         {ref.note && (
                           <p className="text-[11px] text-[var(--text-secondary)]">
@@ -552,87 +360,90 @@ export function CommunionPage() {
                         )}
                       </div>
                       <ChevronRightIcon className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
-                    </button>
-                  </div>
-                </Card>
-              );
-            })}
+                    </div>
+                  </Card>
+                );
+              })}
+            </div>
           </section>
 
+          {/* 3. Молитвы перед Чашей */}
           <section className="space-y-2">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
-                Последование ко Причастию
-              </p>
-              <button
-                type="button"
-                onClick={() => setShowAllPrayersCatalog(true)}
-                className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-ochre)] hover:underline cursor-pointer"
-              >
-                <BookOpenIcon className="h-3.5 w-3.5" />
-                Все молитвы ко Причастию ({COMMUNION_PRAYER_ORDER.length})
-              </button>
-            </div>
+            <p className="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
+              3. Молитвы перед Чашей
+            </p>
 
-            {activePrayerIds.map((id) => {
-              const prayer = COMMUNION_PRAYERS[id];
-              if (!prayer) return null;
-              const itemKey = `prayer:${prayer.id}`;
-              const checked = checkedSet.has(itemKey);
-              const isAnchor = id === COMMUNION_ANCHOR_PRAYER_ID;
+            <div className="space-y-2">
+              {activeRule.prayerIds.map((id) => {
+                const prayer = COMMUNION_PRAYERS[id];
+                if (!prayer) return null;
 
-              return (
-                <Card key={itemKey} tone="default" padding="sm">
-                  <div className="flex items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        dispatch({
-                          type: 'TOGGLE_COMMUNION_CHECKED_ITEM',
-                          itemId: itemKey,
-                        })
-                      }
-                      aria-label="Отметить прочитанным"
-                      className={[
-                        'flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors cursor-pointer',
-                        checked
-                          ? 'border-[var(--accent-ochre)] bg-[var(--accent-ochre)] text-white'
-                          : 'border-[var(--border-strong)] bg-transparent',
-                      ].join(' ')}
-                    >
-                      {checked && <CheckIcon className="h-3.5 w-3.5" />}
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setReadingTarget({ kind: 'prayer', itemKey, prayer })
-                      }
-                      className="flex min-w-0 flex-1 items-center justify-between gap-2 text-left cursor-pointer"
-                    >
+                return (
+                  <Card
+                    key={prayer.id}
+                    tone="default"
+                    padding="sm"
+                    interactive
+                    onClick={() => setReadingTarget({ kind: 'prayer', prayer })}
+                  >
+                    <div className="flex items-center justify-between gap-2 px-1 py-0.5">
                       <div className="min-w-0">
-                        <p
-                          className={[
-                            'font-serif text-sm font-semibold',
-                            checked
-                              ? 'text-[var(--text-muted)] line-through'
-                              : 'text-[var(--text-primary)]',
-                          ].join(' ')}
-                        >
-                          {prayer.title[language]}
+                        <p className="font-serif text-sm font-semibold text-[var(--text-primary)]">
+                          {prayer.title.ru}
                         </p>
-                        <p className="text-[11px] text-[var(--text-secondary)]">
-                          {prayer.author ?? ''}
-                          {isAnchor ? ' · завершающий якорь' : ''}
-                        </p>
+                        {prayer.author && (
+                          <p className="text-[11px] text-[var(--text-secondary)]">
+                            {prayer.author}
+                          </p>
+                        )}
                       </div>
                       <ChevronRightIcon className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
-                    </button>
-                  </div>
-                </Card>
-              );
-            })}
+                    </div>
+                  </Card>
+                );
+              })}
+            </div>
           </section>
+
+          {/* 4. Тихая пауза «С чем я иду ко Христу» */}
+          <section className="space-y-2">
+            <p className="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
+              4. Тихая пауза
+            </p>
+            <Card tone="subtle" padding="md">
+              <div className="space-y-2.5">
+                <div className="flex items-center gap-2 text-xs font-semibold text-[var(--text-primary)]">
+                  <MessageCircleIcon className="h-4 w-4 text-[var(--accent-ochre)]" />
+                  <span>С чем я иду ко Христу</span>
+                </div>
+                <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                  Остановись на минуту перед сном или утром перед Литургией и
+                  скажи Христу своими словами — вслух или про себя — с чем ты
+                  приходишь к Его Чаше.
+                </p>
+                <div className="space-y-1.5 border-t border-[var(--border-soft)] pt-2">
+                  {ENCOUNTER_PAUSE_EXAMPLES.map((example, idx) => (
+                    <p
+                      key={idx}
+                      className="font-serif text-xs italic leading-relaxed text-[var(--text-primary)]"
+                    >
+                      {example}
+                    </p>
+                  ))}
+                </div>
+              </div>
+            </Card>
+          </section>
+
+          {/* Уважительная заметка о храмовом молитвослове */}
+          <aside className="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] px-4 py-3.5">
+            <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+              Если ваша душа просит традиционного полного Последования и канонов
+              ко Святому Причащению — они всегда есть в любом храмовом
+              молитвослове. Этот раздел не отменяет их, а помогает подготовиться
+              сердцем к живой Встрече.
+            </p>
+          </aside>
         </div>
       )}
 
@@ -827,7 +638,7 @@ export function CommunionPage() {
         <div className="space-y-4">
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-serif text-lg font-semibold text-[var(--text-primary)]">
-              {COMMUNION_THANKSGIVING.title[language]}
+              {COMMUNION_THANKSGIVING.title.ru}
             </h2>
             <Badge tone="ochre">
               {COMMUNION_THANKSGIVING.estimatedMinutes.min}–
@@ -847,7 +658,7 @@ export function CommunionPage() {
                 <div className="space-y-3">
                   <div className="space-y-0.5">
                     <h3 className="font-serif text-base font-semibold text-[var(--text-primary)]">
-                      {prayer.title[language]}
+                      {prayer.title.ru}
                     </h3>
                     {prayer.author && (
                       <p className="text-xs text-[var(--text-muted)]">
@@ -858,12 +669,8 @@ export function CommunionPage() {
 
                   <BreathTextRenderer
                     stanzas={prayer.stanzas}
-                    language={language}
                     showBreathFormatting={showBreathFormatting}
                     showPastoralRemarks={showPastoralRemarks}
-                    highlightCslGlossaryWords={highlightCslGlossaryWords}
-                    glossary={GLOSSARY}
-                    onSelectGlossaryEntry={setGlossaryEntry}
                   />
                 </div>
               </Card>
@@ -871,11 +678,6 @@ export function CommunionPage() {
           })}
         </div>
       )}
-
-      <GlossaryEntrySheet
-        entry={glossaryEntry}
-        onClose={() => setGlossaryEntry(null)}
-      />
     </div>
   );
 }

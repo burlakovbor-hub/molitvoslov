@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
-import type {
-  Akathist,
-  GlossaryEntry,
-  PsalmEntry,
-  SoulStateTag,
-} from '../types';
+import type { Akathist, PsalmEntry, SoulStateTag } from '../types';
 import { AKATHISTS } from '../data/akathists';
+import {
+  AMVROSY_SAYINGS,
+  AMVROSY_TOPIC_LABELS,
+  AMVROSY_TOPIC_ORDER,
+  type AmvrosyTopic,
+} from '../data/amvrosySayings';
+import { BIBLICAL_PRAYER_LIST } from '../data/biblicalPrayers';
 import { EVERYDAY_PRAYERS } from '../data/everyday';
-import { GLOSSARY } from '../data/glossary';
 import { PSALMS, SOUL_STATE_LABELS, SOUL_STATE_ORDER } from '../data/psalms';
 import { useAppStore } from '../store';
 import { useBackButtonHandler } from '../services/nativeBridge';
@@ -20,47 +21,46 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
   HeartIcon,
-  SegmentedControl,
 } from '../components/ui';
 import {
   BreathTextRenderer,
   PastoralRemarkCallout,
 } from '../components/prayer/BreathTextRenderer';
-import { GlossaryEntrySheet } from '../components/prayer/GlossaryEntrySheet';
+import {
+  SectionGuideCard,
+  SectionGuideTrigger,
+} from '../components/guide/SectionGuideCard';
 
-type SoulTab = 'psalms' | 'akathists' | 'everyday';
+type SoulTab = 'psalms' | 'akathists' | 'everyday' | 'amvrosy';
 type PsalmFilter = 'all' | 'favorites' | SoulStateTag;
+type AmvrosyFilter = 'all' | AmvrosyTopic;
 
 interface SoulPageProps {
-  entryHint?: 'help_now' | 'everyday' | null;
+  entryHint?: 'help_now' | 'everyday' | 'amvrosy' | null;
 }
 
 const SOUL_TABS: { value: SoulTab; label: string }[] = [
   { value: 'psalms', label: 'Псалтирь' },
   { value: 'akathists', label: 'Акафисты' },
-  { value: 'everyday', label: 'Повседневное' },
+  { value: 'everyday', label: 'Избранные молитвы' },
+  { value: 'amvrosy', label: 'Амвросий Оптинский' },
 ];
 
 export function SoulPage({ entryHint }: SoulPageProps) {
   const { state, dispatch } = useAppStore();
-  const {
-    language,
-    showBreathFormatting,
-    showPastoralRemarks,
-    highlightCslGlossaryWords,
-  } = state.preferences;
+  const { showBreathFormatting, showPastoralRemarks } = state.preferences;
 
-  const [activeTab, setActiveTab] = useState<SoulTab>(() =>
-    entryHint === 'everyday' ? 'everyday' : 'psalms',
-  );
-  const [psalmFilter, setPsalmFilter] = useState<PsalmFilter>(
-    entryHint === 'help_now' ? 'when_hard' : 'when_hard',
-  );
+  const [activeTab, setActiveTab] = useState<SoulTab>(() => {
+    if (entryHint === 'everyday') return 'everyday';
+    if (entryHint === 'amvrosy') return 'amvrosy';
+    return 'psalms';
+  });
+  const [psalmFilter, setPsalmFilter] = useState<PsalmFilter>('when_hard');
+  const [amvrosyFilter, setAmvrosyFilter] = useState<AmvrosyFilter>('all');
   const [selectedPsalm, setSelectedPsalm] = useState<PsalmEntry | null>(null);
   const [selectedAkathist, setSelectedAkathist] = useState<Akathist | null>(null);
   const [everydayFilter, setEverydayFilter] = useState<'all' | 'favorites'>('all');
   const [expandedEverydayId, setExpandedEverydayId] = useState<string | null>(null);
-  const [glossaryEntry, setGlossaryEntry] = useState<GlossaryEntry | null>(null);
 
   useBackButtonHandler(Boolean(selectedPsalm), () => setSelectedPsalm(null));
   useBackButtonHandler(Boolean(selectedAkathist), () =>
@@ -75,6 +75,10 @@ export function SoulPage({ entryHint }: SoulPageProps) {
       setSelectedAkathist(null);
     } else if (entryHint === 'everyday') {
       setActiveTab('everyday');
+      setSelectedPsalm(null);
+      setSelectedAkathist(null);
+    } else if (entryHint === 'amvrosy') {
+      setActiveTab('amvrosy');
       setSelectedPsalm(null);
       setSelectedAkathist(null);
     }
@@ -97,6 +101,11 @@ export function SoulPage({ entryHint }: SoulPageProps) {
   const dailySanctification = filteredEveryday.filter(
     (i) => i.group === 'daily_sanctification',
   );
+
+  const filteredAmvrosy =
+    amvrosyFilter === 'all'
+      ? AMVROSY_SAYINGS
+      : AMVROSY_SAYINGS.filter((item) => item.topic === amvrosyFilter);
 
   // Режим чтения выбранного псалма
   if (selectedPsalm) {
@@ -144,9 +153,9 @@ export function SoulPage({ entryHint }: SoulPageProps) {
                   )}
               </div>
               <h1 className="font-serif text-xl font-semibold text-[var(--text-primary)]">
-                {selectedPsalm.title[language]}
+                {selectedPsalm.title.ru}
               </h1>
-              {selectedPsalm.translationCredit && language === 'ru' && (
+              {selectedPsalm.translationCredit && (
                 <p className="text-[11px] text-[var(--text-muted)]">
                   {selectedPsalm.translationCredit}
                 </p>
@@ -165,20 +174,11 @@ export function SoulPage({ entryHint }: SoulPageProps) {
 
             <BreathTextRenderer
               stanzas={selectedPsalm.stanzas}
-              language={language}
               showBreathFormatting={showBreathFormatting}
               showPastoralRemarks={showPastoralRemarks}
-              highlightCslGlossaryWords={highlightCslGlossaryWords}
-              glossary={GLOSSARY}
-              onSelectGlossaryEntry={setGlossaryEntry}
             />
           </div>
         </Card>
-
-        <GlossaryEntrySheet
-          entry={glossaryEntry}
-          onClose={() => setGlossaryEntry(null)}
-        />
       </div>
     );
   }
@@ -220,7 +220,7 @@ export function SoulPage({ entryHint }: SoulPageProps) {
 
         <div className="space-y-1">
           <h1 className="font-serif text-xl font-semibold text-[var(--text-primary)]">
-            {selectedAkathist.title[language]}
+            {selectedAkathist.title.ru}
           </h1>
           {selectedAkathist.authorOrOrigin && (
             <p className="text-xs text-[var(--text-secondary)]">
@@ -247,7 +247,7 @@ export function SoulPage({ entryHint }: SoulPageProps) {
                     : 'border-[var(--border-soft)] bg-[var(--bg-card)] text-[var(--text-secondary)]',
                 ].join(' ')}
               >
-                {section.heading[language]}
+                {section.heading.ru}
               </button>
             );
           })}
@@ -262,22 +262,18 @@ export function SoulPage({ entryHint }: SoulPageProps) {
         <Card tone="default" padding="lg">
           <div className="space-y-4">
             <h2 className="font-serif text-lg font-semibold text-[var(--accent-ochre)]">
-              {activeSection.heading[language]}
+              {activeSection.heading.ru}
             </h2>
 
             <BreathTextRenderer
               stanzas={activeSection.stanzas}
-              language={language}
               showBreathFormatting={showBreathFormatting}
               showPastoralRemarks={showPastoralRemarks}
-              highlightCslGlossaryWords={highlightCslGlossaryWords}
-              glossary={GLOSSARY}
-              onSelectGlossaryEntry={setGlossaryEntry}
             />
 
             {activeSection.refrain && (
               <p className="rounded-xl bg-[var(--accent-ochre-soft)] px-3.5 py-2.5 font-serif text-sm font-medium italic text-[var(--text-primary)]">
-                {activeSection.refrain[language]}
+                {activeSection.refrain.ru}
               </p>
             )}
           </div>
@@ -304,23 +300,54 @@ export function SoulPage({ entryHint }: SoulPageProps) {
             <ChevronRightIcon className="h-4 w-4" />
           </Button>
         </div>
-
-        <GlossaryEntrySheet
-          entry={glossaryEntry}
-          onClose={() => setGlossaryEntry(null)}
-        />
       </div>
     );
   }
 
   return (
     <div className="space-y-4">
-      <SegmentedControl
-        ariaLabel="Разделы для души"
-        options={SOUL_TABS}
-        value={activeTab}
-        onChange={setActiveTab}
+      <div className="flex items-center justify-between gap-2">
+        <h1 className="font-serif text-xl font-semibold text-[var(--text-primary)]">
+          Псалтирь, молитвы и слова старца
+        </h1>
+        <SectionGuideTrigger
+          id="soul"
+          label="Как читать псалмы по состоянию души"
+        />
+      </div>
+
+      <SectionGuideCard
+        id="soul"
+        title="Псалтирь как зеркало души"
+        body="Псалмы лучше читать не «для галочки» подряд, а откликаясь на то, чем сердце живёт прямо сейчас — тревогу, усталость, покаяние или благодарность. Святитель Афанасий Великий называл Псалтирь зеркалом души: в ней человек узнаёт собственные движения сердца и приносит их Богу. Выберите близкое состояние и не бойтесь остановиться на одной строке, которая отозвалась внутри."
       />
+
+      <div
+        role="tablist"
+        aria-label="Разделы для души"
+        className="grid grid-cols-2 gap-1.5 rounded-2xl bg-[var(--bg-subtle)] p-1"
+      >
+        {SOUL_TABS.map((tab) => {
+          const active = activeTab === tab.value;
+          return (
+            <button
+              key={tab.value}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setActiveTab(tab.value)}
+              className={[
+                'rounded-xl px-2.5 py-2 text-xs font-medium transition-all cursor-pointer',
+                active
+                  ? 'bg-[var(--bg-card)] text-[var(--text-primary)] shadow-xs'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+              ].join(' ')}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
 
       {activeTab === 'psalms' && (
         <div className="space-y-4">
@@ -356,7 +383,7 @@ export function SoulPage({ entryHint }: SoulPageProps) {
                   : 'border-[var(--border-soft)] bg-[var(--bg-card)] text-[var(--text-secondary)]',
               ].join(' ')}
             >
-              Все псалмы
+              Все псалмы ({PSALMS.length})
             </button>
             <button
               type="button"
@@ -401,7 +428,7 @@ export function SoulPage({ entryHint }: SoulPageProps) {
                             )}
                         </div>
                         <h2 className="mt-1.5 font-serif text-base font-semibold text-[var(--text-primary)]">
-                          {psalm.title[language]}
+                          {psalm.title.ru}
                         </h2>
                         {psalm.athanasiusNote && (
                           <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
@@ -447,7 +474,7 @@ export function SoulPage({ entryHint }: SoulPageProps) {
             const hasSavedPos =
               savedIdx > 0 && savedIdx < akathist.sections.length;
             const savedHeading = hasSavedPos
-              ? akathist.sections[savedIdx]?.heading[language]
+              ? akathist.sections[savedIdx]?.heading.ru
               : null;
 
             return (
@@ -470,7 +497,7 @@ export function SoulPage({ entryHint }: SoulPageProps) {
                       )}
                     </div>
                     <h2 className="font-serif text-lg font-semibold text-[var(--text-primary)]">
-                      {akathist.title[language]}
+                      {akathist.title.ru}
                     </h2>
                     {akathist.authorOrOrigin && (
                       <p className="text-xs font-medium text-[var(--accent-ochre)]">
@@ -520,6 +547,70 @@ export function SoulPage({ entryHint }: SoulPageProps) {
             </button>
           </div>
 
+          {everydayFilter === 'all' && (
+            <section className="space-y-2.5">
+              <p className="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                Библейские молитвы ({BIBLICAL_PRAYER_LIST.length})
+              </p>
+              <div className="space-y-2">
+                {BIBLICAL_PRAYER_LIST.map((prayer) => {
+                  const expanded = expandedEverydayId === prayer.id;
+                  return (
+                    <Card key={prayer.id} tone="default" padding="md">
+                      <div className="flex items-start justify-between gap-2">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setExpandedEverydayId(expanded ? null : prayer.id)
+                          }
+                          aria-expanded={expanded}
+                          className="min-w-0 flex-1 text-left cursor-pointer"
+                        >
+                          {prayer.author && (
+                            <p className="text-[11px] font-medium text-[var(--accent-ochre)]">
+                              {prayer.author}
+                            </p>
+                          )}
+                          <h3 className="mt-0.5 font-serif text-base font-semibold text-[var(--text-primary)]">
+                            {prayer.title.ru}
+                          </h3>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setExpandedEverydayId(expanded ? null : prayer.id)
+                          }
+                          aria-label={expanded ? 'Свернуть' : 'Открыть текст'}
+                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[var(--text-muted)] cursor-pointer"
+                        >
+                          <ChevronDownIcon
+                            className={[
+                              'h-4 w-4 transition-transform',
+                              expanded ? 'rotate-180' : '',
+                            ].join(' ')}
+                          />
+                        </button>
+                      </div>
+
+                      {expanded && (
+                        <div className="mt-3 space-y-3 border-t border-[var(--border-soft)] pt-3">
+                          {showPastoralRemarks && prayer.introRemark && (
+                            <PastoralRemarkCallout remark={prayer.introRemark} />
+                          )}
+                          <BreathTextRenderer
+                            stanzas={prayer.stanzas}
+                            showBreathFormatting={showBreathFormatting}
+                            showPastoralRemarks={showPastoralRemarks}
+                          />
+                        </div>
+                      )}
+                    </Card>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
           {[
             {
               title: 'Краткие «стрелы» в искушениях',
@@ -564,7 +655,7 @@ export function SoulPage({ entryHint }: SoulPageProps) {
                               {prayer.situation}
                             </p>
                             <h3 className="mt-0.5 font-serif text-base font-semibold text-[var(--text-primary)]">
-                              {prayer.title[language]}
+                              {prayer.title.ru}
                             </h3>
                           </button>
 
@@ -614,14 +705,8 @@ export function SoulPage({ entryHint }: SoulPageProps) {
                           <div className="mt-3 border-t border-[var(--border-soft)] pt-3">
                             <BreathTextRenderer
                               stanzas={prayer.stanzas}
-                              language={language}
                               showBreathFormatting={showBreathFormatting}
                               showPastoralRemarks={showPastoralRemarks}
-                              highlightCslGlossaryWords={
-                                highlightCslGlossaryWords
-                              }
-                              glossary={GLOSSARY}
-                              onSelectGlossaryEntry={setGlossaryEntry}
                             />
                             {showPastoralRemarks && prayer.remark && (
                               <PastoralRemarkCallout remark={prayer.remark} />
@@ -638,10 +723,69 @@ export function SoulPage({ entryHint }: SoulPageProps) {
         </div>
       )}
 
-      <GlossaryEntrySheet
-        entry={glossaryEntry}
-        onClose={() => setGlossaryEntry(null)}
-      />
+      {activeTab === 'amvrosy' && (
+        <div className="space-y-4">
+          <Card tone="subtle" padding="md">
+            <div className="space-y-1">
+              <p className="font-serif text-base font-semibold text-[var(--text-primary)]">
+                Преподобный Амвросий Оптинский (1812–1891)
+              </p>
+              <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                Подлинные изречения и краткие присловия старца из его писем и
+                воспоминаний современников — простые, трезвые и полные мира.
+              </p>
+            </div>
+          </Card>
+
+          <div className="flex gap-1.5 overflow-x-auto pb-1">
+            <button
+              type="button"
+              onClick={() => setAmvrosyFilter('all')}
+              className={[
+                'shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer',
+                amvrosyFilter === 'all'
+                  ? 'border-[var(--accent-ochre)] bg-[var(--accent-ochre)] text-white'
+                  : 'border-[var(--border-soft)] bg-[var(--bg-card)] text-[var(--text-secondary)]',
+              ].join(' ')}
+            >
+              Все ({AMVROSY_SAYINGS.length})
+            </button>
+            {AMVROSY_TOPIC_ORDER.map((topic) => {
+              const active = amvrosyFilter === topic;
+              return (
+                <button
+                  key={topic}
+                  type="button"
+                  onClick={() => setAmvrosyFilter(topic)}
+                  className={[
+                    'shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer',
+                    active
+                      ? 'border-[var(--accent-ochre)] bg-[var(--accent-ochre)] text-white'
+                      : 'border-[var(--border-soft)] bg-[var(--bg-card)] text-[var(--text-secondary)]',
+                  ].join(' ')}
+                >
+                  {AMVROSY_TOPIC_LABELS[topic]}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="space-y-2.5">
+            {filteredAmvrosy.map((saying) => (
+              <Card key={saying.id} tone="default" padding="md">
+                <div className="space-y-2">
+                  <Badge tone="ochre">
+                    {AMVROSY_TOPIC_LABELS[saying.topic]}
+                  </Badge>
+                  <p className="font-serif text-[0.98rem] leading-relaxed text-[var(--text-primary)]">
+                    «{saying.text}»
+                  </p>
+                </div>
+              </Card>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

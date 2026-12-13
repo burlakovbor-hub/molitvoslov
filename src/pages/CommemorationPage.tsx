@@ -14,6 +14,10 @@ import {
   SparklesIcon,
   TrashIcon,
 } from '../components/ui';
+import {
+  SectionGuideCard,
+  SectionGuideTrigger,
+} from '../components/guide/SectionGuideCard';
 
 type FilterTab = 'all' | 'archived' | CommemorationCategory;
 
@@ -123,9 +127,15 @@ export function CommemorationPage() {
     <div className="space-y-5">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="font-serif text-2xl font-semibold text-[var(--text-primary)]">
-            Умный помянник
-          </h1>
+          <div className="flex items-center gap-2">
+            <h1 className="font-serif text-2xl font-semibold text-[var(--text-primary)]">
+              Умный помянник
+            </h1>
+            <SectionGuideTrigger
+              id="commemoration"
+              label="Зачем мягкая ротация имён в помяннике"
+            />
+          </div>
           <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
             Мягкая ротация по {commemorationSettings.cardsPerSession} карточки в
             правиле
@@ -137,6 +147,12 @@ export function CommemorationPage() {
           Добавить
         </Button>
       </div>
+
+      <SectionGuideCard
+        id="commemoration"
+        title="Почему по 3–5 имён за раз"
+        body="Когда список становится слишком длинным, мы невольно начинаем проговаривать его скороговоркой. Намного глубже назвать троих или четверых человек с настоящим теплом и паузой, подержав каждого перед Богом в тишине. Остальные имена не теряются — Молитвенник бережно чередует их от молитвы к молитве."
+      />
 
       <Card tone="subtle" padding="md">
         <div className="space-y-3">

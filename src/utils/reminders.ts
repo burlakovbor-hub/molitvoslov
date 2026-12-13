@@ -16,31 +16,31 @@ export const REMINDER_SLOT_META: ReminderSlotMeta[] = [
   {
     id: 'morning',
     label: 'Утро',
-    notificationTitle: 'Молитвослов · Утренний якорь',
+    notificationTitle: 'Молитвенник · Утренний якорь',
     invitationText: 'Утро: 5 минут тишины перед началом дня',
   },
   {
     id: 'hour3',
     label: '3-й час',
-    notificationTitle: 'Молитвослов · 3-й час',
+    notificationTitle: 'Молитвенник · 3-й час',
     invitationText: '3-й час: короткая остановка в делах — вдохни и вспомни о Боге',
   },
   {
     id: 'hour6',
     label: '6-й час',
-    notificationTitle: 'Молитвослов · 6-й час',
+    notificationTitle: 'Молитвенник · 6-й час',
     invitationText: '6-й час: остановись на пару минут, выдохни',
   },
   {
     id: 'hour9',
     label: '9-й час',
-    notificationTitle: 'Молитвослов · 9-й час',
+    notificationTitle: 'Молитвенник · 9-й час',
     invitationText: '9-й час: тихий перерыв во второй половине дня',
   },
   {
     id: 'evening',
     label: 'Вечер',
-    notificationTitle: 'Молитвослов · Вечерний якорь',
+    notificationTitle: 'Молитвенник · Вечерний якорь',
     invitationText: 'Вечер: отдай этот день в руки Божии',
   },
 ];
@@ -114,10 +114,10 @@ export function generateRemindersIcs(
   const lines: string[] = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Molitvoslov Nastavnik//Reminders//RU',
+    'PRODID:-//Molitvennik//Reminders//RU',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
-    'X-WR-CALNAME:Молитвослов — напоминания-якоря',
+    'X-WR-CALNAME:Молитвенник — напоминания-якоря',
   ];
 
   for (const meta of enabledSlots) {
@@ -178,7 +178,7 @@ export function downloadRemindersIcs(reminders: ReminderPreferences): boolean {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = 'molitvoslov-napominaniya.ics';
+  link.download = 'molitvennik-napominaniya.ics';
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);

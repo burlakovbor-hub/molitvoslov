@@ -1,47 +1,23 @@
 import { useState } from 'react';
 import type { OfferingPrompt } from '../../../types';
-import { useAppStore } from '../../../store';
-import { Button, Card, CheckIcon } from '../../ui';
+import { Card } from '../../ui';
 
 interface ActOfOfferingStepProps {
   prompt: OfferingPrompt;
-  onSavedAndAdvance?: () => void;
 }
 
-export function ActOfOfferingStep({
-  prompt,
-  onSavedAndAdvance,
-}: ActOfOfferingStepProps) {
-  const { dispatch } = useAppStore();
+const OFFERING_EXAMPLES = [
+  '«Господи, я прихожу к Тебе сегодня рассеянным и уставшим — прими меня таким, какой я есть…»',
+  '«Спасибо Тебе за это утро; отдаю сегодняшний день и всех, за кого болит сердце, в Твои руки…»',
+];
+
+export function ActOfOfferingStep({ prompt }: ActOfOfferingStepProps) {
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
-  const [noteText, setNoteText] = useState('');
-  const [saved, setSaved] = useState(false);
 
   const toggleTag = (tag: string) => {
-    setSaved(false);
     setSelectedTags((prev) =>
       prev.includes(tag) ? prev.filter((item) => item !== tag) : [...prev, tag],
     );
-  };
-
-  const hasContent = selectedTags.length > 0 || noteText.trim().length > 0;
-
-  const handleSave = () => {
-    if (hasContent) {
-      dispatch({
-        type: 'ADD_PERSONAL_NOTE',
-        note: {
-          id: `offering-${Date.now()}`,
-          kind: 'offering_state',
-          content:
-            noteText.trim() ||
-            `Состояние перед молитвой: ${selectedTags.join(', ')}`,
-          stateTags: selectedTags.length > 0 ? selectedTags : undefined,
-        },
-      });
-      setSaved(true);
-    }
-    onSavedAndAdvance?.();
   };
 
   return (
@@ -49,7 +25,7 @@ export function ActOfOfferingStep({
       <div className="space-y-4">
         <div className="space-y-1">
           <p className="text-xs font-medium uppercase tracking-wider text-[var(--accent-ochre)]">
-            Акт предложения · по желанию
+            Акт предложения · честный вход
           </p>
           <h2 className="font-serif text-xl font-semibold text-[var(--text-primary)]">
             {prompt.title}
@@ -81,39 +57,25 @@ export function ActOfOfferingStep({
           })}
         </div>
 
-        <textarea
-          rows={2}
-          value={noteText}
-          onChange={(e) => {
-            setSaved(false);
-            setNoteText(e.target.value);
-          }}
-          placeholder="Можно написать 1–2 строки своими словами (необязательно)..."
-          className="w-full resize-none rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-subtle)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none focus:border-[var(--accent-ochre)]"
-        />
+        <div className="space-y-2 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-subtle)] p-3.5">
+          <p className="text-xs font-semibold text-[var(--text-primary)]">
+            Скажи Богу своими словами — вслух или про себя
+          </p>
+          <div className="space-y-1.5">
+            {OFFERING_EXAMPLES.map((example, idx) => (
+              <p
+                key={idx}
+                className="font-serif text-xs italic leading-relaxed text-[var(--text-secondary)]"
+              >
+                {example}
+              </p>
+            ))}
+          </div>
+        </div>
 
-        <p className="font-serif text-xs italic text-[var(--text-secondary)]">
+        <p className="border-l-2 border-[var(--accent-ochre)]/55 pl-3 font-serif text-xs italic leading-relaxed text-[var(--text-primary)]">
           «{prompt.closingWords}»
         </p>
-
-        <div className="flex items-center justify-between gap-3">
-          {saved ? (
-            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent-ochre)]">
-              <CheckIcon className="h-3.5 w-3.5" />
-              Сохранено в заметках
-            </span>
-          ) : (
-            <span className="text-[11px] text-[var(--text-muted)]">
-              Хранится только на твоём устройстве
-            </span>
-          )}
-
-          {hasContent && (
-            <Button variant="secondary" size="sm" onClick={handleSave}>
-              Положить перед Богом
-            </Button>
-          )}
-        </div>
       </div>
     </Card>
   );

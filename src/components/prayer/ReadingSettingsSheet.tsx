@@ -124,21 +124,6 @@ export function ReadingSettingsSheet({
               className="h-4 w-4 accent-[var(--accent-ochre)]"
             />
           </label>
-
-          <label className="flex items-center justify-between gap-3 text-xs font-medium text-[var(--text-primary)] cursor-pointer">
-            <span>Подсказки трудных слов ЦСЯ</span>
-            <input
-              type="checkbox"
-              checked={preferences.highlightCslGlossaryWords}
-              onChange={(e) =>
-                dispatch({
-                  type: 'UPDATE_PREFERENCES',
-                  patch: { highlightCslGlossaryWords: e.target.checked },
-                })
-              }
-              className="h-4 w-4 accent-[var(--accent-ochre)]"
-            />
-          </label>
         </section>
 
         <section className="space-y-2.5">

@@ -1,14 +1,14 @@
 import { useState } from 'react';
-import type { Language, PrayerMode, ReadingStyle } from '../../types';
+import type { PrayerMode, ReadingStyle } from '../../types';
 import { PRAYER_MODE_META, useAppStore } from '../../store';
 import {
   Badge,
+  BloomingCrossIcon,
   Button,
   Card,
   CheckIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
-  FeatherIcon,
   SparklesIcon,
 } from '../ui';
 
@@ -20,7 +20,7 @@ export function OnboardingFlow() {
   const { state, dispatch } = useAppStore();
   const [step, setStep] = useState(0);
 
-  const { language, readingStyle, timerConfig, prayerMode, openingSilenceSec } =
+  const { readingStyle, timerConfig, prayerMode, openingSilenceSec } =
     state.preferences;
 
   const finishOnboarding = () => {
@@ -28,10 +28,6 @@ export function OnboardingFlow() {
       type: 'UPDATE_PREFERENCES',
       patch: { hasCompletedOnboarding: true },
     });
-  };
-
-  const setLanguage = (nextLang: Language) => {
-    dispatch({ type: 'SET_LANGUAGE', language: nextLang });
   };
 
   const setReadingStyle = (nextStyle: ReadingStyle) => {
@@ -80,20 +76,20 @@ export function OnboardingFlow() {
         {step === 0 && (
           <div className="space-y-6">
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--accent-ochre-soft)] text-[var(--accent-ochre)]">
-              <FeatherIcon className="h-6 w-6" />
+              <BloomingCrossIcon className="h-7 w-7" />
             </div>
 
             <div className="space-y-3">
               <p className="text-xs font-medium uppercase tracking-wider text-[var(--accent-ochre)]">
-                Молитвослов-наставник
+                Молитвенник
               </p>
               <h1 className="font-serif text-2xl font-semibold leading-snug text-[var(--text-primary)] sm:text-[1.75rem]">
                 Молитва — это живая встреча и питание души, а не экзамен
               </h1>
               <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
                 Здесь нет гонки за объёмом, «стриков» и штрафов за пропущенные дни.
-                Молитвослов помогает войти в тишину, говорить с Богом честно и
-                выбирать меру по своим сегодняшним силам.
+                Молитвенник помогает войти в тишину, слышать живое слово Писания
+                на ясном русском языке и выбирать меру по своим сегодняшним силам.
               </p>
             </div>
 
@@ -110,73 +106,17 @@ export function OnboardingFlow() {
           <div className="space-y-6">
             <div className="space-y-1.5">
               <p className="text-xs font-medium uppercase tracking-wider text-[var(--accent-ochre)]">
-                Шаг 2 · Язык и ритм чтения
+                Шаг 2 · Способ молитвы
               </p>
               <h2 className="font-serif text-2xl font-semibold text-[var(--text-primary)]">
-                Как тебе ближе читать?
+                Как тебе ближе проходить правило?
               </h2>
               <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-                Язык можно переключать в один тап в любой момент прямо во время молитвы.
+                Способ можно в любой момент переключить в настройках чтения.
               </p>
             </div>
 
             <section className="space-y-2.5">
-              <p className="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
-                Язык текстов
-              </p>
-              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                <button
-                  type="button"
-                  onClick={() => setLanguage('ru')}
-                  className={[
-                    'rounded-2xl border p-3.5 text-left transition-all cursor-pointer',
-                    language === 'ru'
-                      ? 'border-[var(--accent-ochre)] bg-[var(--accent-ochre-soft)]'
-                      : 'border-[var(--border-soft)] bg-[var(--bg-card)]',
-                  ].join(' ')}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="font-serif text-base font-semibold text-[var(--text-primary)]">
-                      Русский
-                    </span>
-                    {language === 'ru' && (
-                      <CheckIcon className="h-4 w-4 text-[var(--accent-ochre)]" />
-                    )}
-                  </div>
-                  <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-                    Живой, ясный и поэтичный перевод.
-                  </p>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setLanguage('csl')}
-                  className={[
-                    'rounded-2xl border p-3.5 text-left transition-all cursor-pointer',
-                    language === 'csl'
-                      ? 'border-[var(--accent-ochre)] bg-[var(--accent-ochre-soft)]'
-                      : 'border-[var(--border-soft)] bg-[var(--bg-card)]',
-                  ].join(' ')}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="font-serif text-base font-semibold text-[var(--text-primary)]">
-                      ЦСЯ
-                    </span>
-                    {language === 'csl' && (
-                      <CheckIcon className="h-4 w-4 text-[var(--accent-ochre)]" />
-                    )}
-                  </div>
-                  <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-                    Гражданский шрифт с ударениями и подсказками трудных слов.
-                  </p>
-                </button>
-              </div>
-            </section>
-
-            <section className="space-y-2.5">
-              <p className="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
-                Способ прохождения
-              </p>
               <div className="space-y-2.5">
                 <button
                   type="button"
@@ -389,12 +329,6 @@ export function OnboardingFlow() {
                   <dd className="font-medium text-[var(--text-primary)]">{modeMeta.label}</dd>
                 </div>
                 <div className="flex justify-between gap-3">
-                  <dt className="text-[var(--text-secondary)]">Язык</dt>
-                  <dd className="font-medium text-[var(--text-primary)]">
-                    {language === 'ru' ? 'Русский' : 'Церковнославянский (ЦСЯ)'}
-                  </dd>
-                </div>
-                <div className="flex justify-between gap-3">
                   <dt className="text-[var(--text-secondary)]">Способ</dt>
                   <dd className="font-medium text-[var(--text-primary)]">
                     {readingStyle === 'by_timer'
@@ -433,7 +367,7 @@ export function OnboardingFlow() {
           </Button>
         ) : (
           <Button variant="ochre" size="lg" fullWidth onClick={finishOnboarding}>
-            Открыть молитвослов
+            Открыть Молитвенник
           </Button>
         )}
       </div>

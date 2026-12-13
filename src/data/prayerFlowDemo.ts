@@ -1,7 +1,6 @@
 import type {
   DailyScripture,
   DailySessionPlan,
-  GlossaryDictionary,
   OfferingPrompt,
   PatristicQuote,
   PrayerFlowStepType,
@@ -23,7 +22,6 @@ export interface ResolvedPrayerSession {
   scripture?: DailyScripture;
   secondaryScripture?: DailyScripture;
   steps: PrayerFlowStepType[];
-  glossary: GlossaryDictionary;
 }
 
 /**

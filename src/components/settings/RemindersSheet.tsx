@@ -74,7 +74,7 @@ export function RemindersSheet({ open, onClose }: RemindersSheetProps) {
       );
     } else if (result.permission === 'denied') {
       setNotifyFeedback(
-        'Разрешение на уведомления отключено в системе. Откройте Настройки Android → Приложения → Молитвослов → Уведомления.',
+        'Разрешение на уведомления отключено в системе. Откройте Настройки Android → Приложения → Молитвенник → Уведомления.',
       );
     }
   };
@@ -102,7 +102,7 @@ export function RemindersSheet({ open, onClose }: RemindersSheetProps) {
         );
       } else if (next === 'denied') {
         setNotifyFeedback(
-          'Система запретила уведомления. Вы можете включить их в Настройках Android → Приложения → Молитвослов → Уведомления.',
+          'Система запретила уведомления. Вы можете включить их в Настройках Android → Приложения → Молитвенник → Уведомления.',
         );
       }
       return;
@@ -128,7 +128,7 @@ export function RemindersSheet({ open, onClose }: RemindersSheetProps) {
     if (nativePlatform) {
       const hour6 = REMINDER_SLOT_META.find((item) => item.id === 'hour6');
       const sent = await sendNativeTestNotification(
-        hour6?.notificationTitle ?? 'Молитвослов · Проверка',
+        hour6?.notificationTitle ?? 'Молитвенник · Проверка',
         hour6?.invitationText ?? '6-й час: остановись на пару минут, выдохни',
       );
       const nextPerm = await checkNativeNotificationPermission();
@@ -157,7 +157,7 @@ export function RemindersSheet({ open, onClose }: RemindersSheetProps) {
     const ok = downloadRemindersIcs(reminders);
     setIcsFeedback(
       ok
-        ? 'Файл molitvoslov-napominaniya.ics скачан. Откройте его, чтобы добавить ежедневные напоминания в календарь телефона.'
+        ? 'Файл molitvennik-napominaniya.ics скачан. Откройте его, чтобы добавить ежедневные напоминания в календарь телефона.'
         : 'Не удалось сформировать файл календаря.',
     );
   };

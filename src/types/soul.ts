@@ -1,5 +1,5 @@
 import type {
-  BilingualString,
+  LocalizedString,
   PastoralRemark,
   PrayerMode,
   PrayerStanza,
@@ -25,13 +25,12 @@ export interface PsalmEntry {
   numberLxx: number;
   /** Номер в масоретском тексте / синодальных скобках, если отличается. */
   numberMasoretic?: number;
-  title: BilingualString;
+  title: LocalizedString;
   soulStates: SoulStateTag[];
   athanasiusNote?: string;
   translationCredit?: string;
   stanzas: PrayerStanza[];
   introRemark?: PastoralRemark;
-  glossaryIds?: string[];
   recommendedModes?: PrayerMode[];
 }
 
@@ -43,19 +42,18 @@ export type AkathistSectionKind = 'kontakion' | 'ikos' | 'closing_prayer';
 export interface AkathistSection {
   number: number;
   kind: AkathistSectionKind;
-  heading: BilingualString;
+  heading: LocalizedString;
   stanzas: PrayerStanza[];
-  refrain?: BilingualString;
+  refrain?: LocalizedString;
 }
 
 export interface Akathist {
   id: AkathistId;
-  title: BilingualString;
+  title: LocalizedString;
   subtitle?: string;
   authorOrOrigin?: string;
   introRemark?: PastoralRemark;
   sections: AkathistSection[];
-  glossaryIds?: string[];
   estimatedMinutes: number;
 }
 
@@ -66,9 +64,8 @@ export interface EverydayPrayer {
   id: string;
   group: EverydayPrayerGroup;
   situation: string;
-  title: BilingualString;
+  title: LocalizedString;
   stanzas: PrayerStanza[];
   remark?: PastoralRemark;
-  glossaryIds?: string[];
   tags?: SoulStateTag[];
 }

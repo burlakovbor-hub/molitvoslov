@@ -314,3 +314,20 @@ export function CompassIcon(props: IconProps) {
     </svg>
   );
 }
+
+export function BloomingCrossIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden={true} {...props}>
+      <path
+        d="M12 3.2V20.2M9.8 5.6H14.2M7.3 8.8H16.7M9.8 14.5L14.2 15.9M12 19.7C9.6 19.7 7.2 18.3 5.8 15.5M12 19.7C14.4 19.7 16.8 18.3 18.2 15.5"
+        stroke="currentColor"
+        strokeWidth="1.65"
+        strokeLinecap="round"
+      />
+      <path
+        d="M6.0 15.8C5.0 15.1 4.6 14.0 5.0 12.9C6.0 13.5 6.5 14.6 6.0 15.8ZM8.9 18.9C7.8 18.3 6.6 18.5 5.8 19.4C6.8 19.9 8.0 19.6 8.9 18.9ZM18.0 15.8C19.0 15.1 19.4 14.0 19.0 12.9C18.0 13.5 17.5 14.6 18.0 15.8ZM15.1 18.9C16.2 18.3 17.4 18.5 18.2 19.4C17.2 19.9 16.0 19.6 15.1 18.9Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}

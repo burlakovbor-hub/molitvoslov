@@ -9,7 +9,7 @@ const config: CapacitorConfig = {
    * затем выполните `npm run android:sync`.
    */
   appId: 'ru.molitvoslov.guide',
-  appName: 'Молитвослов',
+  appName: 'Молитвенник',
   webDir: 'dist',
   android: {
     allowMixedContent: false,

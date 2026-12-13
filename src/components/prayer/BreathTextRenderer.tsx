@@ -1,24 +1,9 @@
-import { useMemo } from 'react';
-import type {
-  GlossaryDictionary,
-  GlossaryEntry,
-  Language,
-  PastoralRemark,
-  PrayerStanza,
-} from '../../types';
-import {
-  buildGlossaryLookup,
-  tokenizeLineWithGlossary,
-} from '../../utils/glossaryHighlight';
+import type { PastoralRemark, PrayerStanza } from '../../types';
 
 interface BreathTextRendererProps {
   stanzas: PrayerStanza[];
-  language: Language;
   showBreathFormatting: boolean;
   showPastoralRemarks: boolean;
-  highlightCslGlossaryWords: boolean;
-  glossary: GlossaryDictionary;
-  onSelectGlossaryEntry: (entry: GlossaryEntry) => void;
 }
 
 export function PastoralRemarkCallout({ remark }: { remark: PastoralRemark }) {
@@ -34,50 +19,23 @@ export function PastoralRemarkCallout({ remark }: { remark: PastoralRemark }) {
   );
 }
 
+function VerseNumberSup({ number }: { number: number | string }) {
+  return (
+    <sup className="relative -top-[0.38em] mr-1.5 select-none align-baseline font-sans text-[0.68rem] font-semibold leading-none text-[var(--text-muted)]">
+      {number}
+    </sup>
+  );
+}
+
 export function BreathTextRenderer({
   stanzas,
-  language,
   showBreathFormatting,
   showPastoralRemarks,
-  highlightCslGlossaryWords,
-  glossary,
-  onSelectGlossaryEntry,
 }: BreathTextRendererProps) {
-  const glossaryLookup = useMemo(
-    () => buildGlossaryLookup(glossary),
-    [glossary],
-  );
-
-  const shouldHighlight = language === 'csl' && highlightCslGlossaryWords;
-
-  const renderLine = (line: string) => {
-    if (!shouldHighlight) {
-      return line;
-    }
-
-    const tokens = tokenizeLineWithGlossary(line, glossaryLookup);
-    return tokens.map((token, index) => {
-      if (!token.entry) {
-        return <span key={index}>{token.text}</span>;
-      }
-      const entry = token.entry;
-      return (
-        <button
-          key={index}
-          type="button"
-          onClick={() => onSelectGlossaryEntry(entry)}
-          className="inline border-b border-dotted border-[var(--accent-ochre)] text-inherit transition-colors hover:bg-[var(--accent-ochre-soft)] rounded-xs cursor-pointer"
-        >
-          {token.text}
-        </button>
-      );
-    });
-  };
-
   return (
     <div className="space-y-4">
       {stanzas.map((stanza, stanzaIndex) => {
-        const lines = stanza.lines[language];
+        const lines = stanza.lines.ru;
         const remarkBefore =
           showPastoralRemarks && stanza.remark?.placement === 'before'
             ? stanza.remark
@@ -94,37 +52,24 @@ export function BreathTextRenderer({
             {remarkBefore && <PastoralRemarkCallout remark={remarkBefore} />}
 
             <div className="font-serif text-[1.0625rem] leading-[1.82] text-[var(--text-primary)]">
-              {stanza.verseNumber !== undefined && (
-                <span className="mr-2 select-none font-sans text-[11px] font-medium text-[var(--text-muted)] align-baseline">
-                  {stanza.verseNumber}
-                </span>
-              )}
-
               {showBreathFormatting ? (
-                <div className="inline-block w-full space-y-1">
+                <div className="space-y-1">
                   {lines.map((line, lineIndex) => (
-                    <span
-                      key={lineIndex}
-                      className={[
-                        'block',
-                        stanza.verseNumber !== undefined && lineIndex === 0
-                          ? 'inline'
-                          : '',
-                      ].join(' ')}
-                    >
-                      {renderLine(line)}
-                    </span>
+                    <p key={lineIndex} className="m-0">
+                      {lineIndex === 0 && stanza.verseNumber !== undefined && (
+                        <VerseNumberSup number={stanza.verseNumber} />
+                      )}
+                      <span>{line}</span>
+                    </p>
                   ))}
                 </div>
               ) : (
-                <span>
-                  {lines.map((line, lineIndex) => (
-                    <span key={lineIndex}>
-                      {lineIndex > 0 ? ' ' : ''}
-                      {renderLine(line)}
-                    </span>
-                  ))}
-                </span>
+                <p className="m-0">
+                  {stanza.verseNumber !== undefined && (
+                    <VerseNumberSup number={stanza.verseNumber} />
+                  )}
+                  <span>{lines.join(' ')}</span>
+                </p>
               )}
             </div>
 

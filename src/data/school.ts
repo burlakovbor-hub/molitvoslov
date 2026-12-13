@@ -5,7 +5,6 @@ export const SCHOOL_CATEGORY_LABELS: Record<SchoolArticleCategory, string> = {
   choosing_rhythm: 'Выбор ритма',
   prayer_practice: 'Практика',
   hard_times: 'Трудное время',
-  csl_guide: 'О языке',
 };
 
 export const SCHOOL_ARTICLES: SchoolArticle[] = [

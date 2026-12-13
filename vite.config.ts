@@ -23,10 +23,10 @@ export default defineConfig(({ mode }) => {
           'icons/apple-touch-icon.png',
         ],
         manifest: {
-          name: 'Молитвослов-наставник',
-          short_name: 'Молитвослов',
+          name: 'Молитвенник',
+          short_name: 'Молитвенник',
           description:
-            'Современный православный молитвослов-наставник с бережными ритмами молитвы',
+            'Современный православный молитвенник с бережными ритмами молитвы',
           lang: 'ru',
           start_url: basePath,
           scope: basePath,
@@ -57,8 +57,8 @@ export default defineConfig(({ mode }) => {
         },
         workbox: {
           globPatterns: [
-            '**/*.{js,css,html,ico,png,svg,webmanifest}',
-            'data/bible/**/*.json',
+            '**/*.{js,css,html,ico,png,svg,woff2,webmanifest}',
+            'data/bible/ru/*.json',
           ],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           cleanupOutdatedCaches: true,
@@ -66,40 +66,12 @@ export default defineConfig(({ mode }) => {
           skipWaiting: true,
           runtimeCaching: [
             {
-              urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
-              handler: 'CacheFirst',
-              options: {
-                cacheName: 'google-fonts-stylesheets',
-                expiration: {
-                  maxEntries: 10,
-                  maxAgeSeconds: 60 * 60 * 24 * 365,
-                },
-                cacheableResponse: {
-                  statuses: [0, 200],
-                },
-              },
-            },
-            {
-              urlPattern: /^https:\/\/fonts\.gstatic\.com\/.*/i,
-              handler: 'CacheFirst',
-              options: {
-                cacheName: 'google-fonts-webfonts',
-                expiration: {
-                  maxEntries: 30,
-                  maxAgeSeconds: 60 * 60 * 24 * 365,
-                },
-                cacheableResponse: {
-                  statuses: [0, 200],
-                },
-              },
-            },
-            {
               urlPattern: /\/data\/bible\/.+\.json$/i,
               handler: 'CacheFirst',
               options: {
                 cacheName: 'nt-bible-json-cache',
                 expiration: {
-                  maxEntries: 64,
+                  maxEntries: 40,
                   maxAgeSeconds: 60 * 60 * 24 * 365,
                 },
                 cacheableResponse: {
