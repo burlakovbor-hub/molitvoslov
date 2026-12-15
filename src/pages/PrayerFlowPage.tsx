@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { DailyScripture, PrayerFlowStepType } from '../types';
 import { resolveDemoSession } from '../data/prayerFlowDemo';
 import { resolveReadingsForDateAsync } from '../services/bibleLoader';
+import { useBackButtonHandler } from '../services/nativeBridge';
 import { PRAYER_MODE_META, useAppStore } from '../store';
 import { DAILY_SLOT_LABELS } from '../utils/dayContext';
+import { triggerTimerDoneHaptic } from '../utils/haptics';
 import type { SessionLaunchRequest } from './TodayPage';
 import { Button, ChevronLeftIcon, ChevronRightIcon } from '../components/ui';
 import {
@@ -57,11 +59,27 @@ export function PrayerFlowPage({ session, onBack }: PrayerFlowPageProps) {
   const [viewMode, setViewMode] = useState<PrayerViewMode>('steps');
   const [stepIndex, setStepIndex] = useState(0);
   const [isReadingSettingsOpen, setIsReadingSettingsOpen] = useState(false);
+  const [isExitConfirmOpen, setIsExitConfirmOpen] = useState(false);
   const [intercessionMarked, setIntercessionMarked] = useState(false);
   const [asyncReadings, setAsyncReadings] = useState<{
     gospel: DailyScripture;
     apostle: DailyScripture;
   } | null>(null);
+  const timerVibratedRef = useRef(false);
+
+  useBackButtonHandler(true, () => {
+    if (isReadingSettingsOpen) {
+      setIsReadingSettingsOpen(false);
+    } else if (isExitConfirmOpen) {
+      setIsExitConfirmOpen(false);
+    } else {
+      setIsExitConfirmOpen(true);
+    }
+  });
+
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [session]);
 
   useEffect(() => {
     if (
@@ -89,6 +107,7 @@ export function PrayerFlowPage({ session, onBack }: PrayerFlowPageProps) {
   const [timerNoticeDismissed, setTimerNoticeDismissed] = useState(false);
 
   useEffect(() => {
+    timerVibratedRef.current = false;
     setRemainingTimerSec(timerConfig.targetMinutes * 60);
     setTimerNoticeDismissed(false);
     setIsTimerPaused(false);
@@ -100,7 +119,16 @@ export function PrayerFlowPage({ session, onBack }: PrayerFlowPageProps) {
     }
 
     const interval = window.setInterval(() => {
-      setRemainingTimerSec((prev) => (prev <= 1 ? 0 : prev - 1));
+      setRemainingTimerSec((prev) => {
+        if (prev <= 1) {
+          if (!timerVibratedRef.current) {
+            timerVibratedRef.current = true;
+            void triggerTimerDoneHaptic();
+          }
+          return 0;
+        }
+        return prev - 1;
+      });
     }, 1000);
 
     return () => window.clearInterval(interval);
@@ -167,21 +195,30 @@ export function PrayerFlowPage({ session, onBack }: PrayerFlowPageProps) {
         );
 
       case 'daily_scripture': {
+        const isEveningSlot = session.slot === 'evening';
         const primaryScripture =
           session.mode !== 'hard_times' && asyncReadings
-            ? asyncReadings.gospel
+            ? isEveningSlot
+              ? asyncReadings.apostle
+              : asyncReadings.gospel
             : resolved.scripture;
         const secondaryScripture =
           session.mode !== 'hard_times' &&
           asyncReadings &&
           resolved.secondaryScripture
-            ? asyncReadings.apostle
+            ? isEveningSlot
+              ? asyncReadings.gospel
+              : asyncReadings.apostle
             : resolved.secondaryScripture;
 
         return primaryScripture ? (
           <DailyScriptureStep
+            key={`${session.slot}-${primaryScripture.id}`}
             scripture={primaryScripture}
             secondaryScripture={secondaryScripture}
+            compactSecondaryToggle={
+              session.mode === 'first_steps' || session.mode === 'living_rhythm'
+            }
             showBreathFormatting={showBreathFormatting}
             showPastoralRemarks={showPastoralRemarks}
           />
@@ -223,7 +260,7 @@ export function PrayerFlowPage({ session, onBack }: PrayerFlowPageProps) {
         stepIndex={stepIndex}
         totalSteps={resolved.steps.length}
         currentStepLabel={STEP_LABELS[currentStep]}
-        onBack={onBack}
+        onBack={() => setIsExitConfirmOpen(true)}
         onChangeViewMode={(nextMode) => {
           setViewMode(nextMode);
           window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -289,6 +326,43 @@ export function PrayerFlowPage({ session, onBack }: PrayerFlowPageProps) {
         open={isReadingSettingsOpen}
         onClose={() => setIsReadingSettingsOpen(false)}
       />
+
+      {isExitConfirmOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="prayer-exit-dialog-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 px-5 backdrop-blur-[2px]"
+        >
+          <div className="w-full max-w-xs rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-card)] p-5 shadow-xl space-y-4">
+            <div className="space-y-1.5 text-center">
+              <h2
+                id="prayer-exit-dialog-title"
+                className="font-serif text-lg font-semibold text-[var(--text-primary)]"
+              >
+                Выйти на главный экран?
+              </h2>
+              <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                Можно спокойно вернуться к молитве позже — без спешки и
+                обязательств.
+              </p>
+            </div>
+            <div className="flex gap-2.5">
+              <Button
+                variant="secondary"
+                size="md"
+                fullWidth
+                onClick={() => setIsExitConfirmOpen(false)}
+              >
+                Остаться
+              </Button>
+              <Button variant="ochre" size="md" fullWidth onClick={onBack}>
+                Выйти
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

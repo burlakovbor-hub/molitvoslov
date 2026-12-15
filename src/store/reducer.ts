@@ -54,6 +54,7 @@ export type AppAction =
   | { type: 'SET_CONFESSION_FREE_NOTES'; freeNotes: string }
   | { type: 'CLEAR_CONFESSION_DRAFT' }
   | { type: 'TOGGLE_FAVORITE_PSALM'; psalmId: string }
+  | { type: 'TOGGLE_FAVORITE_PRAYER'; prayerId: string }
   | { type: 'TOGGLE_FAVORITE_EVERYDAY_PRAYER'; prayerId: string }
   | { type: 'SET_AKATHIST_POSITION'; akathistId: AkathistId; sectionIndex: number }
   | { type: 'MARK_COMMEMORATION_ANSWERED'; id: string; gratitudeNote?: string }
@@ -222,6 +223,12 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       return {
         ...state,
         favoritePsalmIds: toggleId(state.favoritePsalmIds, action.psalmId),
+      };
+
+    case 'TOGGLE_FAVORITE_PRAYER':
+      return {
+        ...state,
+        favoritePrayerIds: toggleId(state.favoritePrayerIds, action.prayerId),
       };
 
     case 'TOGGLE_FAVORITE_EVERYDAY_PRAYER':

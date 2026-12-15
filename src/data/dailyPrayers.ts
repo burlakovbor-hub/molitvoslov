@@ -56,6 +56,27 @@ export const DAILY_PRAYERS: Record<string, PrayerItem> = {
     ],
   },
 
+  'prayer-come-worship': {
+    id: 'prayer-come-worship',
+    title: {
+      ru: 'Придите, поклонимся',
+    },
+    category: 'opening',
+    stanzas: [
+      {
+        id: 'cw-worship-1',
+        kind: 'prayer',
+        lines: {
+          ru: [
+            'Придите, поклонимся Царю нашему Богу.',
+            'Придите, поклонимся и припадём ко Христу, Царю нашему Богу.',
+            'Придите, поклонимся и припадём к Самому Христу, Царю и Богу нашему.',
+          ],
+        },
+      },
+    ],
+  },
+
   'prayer-our-father': {
     id: 'prayer-our-father',
     title: {

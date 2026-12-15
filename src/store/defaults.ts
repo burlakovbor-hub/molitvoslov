@@ -5,7 +5,7 @@ import type {
   PrayerModeMeta,
 } from '../types';
 
-export const APP_STATE_VERSION = 3;
+export const APP_STATE_VERSION = 4;
 export const STORAGE_KEY = 'molitvoslov_app_state_v1';
 
 export const PRAYER_MODE_META: Record<PrayerMode, PrayerModeMeta> = {
@@ -36,44 +36,44 @@ export const PRAYER_MODE_META: Record<PrayerMode, PrayerModeMeta> = {
     includesIntercession: true,
     intercessionCardRange: { min: 2, max: 4 },
     defaultOpeningSilenceSec: 60,
-    defaultClosingSilenceSec: 60,
+    defaultClosingSilenceSec: 30,
     supportsCrisisOffering: true,
   },
   first_steps: {
     id: 'first_steps',
     label: 'Первые шаги',
-    shortDescription: 'Псалом или библейская молитва, Евангелие дня и «Отче наш»',
+    shortDescription: 'Короткий псалом или библейская песнь, «Отче наш» и Писание дня',
     whenToChoose:
       'Чтобы выстроить спокойную ежедневную привычку без спешки и перегрузки.',
-    durationMinutes: { min: 5, max: 7 },
+    durationMinutes: { min: 6, max: 8 },
     includesHours: false,
     includesScripture: true,
     includesIntercession: true,
     intercessionCardRange: { min: 3, max: 4 },
-    defaultOpeningSilenceSec: 30,
+    defaultOpeningSilenceSec: 60,
     defaultClosingSilenceSec: 30,
     supportsCrisisOffering: false,
   },
   living_rhythm: {
     id: 'living_rhythm',
     label: 'Живой ритм',
-    shortDescription: 'Псалом дня, библейская молитва, слово святого, Писание и Часы',
+    shortDescription: 'Псалом, библейская молитва, 2–3 молитвы святых, Писание и Часы',
     whenToChoose:
-      'Устойчивый библейский ритм на 7 дней с Евангелием, Апостолом и опорой в течение дня.',
-    durationMinutes: { min: 10, max: 15 },
+      'Устойчивый библейский ритм на 7 дней — по объёму равен привычному утреннему и вечернему правилу.',
+    durationMinutes: { min: 12, max: 15 },
     includesHours: true,
     includesScripture: true,
     includesIntercession: true,
     intercessionCardRange: { min: 3, max: 5 },
     defaultOpeningSilenceSec: 60,
-    defaultClosingSilenceSec: 60,
+    defaultClosingSilenceSec: 30,
     supportsCrisisOffering: false,
   },
   deep_rhythm: {
     id: 'deep_rhythm',
     label: 'Глубокий ритм',
     shortDescription:
-      'Два псалма, библейская молитва, Символ веры / Ин. 17, Писание и Часы',
+      'Два псалма, библейская молитва, Символ веры / Ин. 17, 3–4 молитвы святых, Евангелие и Апостол',
     whenToChoose:
       'Когда есть время, тишина и внутренний простор для глубокой библейской молитвы.',
     durationMinutes: { min: 20, max: 25 },
@@ -81,8 +81,8 @@ export const PRAYER_MODE_META: Record<PrayerMode, PrayerModeMeta> = {
     includesScripture: true,
     includesIntercession: true,
     intercessionCardRange: { min: 4, max: 5 },
-    defaultOpeningSilenceSec: 120,
-    defaultClosingSilenceSec: 120,
+    defaultOpeningSilenceSec: 60,
+    defaultClosingSilenceSec: 30,
     supportsCrisisOffering: false,
   },
 };
@@ -106,7 +106,7 @@ export const DEFAULT_APP_STATE: AppState = {
       showRemainingTime: true,
       allowFinishCurrentPrayer: true,
     },
-    openingSilenceSec: 30,
+    openingSilenceSec: 60,
     closingSilenceSec: 30,
     showPastoralRemarks: true,
     showBreathFormatting: true,
@@ -136,6 +136,7 @@ export const DEFAULT_APP_STATE: AppState = {
     updatedAt: null,
   },
   favoritePsalmIds: [],
+  favoritePrayerIds: [],
   favoriteEverydayPrayerIds: [],
   akathistPositions: {},
   completedLadderStepIds: [],

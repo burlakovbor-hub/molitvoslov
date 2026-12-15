@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { DailySlot, PrayerMode, SilenceDurationSec } from '../../../types';
-import { Button, Card, PauseIcon, PlayIcon } from '../../ui';
+import { triggerTimerDoneHaptic } from '../../../utils/haptics';
+import { Button, Card, PauseIcon, PlayIcon, RotateCcwIcon } from '../../ui';
 
 interface ClosingSilenceStepProps {
   slot: DailySlot;
@@ -34,6 +35,7 @@ export function ClosingSilenceStep({
   const [durationSec, setDurationSec] = useState<30 | 60>(initialSec);
   const [remainingSec, setRemainingSec] = useState<number>(initialSec);
   const [isRunning, setIsRunning] = useState(false);
+  const hasVibratedRef = useRef(false);
 
   useEffect(() => {
     if (!isRunning || remainingSec <= 0) return;
@@ -42,6 +44,10 @@ export function ClosingSilenceStep({
       setRemainingSec((prev) => {
         if (prev <= 1) {
           setIsRunning(false);
+          if (!hasVibratedRef.current) {
+            hasVibratedRef.current = true;
+            void triggerTimerDoneHaptic();
+          }
           return 0;
         }
         return prev - 1;
@@ -52,9 +58,16 @@ export function ClosingSilenceStep({
   }, [isRunning, remainingSec]);
 
   const handleSelectDuration = (next: 30 | 60) => {
+    hasVibratedRef.current = false;
     setIsRunning(false);
     setDurationSec(next);
     setRemainingSec(next);
+  };
+
+  const handleReset = () => {
+    hasVibratedRef.current = false;
+    setIsRunning(false);
+    setRemainingSec(durationSec);
   };
 
   const formatTimer = (sec: number) => {
@@ -64,6 +77,7 @@ export function ClosingSilenceStep({
   };
 
   const peacefulMessage = getPeacefulGreeting(slot, mode);
+  const finished = remainingSec === 0;
 
   return (
     <Card tone="ochre" padding="lg">
@@ -73,58 +87,75 @@ export function ClosingSilenceStep({
             Завершающая тишина
           </p>
           <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-            Не торопись сразу возвращаться в поток дел. Побудь немного в покое.
+            Не торопись сразу возвращаться в поток дел. Побудь немного в покое —
+            по окончании телефон мягко завибрирует.
           </p>
         </div>
 
-        <div className="relative flex h-28 w-28 items-center justify-center">
+        <div className="relative flex h-32 w-32 items-center justify-center">
           <div
             className={[
               'absolute inset-0 rounded-full border-2 border-[var(--accent-ochre)]/45 bg-[var(--bg-card)]/80',
               isRunning ? 'animate-breathe-ring' : '',
             ].join(' ')}
           />
-          <span className="relative z-10 font-serif text-xl font-semibold text-[var(--text-primary)] tabular-nums">
-            {remainingSec === 0 ? 'Аминь' : formatTimer(remainingSec)}
-          </span>
+          <div className="relative z-10 flex flex-col items-center">
+            <span className="font-serif text-2xl font-semibold text-[var(--text-primary)] tabular-nums">
+              {finished ? 'Аминь' : formatTimer(remainingSec)}
+            </span>
+            {isRunning && !finished && (
+              <span className="mt-0.5 text-[11px] text-[var(--text-muted)]">
+                идёт тишина…
+              </span>
+            )}
+          </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1 rounded-full bg-[var(--bg-card)] p-1">
-            {CLOSING_DURATIONS.map((choice) => (
-              <button
-                key={choice.value}
-                type="button"
-                onClick={() => handleSelectDuration(choice.value)}
-                className={[
-                  'rounded-full px-2.5 py-1 text-xs font-medium cursor-pointer',
-                  durationSec === choice.value
-                    ? 'bg-[var(--bg-subtle)] text-[var(--text-primary)]'
-                    : 'text-[var(--text-secondary)]',
-                ].join(' ')}
-              >
-                {choice.label}
-              </button>
-            ))}
-          </div>
+        <div className="flex items-center gap-1 rounded-full bg-[var(--bg-card)] p-1">
+          {CLOSING_DURATIONS.map((choice) => (
+            <button
+              key={choice.value}
+              type="button"
+              onClick={() => handleSelectDuration(choice.value)}
+              className={[
+                'rounded-full px-3 py-1 text-xs font-medium cursor-pointer',
+                durationSec === choice.value
+                  ? 'bg-[var(--bg-subtle)] text-[var(--text-primary)]'
+                  : 'text-[var(--text-secondary)]',
+              ].join(' ')}
+            >
+              {choice.label}
+            </button>
+          ))}
+        </div>
 
-          {remainingSec > 0 && (
+        <div className="w-full space-y-2.5">
+          {!finished ? (
             <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => setIsRunning((prev) => !prev)}
+              variant={isRunning ? 'secondary' : 'ochre'}
+              size="lg"
+              fullWidth
+              onClick={() => {
+                hasVibratedRef.current = false;
+                setIsRunning((prev) => !prev);
+              }}
             >
               {isRunning ? (
                 <>
-                  <PauseIcon className="h-3.5 w-3.5" />
-                  Пауза
+                  <PauseIcon className="h-4 w-4" />
+                  Идёт тишина… (пауза)
                 </>
               ) : (
                 <>
-                  <PlayIcon className="h-3.5 w-3.5" />
-                  Тишина
+                  <PlayIcon className="h-4 w-4" />
+                  Начать тишину
                 </>
               )}
+            </Button>
+          ) : (
+            <Button variant="secondary" size="sm" onClick={handleReset}>
+              <RotateCcwIcon className="h-3.5 w-3.5" />
+              Ещё тишина
             </Button>
           )}
         </div>

@@ -28,6 +28,8 @@ export interface PsalmEntry {
   title: LocalizedString;
   soulStates: SoulStateTag[];
   athanasiusNote?: string;
+  /** Исторический контекст псалма («Что здесь происходит»). */
+  historicalContext?: string;
   translationCredit?: string;
   stanzas: PrayerStanza[];
   introRemark?: PastoralRemark;

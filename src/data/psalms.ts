@@ -1,4 +1,5 @@
 import type { PsalmEntry, SoulStateTag } from '../types';
+import { PSALM_HISTORICAL_CONTEXTS } from './psalmContexts';
 
 export const SOUL_STATE_ORDER: SoulStateTag[] = [
   'when_hard',
@@ -33,7 +34,7 @@ const PSALTER_CREDIT =
  * Полные, несокращённые тексты псалмов по потребностям души
  * (с нумерацией по Септуагинте и указанием масоретского номера при расхождении).
  */
-export const PSALMS: PsalmEntry[] = [
+const RAW_PSALMS: PsalmEntry[] = [
   // ===========================================================================
   // Псалом 3 (LXX 3 / Мас. 3)
   // ===========================================================================
@@ -4471,6 +4472,12 @@ export const PSALMS: PsalmEntry[] = [
     ],
   },
 ];
+
+export const PSALMS: PsalmEntry[] = RAW_PSALMS.map((psalm) => ({
+  ...psalm,
+  historicalContext:
+    psalm.historicalContext ?? PSALM_HISTORICAL_CONTEXTS[psalm.id],
+}));
 
 export const PSALMS_BY_ID: Record<string, PsalmEntry> = Object.fromEntries(
   PSALMS.map((psalm) => [psalm.id, psalm]),

@@ -46,6 +46,33 @@ export function hydrateAppState(parsed: unknown): AppState {
     ? parsed.confessionDraft
     : {};
 
+  const storedVersion = typeof parsed.version === 'number' ? parsed.version : 1;
+  const rawOpeningSilence =
+    typeof preferencesRaw.openingSilenceSec === 'number'
+      ? preferencesRaw.openingSilenceSec
+      : defaultPrefs.openingSilenceSec;
+  const migratedOpeningSilence =
+    rawOpeningSilence === 10 || (storedVersion < 4 && rawOpeningSilence === 30)
+      ? 60
+      : rawOpeningSilence === 0 ||
+          rawOpeningSilence === 30 ||
+          rawOpeningSilence === 60 ||
+          rawOpeningSilence === 120
+        ? rawOpeningSilence
+        : defaultPrefs.openingSilenceSec;
+
+  const rawClosingSilence =
+    typeof preferencesRaw.closingSilenceSec === 'number'
+      ? preferencesRaw.closingSilenceSec
+      : defaultPrefs.closingSilenceSec;
+  const migratedClosingSilence =
+    rawClosingSilence === 0 ||
+    rawClosingSilence === 30 ||
+    rawClosingSilence === 60 ||
+    rawClosingSilence === 120
+      ? rawClosingSilence
+      : defaultPrefs.closingSilenceSec;
+
   const preferences: UserPreferences = {
     prayerMode:
       typeof preferencesRaw.prayerMode === 'string'
@@ -60,14 +87,8 @@ export function hydrateAppState(parsed: unknown): AppState {
       ...defaultPrefs.timerConfig,
       ...timerRaw,
     },
-    openingSilenceSec:
-      typeof preferencesRaw.openingSilenceSec === 'number'
-        ? (preferencesRaw.openingSilenceSec as UserPreferences['openingSilenceSec'])
-        : defaultPrefs.openingSilenceSec,
-    closingSilenceSec:
-      typeof preferencesRaw.closingSilenceSec === 'number'
-        ? (preferencesRaw.closingSilenceSec as UserPreferences['closingSilenceSec'])
-        : defaultPrefs.closingSilenceSec,
+    openingSilenceSec: migratedOpeningSilence as UserPreferences['openingSilenceSec'],
+    closingSilenceSec: migratedClosingSilence as UserPreferences['closingSilenceSec'],
     showPastoralRemarks:
       typeof preferencesRaw.showPastoralRemarks === 'boolean'
         ? preferencesRaw.showPastoralRemarks
@@ -125,6 +146,9 @@ export function hydrateAppState(parsed: unknown): AppState {
     favoritePsalmIds: Array.isArray(parsed.favoritePsalmIds)
       ? parsed.favoritePsalmIds
       : DEFAULT_APP_STATE.favoritePsalmIds,
+    favoritePrayerIds: Array.isArray(parsed.favoritePrayerIds)
+      ? parsed.favoritePrayerIds
+      : DEFAULT_APP_STATE.favoritePrayerIds,
     favoriteEverydayPrayerIds: Array.isArray(parsed.favoriteEverydayPrayerIds)
       ? parsed.favoriteEverydayPrayerIds
       : DEFAULT_APP_STATE.favoriteEverydayPrayerIds,

@@ -143,6 +143,8 @@ export interface PrayerItem {
   stanzas: PrayerStanza[];
   introRemark?: PastoralRemark;
   outroRemark?: PastoralRemark;
+  /** Исторический контекст библейской песни или молитвы («Что здесь происходит»). */
+  historicalContext?: string;
   estimatedSeconds?: number;
   sourceNote?: string;
 }

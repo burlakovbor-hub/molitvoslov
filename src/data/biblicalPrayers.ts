@@ -1,11 +1,12 @@
 import type { PrayerItem } from '../types';
+import { BIBLICAL_PRAYER_HISTORICAL_CONTEXTS } from './psalmContexts';
 
 /**
  * Корпус библейских молитв (100% общественное достояние: Синодальный перевод).
  * Все тексты приведены полностью, без сокращений и многоточий,
  * с разбивкой «по дыханию» и короткой 1-строчной ремаркой «О чём эта молитва».
  */
-export const BIBLICAL_PRAYERS: Record<string, PrayerItem> = {
+const RAW_BIBLICAL_PRAYERS: Record<string, PrayerItem> = {
   // ===========================================================================
   // УТРЕННИЕ И РАДОСТНЫЕ
   // ===========================================================================
@@ -1162,5 +1163,16 @@ export const BIBLICAL_PRAYERS: Record<string, PrayerItem> = {
     ],
   },
 };
+
+export const BIBLICAL_PRAYERS: Record<string, PrayerItem> = Object.fromEntries(
+  Object.entries(RAW_BIBLICAL_PRAYERS).map(([key, item]) => [
+    key,
+    {
+      ...item,
+      historicalContext:
+        item.historicalContext ?? BIBLICAL_PRAYER_HISTORICAL_CONTEXTS[item.id],
+    },
+  ]),
+);
 
 export const BIBLICAL_PRAYER_LIST: PrayerItem[] = Object.values(BIBLICAL_PRAYERS);

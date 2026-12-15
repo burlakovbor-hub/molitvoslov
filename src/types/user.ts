@@ -85,6 +85,7 @@ export interface AppState {
   commemorationSettings: CommemorationRotationSettings;
   confessionDraft: ConfessionDraft;
   favoritePsalmIds: string[];
+  favoritePrayerIds: string[];
   favoriteEverydayPrayerIds: string[];
   akathistPositions: Partial<Record<AkathistId, number>>;
   completedLadderStepIds: string[];

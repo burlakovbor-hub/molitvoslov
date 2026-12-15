@@ -10,6 +10,90 @@ import { COMMUNION_PRAYERS, THANKSGIVING_PRAYERS } from './communionPrayers';
 
 export { COMMUNION_ENCOUNTER_GOSPELS, COMMUNION_PRAYERS, THANKSGIVING_PRAYERS };
 
+/** Пул молитв святых перед Чашей (чередуется при каждой новой подготовке). */
+export const COMMUNION_ROTATING_PRAYER_IDS = [
+  'comm-1-basil',
+  'comm-2-chrysostom',
+  'comm-6-symeon',
+] as const;
+
+/** Неизменный финальный якорь перед Причастием («Верую, Господи, и исповедую…»). */
+export const COMMUNION_ANCHOR_PRAYER_ID = 'comm-10-creed-confess';
+
+const COMMUNION_ROTATION_KEY = 'molitvennik_communion_rotation_v1';
+
+function getTodayIsoDate(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+/**
+ * Возвращает текущий шаг автоматической ротации Причастия.
+ * При наступлении нового календарного дня автоматически сдвигает индекс на +1,
+ * чтобы Евангелие о Встрече и молитвы святых не приедались.
+ */
+export function loadOrAdvanceCommunionRotation(): number {
+  const today = getTodayIsoDate();
+  if (typeof window === 'undefined' || !window.localStorage) {
+    return 0;
+  }
+  try {
+    const raw = window.localStorage.getItem(COMMUNION_ROTATION_KEY);
+    if (!raw) {
+      window.localStorage.setItem(
+        COMMUNION_ROTATION_KEY,
+        JSON.stringify({ lastDateKey: today, step: 0 }),
+      );
+      return 0;
+    }
+    const parsed = JSON.parse(raw) as { lastDateKey?: string; step?: number };
+    const prevStep = typeof parsed.step === 'number' ? parsed.step : 0;
+    if (parsed.lastDateKey !== today) {
+      const nextStep = prevStep + 1;
+      window.localStorage.setItem(
+        COMMUNION_ROTATION_KEY,
+        JSON.stringify({ lastDateKey: today, step: nextStep }),
+      );
+      return nextStep;
+    }
+    return prevStep;
+  } catch {
+    return 0;
+  }
+}
+
+export function saveCommunionRotationStep(step: number): void {
+  if (typeof window === 'undefined' || !window.localStorage) {
+    return;
+  }
+  try {
+    window.localStorage.setItem(
+      COMMUNION_ROTATION_KEY,
+      JSON.stringify({ lastDateKey: getTodayIsoDate(), step }),
+    );
+  } catch {
+    // Тихо игнорируем ограничения хранилища
+  }
+}
+
+export function getRotatedCommunionPrayers(
+  level: CommunionPrepLevel,
+  rotationStep: number,
+): string[] {
+  const pool = [...COMMUNION_ROTATING_PRAYER_IDS];
+  const offset = ((rotationStep % pool.length) + pool.length) % pool.length;
+  const rotated = [...pool.slice(offset), ...pool.slice(0, offset)];
+
+  if (level === 'quiet_encounter') {
+    return [rotated[0], COMMUNION_ANCHOR_PRAYER_ID];
+  }
+
+  return [...rotated, COMMUNION_ANCHOR_PRAYER_ID];
+}
+
 export const COMMUNION_PREP_RULES: Record<CommunionPrepLevel, CommunionPrepRule> = {
   quiet_encounter: {
     level: 'quiet_encounter',

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import type {
   DailySlot,
   DayOfWeek,
@@ -14,6 +14,7 @@ import {
   getDailyAmvrosyIndex,
 } from '../data/amvrosySayings';
 import { getDayContext, getTimeOfDayInfo, HOUR_DETAILS } from '../utils/dayContext';
+import { formatRussianQuote } from '../utils/typography';
 import { MentorTipCard } from '../components/mentor/MentorTipCard';
 import { ChurchCalendarSheet } from '../components/calendar/ChurchCalendarSheet';
 import {
@@ -49,6 +50,7 @@ interface TodayPageProps {
   lastRegularMode: PrayerMode;
   onOpenModeSelector: () => void;
   onStartSession: (request: SessionLaunchRequest) => void;
+  onOpenTimerMode: () => void;
   onGoToSoulHelp: () => void;
   onOpenAmvrosySayings: () => void;
   onOpenGuide: () => void;
@@ -56,10 +58,25 @@ interface TodayPageProps {
   onMentorAction: (action: MentorTipAction) => void;
 }
 
+type DayPeriod = 'morning' | 'day' | 'evening';
+
+function getDayPeriod(hour: number): DayPeriod {
+  if (hour >= 17 || hour < 4) return 'evening';
+  if (hour >= 11 && hour < 17) return 'day';
+  return 'morning';
+}
+
+function getDefaultHourSlot(hour: number): 'hour_3' | 'hour_6' | 'hour_9' {
+  if (hour < 11) return 'hour_3';
+  if (hour < 14) return 'hour_6';
+  return 'hour_9';
+}
+
 export function TodayPage({
   lastRegularMode,
   onOpenModeSelector,
   onStartSession,
+  onOpenTimerMode,
   onGoToSoulHelp,
   onOpenAmvrosySayings,
   onOpenGuide,
@@ -70,9 +87,13 @@ export function TodayPage({
   const { prayerMode, readingStyle, timerConfig, liturgicalContextOverride } =
     state.preferences;
 
+  const now = new Date();
+  const currentHour = now.getHours();
+  const dayPeriod = getDayPeriod(currentHour);
+
   const [selectedHourSlot, setSelectedHourSlot] = useState<
     'hour_3' | 'hour_6' | 'hour_9'
-  >('hour_6');
+  >(() => getDefaultHourSlot(currentHour));
   const [isCalendarSheetOpen, setIsCalendarSheetOpen] = useState(false);
   const [amvrosyIndex, setAmvrosyIndex] = useState<number>(() =>
     getDailyAmvrosyIndex(),
@@ -81,8 +102,8 @@ export function TodayPage({
   const activeAmvrosySaying =
     AMVROSY_SAYINGS[amvrosyIndex % AMVROSY_SAYINGS.length];
 
-  const timeInfo = getTimeOfDayInfo();
-  const dayContext = getDayContext(liturgicalContextOverride);
+  const timeInfo = getTimeOfDayInfo(now);
+  const dayContext = getDayContext(liturgicalContextOverride, now);
   const modeMeta = PRAYER_MODE_META[prayerMode];
   const isSpecialMode = prayerMode === 'hard_times' || prayerMode === 'no_strength';
 
@@ -119,9 +140,21 @@ export function TodayPage({
     return <Badge tone="neutral">{fallbackLabel}</Badge>;
   };
 
+  const renderOrderedSlots = (
+    cards: Record<'morning' | 'day' | 'evening', ReactNode | null>,
+  ) => {
+    const order: ('morning' | 'day' | 'evening')[] =
+      dayPeriod === 'evening'
+        ? ['evening', 'day', 'morning']
+        : dayPeriod === 'day'
+          ? ['day', 'morning', 'evening']
+          : ['morning', 'day', 'evening'];
+    return order.map((key) => cards[key]).filter(Boolean);
+  };
+
   return (
-    <div className="space-y-6">
-      <section className="space-y-2">
+    <div className="space-y-5">
+      <section className="space-y-1.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-xs font-medium text-[var(--text-secondary)]">
             {dayContext.weekdayLabel}, {dayContext.formattedDate}
@@ -156,10 +189,7 @@ export function TodayPage({
           <h1 className="font-serif text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
             {timeInfo.greeting}
           </h1>
-          <SectionGuideTrigger
-            id="today"
-            label="О чём этот Молитвенник"
-          />
+          <SectionGuideTrigger id="today" label="О чём этот Молитвенник" />
         </div>
 
         <button
@@ -178,76 +208,85 @@ export function TodayPage({
         body="Прочитать двадцать страниц привычного текста на автопилоте легко, а простоять хотя бы пять минут перед Богом с живым, нерассеянным сердцем — труднее и глубже. Этот Молитвенник не отменяет храмовые молитвословы. Он помогает выйти из механической вычитки, услышать живое слово Писания и снова почувствовать молитву как настоящий разговор с Богом."
       />
 
-      <section aria-label="Текущая мера молитвы" className="space-y-2.5">
-        <Card tone={isSpecialMode ? 'crisis' : 'default'} padding="md">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <p className="text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
-                Сегодняшняя мера
-              </p>
-              <div className="mt-1 flex flex-wrap items-center gap-2">
-                <span className="font-serif text-lg font-semibold text-[var(--text-primary)]">
-                  {modeMeta.label}
-                </span>
-                <span className="text-xs text-[var(--text-secondary)]">
-                  {modeMeta.durationMinutes.min}–{modeMeta.durationMinutes.max} мин
-                </span>
+      {/* Компактный блок «Сегодняшняя мера» + единая строка быстрых пилюль */}
+      <section aria-label="Текущая мера молитвы">
+        <Card tone={isSpecialMode ? 'crisis' : 'default'} padding="sm">
+          <div className="space-y-2.5 p-1">
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                  Сегодняшняя мера
+                </p>
+                <div className="mt-0.5 flex flex-wrap items-baseline gap-2">
+                  <span className="font-serif text-base font-semibold text-[var(--text-primary)]">
+                    {modeMeta.label}
+                  </span>
+                  <span className="text-xs text-[var(--text-secondary)]">
+                    {modeMeta.durationMinutes.min}–{modeMeta.durationMinutes.max} мин
+                  </span>
+                </div>
               </div>
-              <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-                {modeMeta.shortDescription}
-              </p>
+
+              <Button
+                variant="secondary"
+                size="sm"
+                className="shrink-0"
+                onClick={onOpenModeSelector}
+              >
+                Сменить меру
+              </Button>
             </div>
 
-            <Button
-              variant="secondary"
-              size="sm"
-              className="shrink-0"
-              onClick={onOpenModeSelector}
-            >
-              Сменить меру
-            </Button>
+            <div className="flex flex-wrap items-center gap-1.5 border-t border-[var(--border-soft)]/70 pt-2">
+              <button
+                type="button"
+                onClick={() => switchModeQuick('hard_times')}
+                aria-pressed={prayerMode === 'hard_times'}
+                className={[
+                  'rounded-full border px-3 py-1 text-xs font-medium transition-colors cursor-pointer',
+                  prayerMode === 'hard_times'
+                    ? 'border-[var(--accent-crisis)] bg-[var(--accent-crisis)] text-white'
+                    : 'border-[var(--border-soft)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]',
+                ].join(' ')}
+              >
+                Тяжело
+              </button>
+
+              <button
+                type="button"
+                onClick={() => switchModeQuick('no_strength')}
+                aria-pressed={prayerMode === 'no_strength'}
+                className={[
+                  'rounded-full border px-3 py-1 text-xs font-medium transition-colors cursor-pointer',
+                  prayerMode === 'no_strength'
+                    ? 'border-[var(--accent-crisis)] bg-[var(--accent-crisis)] text-white'
+                    : 'border-[var(--border-soft)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]',
+                ].join(' ')}
+              >
+                Нет сил
+              </button>
+
+              <button
+                type="button"
+                onClick={onOpenTimerMode}
+                className="inline-flex items-center gap-1 rounded-full border border-[var(--accent-slate)]/40 bg-[var(--accent-slate-soft)] px-3 py-1 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-slate)] cursor-pointer"
+              >
+                <TimerIcon className="h-3 w-3 text-[var(--accent-slate)]" />
+                <span>По таймеру</span>
+              </button>
+
+              {isSpecialMode && (
+                <button
+                  type="button"
+                  onClick={() => switchModeQuick(lastRegularMode)}
+                  className="rounded-full border border-[var(--border-soft)] bg-[var(--bg-card)] px-3 py-1 text-xs font-medium text-[var(--accent-ochre)] transition-colors hover:border-[var(--accent-ochre)] cursor-pointer"
+                >
+                  Вернуться: {PRAYER_MODE_META[lastRegularMode].label}
+                </button>
+              )}
+            </div>
           </div>
         </Card>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => switchModeQuick('hard_times')}
-            aria-pressed={prayerMode === 'hard_times'}
-            className={[
-              'rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer',
-              prayerMode === 'hard_times'
-                ? 'border-[var(--accent-crisis)] bg-[var(--accent-crisis)] text-white'
-                : 'border-[var(--border-soft)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]',
-            ].join(' ')}
-          >
-            Тяжело
-          </button>
-
-          <button
-            type="button"
-            onClick={() => switchModeQuick('no_strength')}
-            aria-pressed={prayerMode === 'no_strength'}
-            className={[
-              'rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer',
-              prayerMode === 'no_strength'
-                ? 'border-[var(--accent-crisis)] bg-[var(--accent-crisis)] text-white'
-                : 'border-[var(--border-soft)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]',
-            ].join(' ')}
-          >
-            Нет сил
-          </button>
-
-          {isSpecialMode && (
-            <button
-              type="button"
-              onClick={() => switchModeQuick(lastRegularMode)}
-              className="rounded-full border border-[var(--border-soft)] bg-[var(--bg-subtle)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] cursor-pointer"
-            >
-              Вернуться: {PRAYER_MODE_META[lastRegularMode].label}
-            </button>
-          )}
-        </div>
       </section>
 
       <section aria-label="Суточный ритм" className="space-y-3">
@@ -289,283 +328,308 @@ export function TodayPage({
 
         {prayerMode === 'hard_times' && (
           <div className="space-y-3">
-            <Card
-              tone="crisis"
-              padding="md"
-              interactive
-              onClick={() => launch('morning')}
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div className="space-y-1.5">
-                  <div className="flex items-center gap-2">
-                    <SunriseIcon className="h-4 w-4 text-[var(--accent-crisis)]" />
-                    <h2 className="font-serif text-lg font-semibold text-[var(--text-primary)]">
-                      Утро в скорби
-                    </h2>
+            {renderOrderedSlots({
+              morning: (
+                <Card
+                  key="hard-morning"
+                  tone="crisis"
+                  padding="md"
+                  interactive
+                  onClick={() => launch('morning')}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="space-y-1.5">
+                      <div className="flex items-center gap-2">
+                        <SunriseIcon className="h-4 w-4 text-[var(--accent-crisis)]" />
+                        <h2 className="font-serif text-lg font-semibold text-[var(--text-primary)]">
+                          Утро в скорби
+                        </h2>
+                      </div>
+                      <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                        Без принуждения к бодрости: честный разговор с Богом с утра.
+                      </p>
+                      <p className="text-[11px] text-[var(--text-muted)]">
+                        Тишина · Псалом утешения · Библейская молитва · Помянник
+                      </p>
+                    </div>
+                    <div className="flex flex-col items-end gap-2 shrink-0">
+                      {renderDurationBadge('5–8 мин')}
+                      <ChevronRightIcon className="h-4 w-4 text-[var(--text-muted)]" />
+                    </div>
                   </div>
-                  <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-                    Без принуждения к бодрости: честный разговор с Богом с утра.
-                  </p>
-                  <p className="text-[11px] text-[var(--text-muted)]">
-                    Тишина · Акт предложения · Псалом утешения · Молитва
-                  </p>
-                </div>
-                <div className="flex flex-col items-end gap-2 shrink-0">
-                  {renderDurationBadge('5–8 мин')}
-                  <ChevronRightIcon className="h-4 w-4 text-[var(--text-muted)]" />
-                </div>
-              </div>
-            </Card>
-
-            <Card
-              tone="default"
-              padding="md"
-              interactive
-              onClick={() => launch('hour_6')}
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div className="space-y-1.5">
-                  <div className="flex items-center gap-2">
-                    <ClockIcon className="h-4 w-4 text-[var(--accent-crisis)]" />
-                    <h2 className="font-serif text-lg font-semibold text-[var(--text-primary)]">
-                      Передышка посреди дня
-                    </h2>
+                </Card>
+              ),
+              day: (
+                <Card
+                  key="hard-day"
+                  tone="default"
+                  padding="md"
+                  interactive
+                  onClick={() => launch('hour_6')}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="space-y-1.5">
+                      <div className="flex items-center gap-2">
+                        <ClockIcon className="h-4 w-4 text-[var(--accent-crisis)]" />
+                        <h2 className="font-serif text-lg font-semibold text-[var(--text-primary)]">
+                          Передышка посреди дня
+                        </h2>
+                      </div>
+                      <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                        Короткая остановка, когда тревога или боль накрывают в делах.
+                      </p>
+                      <p className="text-[11px] text-[var(--text-muted)]">
+                        Тишина · Слово Писания · Кризисная молитва
+                      </p>
+                    </div>
+                    <div className="flex flex-col items-end gap-2 shrink-0">
+                      {renderDurationBadge('3–5 мин')}
+                      <ChevronRightIcon className="h-4 w-4 text-[var(--text-muted)]" />
+                    </div>
                   </div>
-                  <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-                    Короткая остановка, когда тревога или боль накрывают в делах.
-                  </p>
-                  <p className="text-[11px] text-[var(--text-muted)]">
-                    Тишина · Слово Писания · Кризисная «стрела»
-                  </p>
-                </div>
-                <div className="flex flex-col items-end gap-2 shrink-0">
-                  {renderDurationBadge('3–5 мин')}
-                  <ChevronRightIcon className="h-4 w-4 text-[var(--text-muted)]" />
-                </div>
-              </div>
-            </Card>
-
-            <Card
-              tone="crisis"
-              padding="md"
-              interactive
-              onClick={() => launch('evening')}
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div className="space-y-1.5">
-                  <div className="flex items-center gap-2">
-                    <MoonIcon className="h-4 w-4 text-[var(--accent-crisis)]" />
-                    <h2 className="font-serif text-lg font-semibold text-[var(--text-primary)]">
-                      Вечер в тишине
-                    </h2>
+                </Card>
+              ),
+              evening: (
+                <Card
+                  key="hard-evening"
+                  tone="crisis"
+                  padding="md"
+                  interactive
+                  onClick={() => launch('evening')}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="space-y-1.5">
+                      <div className="flex items-center gap-2">
+                        <MoonIcon className="h-4 w-4 text-[var(--accent-crisis)]" />
+                        <h2 className="font-serif text-lg font-semibold text-[var(--text-primary)]">
+                          Вечер в тишине
+                        </h2>
+                      </div>
+                      <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                        Отдать прожитый день и тяжесть в руки Божии перед сном.
+                      </p>
+                      <p className="text-[11px] text-[var(--text-muted)]">
+                        Тишина · Скорбный псалом · Помянник · Завершение
+                      </p>
+                    </div>
+                    <div className="flex flex-col items-end gap-2 shrink-0">
+                      {renderDurationBadge('5–10 мин')}
+                      <ChevronRightIcon className="h-4 w-4 text-[var(--text-muted)]" />
+                    </div>
                   </div>
-                  <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-                    Отдать прожитый день и тяжесть в руки Божии перед сном.
-                  </p>
-                  <p className="text-[11px] text-[var(--text-muted)]">
-                    Акт предложения · Скорбный псалом · Помянник · Тишина
-                  </p>
-                </div>
-                <div className="flex flex-col items-end gap-2 shrink-0">
-                  {renderDurationBadge('5–10 мин')}
-                  <ChevronRightIcon className="h-4 w-4 text-[var(--text-muted)]" />
-                </div>
-              </div>
-            </Card>
+                </Card>
+              ),
+            })}
           </div>
         )}
 
         {prayerMode === 'first_steps' && (
           <div className="space-y-3">
-            <Card
-              tone="default"
-              padding="md"
-              interactive
-              onClick={() => launch('morning')}
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div className="space-y-1.5">
-                  <div className="flex items-center gap-2">
-                    <SunriseIcon className="h-4 w-4 text-[var(--accent-ochre)]" />
-                    <h2 className="font-serif text-lg font-semibold text-[var(--text-primary)]">
-                      Утро
-                    </h2>
+            {renderOrderedSlots({
+              morning: (
+                <Card
+                  key="fs-morning"
+                  tone="default"
+                  padding="md"
+                  interactive
+                  onClick={() => launch('morning')}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="space-y-1.5">
+                      <div className="flex items-center gap-2">
+                        <SunriseIcon className="h-4 w-4 text-[var(--accent-ochre)]" />
+                        <h2 className="font-serif text-lg font-semibold text-[var(--text-primary)]">
+                          Утро
+                        </h2>
+                      </div>
+                      <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                        Спокойное вхождение в день без перегрузки.
+                      </p>
+                      <p className="text-[11px] text-[var(--text-muted)]">
+                        Тишина 1 мин · Псалом или песнь · «Отче наш» · Евангелие дня
+                      </p>
+                    </div>
+                    <div className="flex flex-col items-end gap-2 shrink-0">
+                      {renderDurationBadge('6–8 мин')}
+                      <ChevronRightIcon className="h-4 w-4 text-[var(--text-muted)]" />
+                    </div>
                   </div>
-                  <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-                    Спокойное вхождение в день без перегрузки.
-                  </p>
-                  <p className="text-[11px] text-[var(--text-muted)]">
-                    Тишина · Псалом · Краткие молитвы · Евангелие · Помянник
-                  </p>
-                </div>
-                <div className="flex flex-col items-end gap-2 shrink-0">
-                  {renderDurationBadge('5–7 мин')}
-                  <ChevronRightIcon className="h-4 w-4 text-[var(--text-muted)]" />
-                </div>
-              </div>
-            </Card>
-
-            <Card
-              tone="default"
-              padding="md"
-              interactive
-              onClick={() => launch('evening')}
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div className="space-y-1.5">
-                  <div className="flex items-center gap-2">
-                    <MoonIcon className="h-4 w-4 text-[var(--accent-slate)]" />
-                    <h2 className="font-serif text-lg font-semibold text-[var(--text-primary)]">
-                      Вечер
-                    </h2>
+                </Card>
+              ),
+              day: null,
+              evening: (
+                <Card
+                  key="fs-evening"
+                  tone="default"
+                  padding="md"
+                  interactive
+                  onClick={() => launch('evening')}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="space-y-1.5">
+                      <div className="flex items-center gap-2">
+                        <MoonIcon className="h-4 w-4 text-[var(--accent-slate)]" />
+                        <h2 className="font-serif text-lg font-semibold text-[var(--text-primary)]">
+                          Вечер
+                        </h2>
+                      </div>
+                      <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                        Благодарение за день, Апостол дня и мирный сон.
+                      </p>
+                      <p className="text-[11px] text-[var(--text-muted)]">
+                        Тишина 1 мин · Псалом или песнь · «Отче наш» · Апостол дня
+                      </p>
+                    </div>
+                    <div className="flex flex-col items-end gap-2 shrink-0">
+                      {renderDurationBadge('6–8 мин')}
+                      <ChevronRightIcon className="h-4 w-4 text-[var(--text-muted)]" />
+                    </div>
                   </div>
-                  <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-                    Благодарение за день, примирение и мирный сон.
-                  </p>
-                  <p className="text-[11px] text-[var(--text-muted)]">
-                    Тишина · Псалом · Вечерние молитвы · Помянник
-                  </p>
-                </div>
-                <div className="flex flex-col items-end gap-2 shrink-0">
-                  {renderDurationBadge('5–7 мин')}
-                  <ChevronRightIcon className="h-4 w-4 text-[var(--text-muted)]" />
-                </div>
-              </div>
-            </Card>
+                </Card>
+              ),
+            })}
           </div>
         )}
 
         {(prayerMode === 'living_rhythm' || prayerMode === 'deep_rhythm') && (
           <div className="space-y-3">
-            <Card
-              tone="default"
-              padding="md"
-              interactive
-              onClick={() => launch('morning')}
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div className="space-y-1.5">
-                  <div className="flex items-center gap-2">
-                    <SunriseIcon className="h-4 w-4 text-[var(--accent-ochre)]" />
-                    <h2 className="font-serif text-lg font-semibold text-[var(--text-primary)]">
-                      Утро
-                    </h2>
-                  </div>
-                  <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-                    {prayerMode === 'deep_rhythm'
-                      ? 'Углублённое библейское утро: два псалма, библейская молитва, Символ веры и Писание.'
-                      : 'Живое библейское утро на 7-дневном цикле.'}
-                  </p>
-                  <p className="text-[11px] text-[var(--text-muted)]">
-                    {prayerMode === 'deep_rhythm'
-                      ? 'Тишина · 2 псалма · Библейская молитва · Символ веры · Писание'
-                      : 'Тишина · Псалом · Библейская молитва · Писание · Помянник'}
-                  </p>
-                </div>
-                <div className="flex flex-col items-end gap-2 shrink-0">
-                  {renderDurationBadge(
-                    prayerMode === 'deep_rhythm' ? '20–25 мин' : '10–15 мин',
-                  )}
-                  <ChevronRightIcon className="h-4 w-4 text-[var(--text-muted)]" />
-                </div>
-              </div>
-            </Card>
-
-            <Card tone="default" padding="md">
-              <div className="space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <ClockIcon className="h-4 w-4 text-[var(--accent-slate)]" />
-                    <h2 className="font-serif text-base font-semibold text-[var(--text-primary)]">
-                      День · Часы
-                    </h2>
-                  </div>
-                  {renderDurationBadge('2–4 мин')}
-                </div>
-
-                <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-[var(--bg-subtle)] p-1">
-                  {HOUR_DETAILS.map((hour) => {
-                    const active = hour.slot === selectedHourSlot;
-                    return (
-                      <button
-                        key={hour.slot}
-                        type="button"
-                        onClick={() => setSelectedHourSlot(hour.slot)}
-                        className={[
-                          'rounded-lg py-1.5 text-xs font-medium transition-all cursor-pointer',
-                          active
-                            ? 'bg-[var(--bg-card)] text-[var(--text-primary)] shadow-xs'
-                            : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
-                        ].join(' ')}
-                      >
-                        {hour.shortLabel}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <div className="space-y-1">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium text-[var(--text-primary)]">
-                      {activeHour.label}
-                    </span>
-                    <span className="text-[var(--text-muted)]">
-                      {activeHour.timeHint}
-                    </span>
-                  </div>
-                  <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-                    {activeHour.meaning}
-                  </p>
-                  <p className="text-[11px] text-[var(--text-muted)]">
-                    {activeHour.composition}
-                  </p>
-                </div>
-
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  fullWidth
-                  onClick={() => launch(activeHour.slot)}
+            {renderOrderedSlots({
+              morning: (
+                <Card
+                  key="reg-morning"
+                  tone="default"
+                  padding="md"
+                  interactive
+                  onClick={() => launch('morning')}
                 >
-                  Начать {activeHour.shortLabel.toLowerCase()}
-                  <ChevronRightIcon className="h-3.5 w-3.5" />
-                </Button>
-              </div>
-            </Card>
-
-            <Card
-              tone="default"
-              padding="md"
-              interactive
-              onClick={() => launch('evening')}
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div className="space-y-1.5">
-                  <div className="flex items-center gap-2">
-                    <MoonIcon className="h-4 w-4 text-[var(--accent-slate)]" />
-                    <h2 className="font-serif text-lg font-semibold text-[var(--text-primary)]">
-                      Вечер
-                    </h2>
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="space-y-1.5">
+                      <div className="flex items-center gap-2">
+                        <SunriseIcon className="h-4 w-4 text-[var(--accent-ochre)]" />
+                        <h2 className="font-serif text-lg font-semibold text-[var(--text-primary)]">
+                          Утро
+                        </h2>
+                      </div>
+                      <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                        {prayerMode === 'deep_rhythm'
+                          ? 'Два псалма, библейская молитва, Символ веры, молитвы святых и Евангелие.'
+                          : 'Псалом, библейская молитва, молитвы святых, Евангелие дня и Помянник.'}
+                      </p>
+                      <p className="text-[11px] text-[var(--text-muted)]">
+                        {prayerMode === 'deep_rhythm'
+                          ? 'Тишина · 2 псалма · Символ веры · Евангелие и Апостол · Помянник'
+                          : 'Тишина · Псалом · Библейская · Святые · Евангелие · Помянник'}
+                      </p>
+                    </div>
+                    <div className="flex flex-col items-end gap-2 shrink-0">
+                      {renderDurationBadge(
+                        prayerMode === 'deep_rhythm' ? '20–25 мин' : '12–15 мин',
+                      )}
+                      <ChevronRightIcon className="h-4 w-4 text-[var(--text-muted)]" />
+                    </div>
                   </div>
-                  <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-                    {prayerMode === 'deep_rhythm'
-                      ? 'Глубокий вечер с Псалтирью, Первосвященнической молитвой Христа (Ин. 17) и тишиной.'
-                      : 'Вечерний псалом, библейская молитва, благодарность и мирный сон.'}
-                  </p>
-                  <p className="text-[11px] text-[var(--text-muted)]">
-                    {prayerMode === 'deep_rhythm'
-                      ? 'Тишина · 2 псалма · Ин. 17 · Писание · Помянник'
-                      : 'Тишина · Псалом · Библейская молитва · Писание · Помянник'}
-                  </p>
-                </div>
-                <div className="flex flex-col items-end gap-2 shrink-0">
-                  {renderDurationBadge(
-                    prayerMode === 'deep_rhythm' ? '20–25 мин' : '10–15 мин',
-                  )}
-                  <ChevronRightIcon className="h-4 w-4 text-[var(--text-muted)]" />
-                </div>
-              </div>
-            </Card>
+                </Card>
+              ),
+              day: (
+                <Card key="reg-day" tone="default" padding="md">
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <ClockIcon className="h-4 w-4 text-[var(--accent-slate)]" />
+                        <h2 className="font-serif text-base font-semibold text-[var(--text-primary)]">
+                          День · Часы
+                        </h2>
+                      </div>
+                      {renderDurationBadge('2–4 мин')}
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-[var(--bg-subtle)] p-1">
+                      {HOUR_DETAILS.map((hour) => {
+                        const active = hour.slot === selectedHourSlot;
+                        return (
+                          <button
+                            key={hour.slot}
+                            type="button"
+                            onClick={() => setSelectedHourSlot(hour.slot)}
+                            className={[
+                              'rounded-lg py-1.5 text-xs font-medium transition-all cursor-pointer',
+                              active
+                                ? 'bg-[var(--bg-card)] text-[var(--text-primary)] shadow-xs'
+                                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+                            ].join(' ')}
+                          >
+                            {hour.shortLabel}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-medium text-[var(--text-primary)]">
+                          {activeHour.label}
+                        </span>
+                        <span className="text-[var(--text-muted)]">
+                          {activeHour.timeHint}
+                        </span>
+                      </div>
+                      <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                        {activeHour.meaning}
+                      </p>
+                      <p className="text-[11px] text-[var(--text-muted)]">
+                        {activeHour.composition}
+                      </p>
+                    </div>
+
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      fullWidth
+                      onClick={() => launch(activeHour.slot)}
+                    >
+                      Начать {activeHour.shortLabel.toLowerCase()}
+                      <ChevronRightIcon className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
+                </Card>
+              ),
+              evening: (
+                <Card
+                  key="reg-evening"
+                  tone="default"
+                  padding="md"
+                  interactive
+                  onClick={() => launch('evening')}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="space-y-1.5">
+                      <div className="flex items-center gap-2">
+                        <MoonIcon className="h-4 w-4 text-[var(--accent-slate)]" />
+                        <h2 className="font-serif text-lg font-semibold text-[var(--text-primary)]">
+                          Вечер
+                        </h2>
+                      </div>
+                      <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                        {prayerMode === 'deep_rhythm'
+                          ? 'Два псалма, молитва Христа (Ин. 17) или Манассии, молитвы святых и Апостол.'
+                          : 'Псалом, библейская молитва, молитвы святых, Апостол дня и мирный сон.'}
+                      </p>
+                      <p className="text-[11px] text-[var(--text-muted)]">
+                        {prayerMode === 'deep_rhythm'
+                          ? 'Тишина · 2 псалма · Ин. 17 · Апостол и Евангелие · Помянник'
+                          : 'Тишина · Псалом · Библейская · Святые · Апостол · Помянник'}
+                      </p>
+                    </div>
+                    <div className="flex flex-col items-end gap-2 shrink-0">
+                      {renderDurationBadge(
+                        prayerMode === 'deep_rhythm' ? '20–25 мин' : '12–15 мин',
+                      )}
+                      <ChevronRightIcon className="h-4 w-4 text-[var(--text-muted)]" />
+                    </div>
+                  </div>
+                </Card>
+              ),
+            })}
           </div>
         )}
       </section>
@@ -583,7 +647,7 @@ export function TodayPage({
             </div>
 
             <blockquote className="font-serif text-[0.95rem] italic leading-relaxed text-[var(--text-primary)]">
-              «{activeAmvrosySaying.text}»
+              {formatRussianQuote(activeAmvrosySaying.text)}
             </blockquote>
 
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-soft)]/80 pt-2.5">

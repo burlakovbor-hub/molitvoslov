@@ -133,12 +133,12 @@ export function CommemorationPage() {
             </h1>
             <SectionGuideTrigger
               id="commemoration"
-              label="Зачем мягкая ротация имён в помяннике"
+              label="Почему в молитве по 3–5 имён за раз"
             />
           </div>
-          <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-            Мягкая ротация по {commemorationSettings.cardsPerSession} карточки в
-            правиле
+          <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+            По 3–5 имён за одну молитву — список сменяется сам, чтобы за неделю
+            помянуть каждого с теплом, а не скороговоркой.
           </p>
         </div>
 
@@ -189,7 +189,7 @@ export function CommemorationPage() {
 
           <div className="space-y-1.5">
             <p className="text-[11px] text-[var(--text-muted)]">
-              Какие категории включать в ротацию:
+              Какие категории показывать в молитве:
             </p>
             <div className="flex flex-wrap gap-1.5">
               {CATEGORIES.map((category) => {

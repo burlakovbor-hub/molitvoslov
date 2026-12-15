@@ -18,6 +18,7 @@ import { ModeSelectorSheet } from './components/mode/ModeSelectorSheet';
 import { HowToUseModal } from './components/guide/HowToUseModal';
 import { TodayPage, type SessionLaunchRequest } from './pages/TodayPage';
 import { PrayerFlowPage } from './pages/PrayerFlowPage';
+import { TimerPrayerPage } from './pages/TimerPrayerPage';
 import { SoulPage } from './pages/SoulPage';
 import { CommunionPage } from './pages/CommunionPage';
 import { CommemorationPage } from './pages/CommemorationPage';
@@ -45,6 +46,7 @@ function AppContent() {
   const [activeSession, setActiveSession] = useState<SessionLaunchRequest | null>(
     null,
   );
+  const [isTimerModeOpen, setIsTimerModeOpen] = useState(false);
   const [isSchoolOpen, setIsSchoolOpen] = useState(false);
   const [schoolInitialTab, setSchoolInitialTab] = useState<SchoolTab>('tips');
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
@@ -71,6 +73,7 @@ function AppContent() {
     isModeSheetOpen,
     isGuideOpen,
     hasActiveSession: Boolean(activeSession),
+    isTimerModeOpen,
     isSchoolOpen,
     activeTab,
   });
@@ -80,6 +83,7 @@ function AppContent() {
     isModeSheetOpen,
     isGuideOpen,
     hasActiveSession: Boolean(activeSession),
+    isTimerModeOpen,
     isSchoolOpen,
     activeTab,
   };
@@ -113,9 +117,13 @@ function AppContent() {
         return;
       }
 
-      // 3. Возврат из экрана молитвы или Школы молитвы
+      // 3. Возврат из экрана молитвы, таймера или Школы молитвы
       if (current.hasActiveSession) {
         setActiveSession(null);
+        return;
+      }
+      if (current.isTimerModeOpen) {
+        setIsTimerModeOpen(false);
         return;
       }
       if (current.isSchoolOpen) {
@@ -155,7 +163,7 @@ function AppContent() {
       case 'enable_timer':
         dispatch({ type: 'SET_READING_STYLE', style: 'by_timer' });
         setIsSchoolOpen(false);
-        setActiveTab('today');
+        setIsTimerModeOpen(true);
         break;
 
       case 'open_everyday_prayers':
@@ -178,6 +186,10 @@ function AppContent() {
 
   if (!state.preferences.hasCompletedOnboarding) {
     return <OnboardingFlow />;
+  }
+
+  if (isTimerModeOpen) {
+    return <TimerPrayerPage onBack={() => setIsTimerModeOpen(false)} />;
   }
 
   if (activeSession) {
@@ -225,6 +237,7 @@ function AppContent() {
             lastRegularMode={lastRegularMode}
             onOpenModeSelector={() => setIsModeSheetOpen(true)}
             onStartSession={(request) => setActiveSession(request)}
+            onOpenTimerMode={() => setIsTimerModeOpen(true)}
             onGoToSoulHelp={() => {
               setSoulEntryHint('help_now');
               setActiveTab('soul');
@@ -239,8 +252,16 @@ function AppContent() {
           />
         )}
 
-        {activeTab === 'soul' && <SoulPage entryHint={soulEntryHint} />}
-        {activeTab === 'communion' && <CommunionPage />}
+        {activeTab === 'soul' && (
+          <SoulPage
+            entryHint={soulEntryHint}
+            onOpenSchoolTab={handleOpenSchoolTab}
+            onGoHome={() => setActiveTab('today')}
+          />
+        )}
+        {activeTab === 'communion' && (
+          <CommunionPage onGoHome={() => setActiveTab('today')} />
+        )}
         {activeTab === 'commemoration' && <CommemorationPage />}
       </AppShell>
 
@@ -255,6 +276,7 @@ function AppContent() {
         onOpenReminders={() => setIsRemindersOpen(true)}
         onOpenGuide={() => setIsGuideOpen(true)}
         onOpenSchool={() => handleOpenSchoolTab('tips')}
+        onOpenTimerMode={() => setIsTimerModeOpen(true)}
         onReplayOnboarding={() =>
           dispatch({
             type: 'UPDATE_PREFERENCES',

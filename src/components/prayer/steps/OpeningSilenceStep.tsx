@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { SilenceDurationSec } from '../../../types';
+import { triggerTimerDoneHaptic } from '../../../utils/haptics';
 import { Button, Card, PauseIcon, PlayIcon, RotateCcwIcon } from '../../ui';
 
 interface OpeningSilenceStepProps {
@@ -20,10 +21,11 @@ export function OpeningSilenceStep({
   onAdvance,
 }: OpeningSilenceStepProps) {
   const initialSec: 30 | 60 | 120 =
-    defaultDurationSec === 0 ? 30 : defaultDurationSec;
+    defaultDurationSec === 0 ? 60 : defaultDurationSec;
   const [durationSec, setDurationSec] = useState<30 | 60 | 120>(initialSec);
   const [remainingSec, setRemainingSec] = useState<number>(initialSec);
   const [isRunning, setIsRunning] = useState(false);
+  const hasVibratedRef = useRef(false);
 
   useEffect(() => {
     if (!isRunning || remainingSec <= 0) return;
@@ -32,6 +34,10 @@ export function OpeningSilenceStep({
       setRemainingSec((prev) => {
         if (prev <= 1) {
           setIsRunning(false);
+          if (!hasVibratedRef.current) {
+            hasVibratedRef.current = true;
+            void triggerTimerDoneHaptic();
+          }
           return 0;
         }
         return prev - 1;
@@ -42,12 +48,14 @@ export function OpeningSilenceStep({
   }, [isRunning, remainingSec]);
 
   const handleSelectDuration = (next: 30 | 60 | 120) => {
+    hasVibratedRef.current = false;
     setIsRunning(false);
     setDurationSec(next);
     setRemainingSec(next);
   };
 
   const handleReset = () => {
+    hasVibratedRef.current = false;
     setIsRunning(false);
     setRemainingSec(durationSec);
   };
@@ -68,11 +76,12 @@ export function OpeningSilenceStep({
             Тишина на входе
           </p>
           <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-            Опусти плечи, сделай спокойный вдох и выдохни суету этого дня.
+            Опусти плечи, сделай спокойный вдох и выдохни суету. По окончании
+            телефон мягко завибрирует.
           </p>
         </div>
 
-        <div className="relative flex h-36 w-36 items-center justify-center">
+        <div className="relative flex h-40 w-40 items-center justify-center">
           <div
             className={[
               'absolute inset-0 rounded-full border-2 border-[var(--accent-ochre)]/45 bg-[var(--accent-ochre-soft)]/55',
@@ -80,15 +89,15 @@ export function OpeningSilenceStep({
             ].join(' ')}
           />
           <div className="relative z-10 flex flex-col items-center">
-            <span className="font-serif text-2xl font-semibold text-[var(--text-primary)] tabular-nums">
+            <span className="font-serif text-3xl font-semibold text-[var(--text-primary)] tabular-nums">
               {finished ? 'Тишина' : formatTimer(remainingSec)}
             </span>
             <span className="mt-1 text-[11px] text-[var(--text-muted)]">
               {finished
                 ? 'можно начинать'
                 : isRunning
-                  ? 'просто будь здесь'
-                  : 'нажми старт'}
+                  ? 'идёт тишина…'
+                  : 'можно закрыть глаза'}
             </span>
           </div>
         </div>
@@ -102,7 +111,7 @@ export function OpeningSilenceStep({
                 type="button"
                 onClick={() => handleSelectDuration(choice.value)}
                 className={[
-                  'rounded-full px-3 py-1 text-xs font-medium transition-colors cursor-pointer',
+                  'rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer',
                   active
                     ? 'bg-[var(--bg-card)] text-[var(--text-primary)] shadow-xs'
                     : 'text-[var(--text-secondary)]',
@@ -114,35 +123,52 @@ export function OpeningSilenceStep({
           })}
         </div>
 
-        <div className="flex w-full flex-wrap items-center justify-center gap-2">
+        <div className="w-full space-y-2.5 pt-1">
           {!finished ? (
             <Button
-              variant="secondary"
-              size="md"
-              onClick={() => setIsRunning((prev) => !prev)}
+              variant={isRunning ? 'secondary' : 'ochre'}
+              size="lg"
+              fullWidth
+              onClick={() => {
+                hasVibratedRef.current = false;
+                setIsRunning((prev) => !prev);
+              }}
             >
               {isRunning ? (
                 <>
                   <PauseIcon className="h-4 w-4" />
-                  Пауза
+                  Идёт тишина… (пауза)
                 </>
               ) : (
                 <>
                   <PlayIcon className="h-4 w-4" />
-                  Побыть в тишине
+                  Начать тишину
                 </>
               )}
             </Button>
           ) : (
-            <Button variant="secondary" size="md" onClick={handleReset}>
-              <RotateCcwIcon className="h-4 w-4" />
-              Повторить
+            isStepView && onAdvance ? (
+              <Button variant="ochre" size="lg" fullWidth onClick={onAdvance}>
+                Начать молитву
+              </Button>
+            ) : (
+              <Button variant="secondary" size="lg" fullWidth onClick={handleReset}>
+                <RotateCcwIcon className="h-4 w-4" />
+                Повторить тишину
+              </Button>
+            )
+          )}
+
+          {!finished && isStepView && onAdvance && (
+            <Button variant="ghost" size="sm" fullWidth onClick={onAdvance}>
+              Пропустить
             </Button>
           )}
 
-          {isStepView && onAdvance && (
-            <Button variant="ochre" size="md" onClick={onAdvance}>
-              {finished ? 'Начать молитву' : 'Пропустить'}
+          {finished && isStepView && onAdvance && (
+            <Button variant="ghost" size="sm" fullWidth onClick={handleReset}>
+              <RotateCcwIcon className="h-3.5 w-3.5" />
+              Повторить тишину
             </Button>
           )}
         </div>

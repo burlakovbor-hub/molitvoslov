@@ -13,6 +13,9 @@ import {
   COMMUNION_THANKSGIVING,
   CONFESSION_CATEGORY_LABELS,
   CONFESSION_QUESTIONS,
+  getRotatedCommunionPrayers,
+  loadOrAdvanceCommunionRotation,
+  saveCommunionRotationStep,
   THANKSGIVING_PRAYERS,
 } from '../data/communion';
 import { PSALMS_BY_ID } from '../data/psalms';
@@ -26,8 +29,11 @@ import {
   CheckIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+  HeartIcon,
+  HomeIcon,
   MessageCircleIcon,
   PlusIcon,
+  RotateCcwIcon,
   SegmentedControl,
   TrashIcon,
 } from '../components/ui';
@@ -35,6 +41,7 @@ import {
   BreathTextRenderer,
   PastoralRemarkCallout,
 } from '../components/prayer/BreathTextRenderer';
+import { HistoricalContextBox } from '../components/prayer/HistoricalContextBox';
 import {
   SectionGuideCard,
   SectionGuideTrigger,
@@ -71,13 +78,25 @@ const ENCOUNTER_PAUSE_EXAMPLES = [
   '«Христе, войди в мой дом, как Ты вошёл к Закхею, и исцели то, с чем я не справляюсь сам…»',
 ];
 
-export function CommunionPage() {
+interface CommunionPageProps {
+  onGoHome?: () => void;
+}
+
+export function CommunionPage({ onGoHome }: CommunionPageProps) {
   const { state, dispatch } = useAppStore();
   const { communionPrepLevel, showBreathFormatting, showPastoralRemarks } =
     state.preferences;
 
   const [activeTab, setActiveTab] = useState<CommunionTab>('prep');
-  const [selectedGospelIndex, setSelectedGospelIndex] = useState(0);
+  const [rotationStep, setRotationStep] = useState<number>(() =>
+    loadOrAdvanceCommunionRotation(),
+  );
+  const [selectedGospelIndex, setSelectedGospelIndex] = useState<number>(
+    () =>
+      ((rotationStep % COMMUNION_ENCOUNTER_GOSPELS.length) +
+        COMMUNION_ENCOUNTER_GOSPELS.length) %
+      COMMUNION_ENCOUNTER_GOSPELS.length,
+  );
   const [readingTarget, setReadingTarget] = useState<ReadingTarget | null>(null);
   const [confessionCategory, setConfessionCategory] =
     useState<ConfessionTopicCategory>('god_and_prayer');
@@ -90,6 +109,17 @@ export function CommunionPage() {
   const activeGospel =
     COMMUNION_ENCOUNTER_GOSPELS[selectedGospelIndex] ??
     COMMUNION_ENCOUNTER_GOSPELS[0];
+  const rotatedPrayerIds = getRotatedCommunionPrayers(
+    activeRule.level,
+    rotationStep,
+  );
+
+  const handleManualRotate = () => {
+    const nextStep = rotationStep + 1;
+    setRotationStep(nextStep);
+    saveCommunionRotationStep(nextStep);
+    setSelectedGospelIndex(nextStep % COMMUNION_ENCOUNTER_GOSPELS.length);
+  };
 
   // Экран чтения Евангелия о Встрече, псалма или молитвы
   if (readingTarget) {
@@ -106,9 +136,71 @@ export function CommunionPage() {
             К подготовке
           </Button>
 
-          {readingTarget.kind === 'gospel' && (
-            <Badge tone="slate">{readingTarget.gospel.reference}</Badge>
-          )}
+          <div className="flex items-center gap-2">
+            {readingTarget.kind === 'gospel' && (
+              <Badge tone="slate">{readingTarget.gospel.reference}</Badge>
+            )}
+            {readingTarget.kind === 'psalm' && (() => {
+              const isFav = state.favoritePsalmIds.includes(readingTarget.psalm.id);
+              return (
+                <button
+                  type="button"
+                  onClick={() =>
+                    dispatch({
+                      type: 'TOGGLE_FAVORITE_PSALM',
+                      psalmId: readingTarget.psalm.id,
+                    })
+                  }
+                  aria-label={isFav ? 'Убрать из избранного' : 'В избранное'}
+                  className={[
+                    'flex h-8 w-8 items-center justify-center rounded-full border transition-colors cursor-pointer',
+                    isFav
+                      ? 'border-[var(--accent-ochre)] bg-[var(--accent-ochre-soft)] text-[var(--accent-ochre)]'
+                      : 'border-[var(--border-soft)] bg-[var(--bg-card)] text-[var(--text-muted)]',
+                  ].join(' ')}
+                >
+                  <HeartIcon className="h-4 w-4" fill={isFav ? 'currentColor' : 'none'} />
+                </button>
+              );
+            })()}
+            {readingTarget.kind === 'prayer' && (() => {
+              const isFav = state.favoritePrayerIds.includes(readingTarget.prayer.id);
+              return (
+                <button
+                  type="button"
+                  onClick={() =>
+                    dispatch({
+                      type: 'TOGGLE_FAVORITE_PRAYER',
+                      prayerId: readingTarget.prayer.id,
+                    })
+                  }
+                  aria-label={isFav ? 'Убрать из избранного' : 'В избранное'}
+                  className={[
+                    'flex h-8 w-8 items-center justify-center rounded-full border transition-colors cursor-pointer',
+                    isFav
+                      ? 'border-[var(--accent-ochre)] bg-[var(--accent-ochre-soft)] text-[var(--accent-ochre)]'
+                      : 'border-[var(--border-soft)] bg-[var(--bg-card)] text-[var(--text-muted)]',
+                  ].join(' ')}
+                >
+                  <HeartIcon className="h-4 w-4" fill={isFav ? 'currentColor' : 'none'} />
+                </button>
+              );
+            })()}
+            {onGoHome && (
+              <button
+                type="button"
+                onClick={() => {
+                  setReadingTarget(null);
+                  onGoHome();
+                }}
+                aria-label="На главный экран"
+                className="inline-flex h-8 items-center gap-1 rounded-full border border-[var(--border-soft)] bg-[var(--bg-card)] px-2.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+              >
+                <HomeIcon className="h-3.5 w-3.5 text-[var(--accent-ochre)]" />
+                <span>Меню</span>
+              </button>
+            )}
+          </div>
         </div>
 
         <Card tone="default" padding="lg">
@@ -161,6 +253,9 @@ export function CommunionPage() {
                 showBreathFormatting={showBreathFormatting}
                 showPastoralRemarks={showPastoralRemarks}
               />
+              {readingTarget.psalm.historicalContext && (
+                <HistoricalContextBox text={readingTarget.psalm.historicalContext} />
+              )}
             </div>
           )}
 
@@ -250,9 +345,24 @@ export function CommunionPage() {
               }
             />
             <Card tone="ochre" padding="md">
-              <p className="text-xs leading-relaxed text-[var(--text-primary)]">
-                {activeRule.pastoralNote.text}
-              </p>
+              <div className="space-y-2.5">
+                <p className="text-xs leading-relaxed text-[var(--text-primary)]">
+                  {activeRule.pastoralNote.text}
+                </p>
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-soft)]/70 pt-2">
+                  <span className="text-[11px] text-[var(--text-secondary)]">
+                    Евангелие и молитвы обновляются автоматически
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleManualRotate}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-soft)] bg-[var(--bg-card)] px-3 py-1 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-ochre)] cursor-pointer"
+                  >
+                    <RotateCcwIcon className="h-3.5 w-3.5 text-[var(--accent-ochre)]" />
+                    <span>Сменить чтение / Другие молитвы</span>
+                  </button>
+                </div>
+              </div>
             </Card>
           </div>
 
@@ -374,7 +484,7 @@ export function CommunionPage() {
             </p>
 
             <div className="space-y-2">
-              {activeRule.prayerIds.map((id) => {
+              {rotatedPrayerIds.map((id) => {
                 const prayer = COMMUNION_PRAYERS[id];
                 if (!prayer) return null;
 

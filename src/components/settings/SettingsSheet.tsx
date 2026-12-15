@@ -31,6 +31,7 @@ interface SettingsSheetProps {
   onOpenReminders: () => void;
   onOpenGuide: () => void;
   onOpenSchool: () => void;
+  onOpenTimerMode: () => void;
   onReplayOnboarding: () => void;
 }
 
@@ -101,6 +102,7 @@ export function SettingsSheet({
   onOpenReminders,
   onOpenGuide,
   onOpenSchool,
+  onOpenTimerMode,
   onReplayOnboarding,
 }: SettingsSheetProps) {
   const { state, dispatch } = useAppStore();
@@ -288,6 +290,18 @@ export function SettingsSheet({
                   className="h-4 w-4 accent-[var(--accent-ochre)]"
                 />
               </label>
+
+              <Button
+                variant="ochre"
+                size="sm"
+                fullWidth
+                onClick={() => {
+                  onClose();
+                  onOpenTimerMode();
+                }}
+              >
+                Открыть режим «По таймеру»
+              </Button>
             </div>
           )}
         </section>

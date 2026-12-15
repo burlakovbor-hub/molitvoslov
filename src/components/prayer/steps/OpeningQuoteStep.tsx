@@ -1,4 +1,5 @@
 import type { PatristicQuote } from '../../../types';
+import { formatRussianQuote } from '../../../utils/typography';
 import { Card, FeatherIcon } from '../../ui';
 
 interface OpeningQuoteStepProps {
@@ -15,7 +16,7 @@ export function OpeningQuoteStep({ quote }: OpeningQuoteStepProps) {
         </div>
 
         <blockquote className="font-serif text-lg italic leading-relaxed text-[var(--text-primary)]">
-          «{quote.text}»
+          {formatRussianQuote(quote.text)}
         </blockquote>
 
         <p className="text-xs font-medium text-[var(--text-secondary)]">

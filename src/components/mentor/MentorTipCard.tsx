@@ -5,6 +5,7 @@ import {
   MENTOR_TIPS,
   MENTOR_TIP_CATEGORY_LABELS,
 } from '../../data/mentorTips';
+import { formatRussianQuote } from '../../utils/typography';
 import {
   Badge,
   Button,
@@ -104,7 +105,7 @@ export function MentorTipCard({
           <div className="space-y-3">
             <blockquote className="rounded-xl bg-[var(--accent-ochre-soft)] px-3.5 py-2.5">
               <p className="font-serif text-[13px] italic leading-relaxed text-[var(--text-primary)]">
-                «{tip.quote.text}»
+                {formatRussianQuote(tip.quote.text)}
               </p>
               <footer className="mt-1 text-[11px] font-medium text-[var(--text-secondary)]">
                 — {tip.quote.author}
@@ -143,10 +144,9 @@ export function MentorTipCard({
               <button
                 type="button"
                 onClick={onOpenAllTips}
-                className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-ochre)] transition-opacity hover:opacity-80 cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-full border border-[var(--accent-ochre)]/40 bg-[var(--accent-ochre-soft)] px-3 py-1 text-xs font-semibold text-[var(--accent-ochre)] transition-opacity hover:opacity-85 cursor-pointer"
               >
-                <span>Все {MENTOR_TIPS.length} советов</span>
-                <ChevronRightIcon className="h-3.5 w-3.5" />
+                <span>Все советы ({MENTOR_TIPS.length}) →</span>
               </button>
             </div>
           </div>

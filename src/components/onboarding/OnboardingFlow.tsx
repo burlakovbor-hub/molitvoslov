@@ -66,9 +66,9 @@ export function OnboardingFlow() {
         <button
           type="button"
           onClick={finishOnboarding}
-          className="text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+          className="rounded-full border border-[var(--border-soft)] bg-[var(--bg-card)] px-3 py-1 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] cursor-pointer"
         >
-          Пропустить
+          На главный экран
         </button>
       </div>
 

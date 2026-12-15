@@ -12,6 +12,8 @@ import { BreathTextRenderer } from '../BreathTextRenderer';
 interface DailyScriptureStepProps {
   scripture: DailyScripture;
   secondaryScripture?: DailyScripture;
+  /** Компактная ненавязчивая ссылка на второе чтение (для «Первых шагов» и «Живого ритма»). */
+  compactSecondaryToggle?: boolean;
   showBreathFormatting: boolean;
   showPastoralRemarks: boolean;
 }
@@ -19,6 +21,7 @@ interface DailyScriptureStepProps {
 export function DailyScriptureStep({
   scripture,
   secondaryScripture,
+  compactSecondaryToggle = false,
   showBreathFormatting,
   showPastoralRemarks,
 }: DailyScriptureStepProps) {
@@ -33,6 +36,9 @@ export function DailyScriptureStep({
       ? secondaryScripture
       : scripture;
 
+  const otherScripture =
+    selectedReading === 'secondary' ? scripture : secondaryScripture;
+
   const handleSwitchReading = (next: 'primary' | 'secondary') => {
     setSelectedReading(next);
   };
@@ -40,7 +46,7 @@ export function DailyScriptureStep({
   return (
     <Card tone="default" padding="lg">
       <div className="space-y-4">
-        {secondaryScripture && (
+        {secondaryScripture && !compactSecondaryToggle && (
           <SegmentedControl
             ariaLabel="Выбор чтения Писания"
             size="sm"
@@ -188,28 +194,34 @@ export function DailyScriptureStep({
           </div>
         )}
 
-        <div className="space-y-2.5 rounded-2xl bg-[var(--bg-subtle)] p-3.5">
-          {activeScripture.silenceQuestion && (
-            <div className="space-y-1">
-              <p className="text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
-                Вопрос для тишины
-              </p>
-              <p className="font-serif text-sm font-medium leading-relaxed text-[var(--text-primary)]">
-                {activeScripture.silenceQuestion}
-              </p>
-            </div>
-          )}
-
-          <div className="space-y-1.5 border-t border-[var(--border-soft)] pt-2.5">
-            <p className="text-xs font-semibold text-[var(--text-primary)]">
-              Скажи Богу своими словами — вслух или про себя
+        {activeScripture.silenceQuestion && (
+          <div className="space-y-1 rounded-2xl bg-[var(--bg-subtle)] p-3.5">
+            <p className="text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+              Вопрос для тишины
             </p>
-            <p className="font-serif text-xs italic leading-relaxed text-[var(--text-secondary)]">
-              Например: «Господи, пусть это слово останется со мной среди сегодняшней суеты…»
-              или «Помоги мне увидеть, где я могу поступить по этому слову уже сегодня…»
+            <p className="font-serif text-sm font-medium leading-relaxed text-[var(--text-primary)]">
+              {activeScripture.silenceQuestion}
             </p>
           </div>
-        </div>
+        )}
+
+        {compactSecondaryToggle && otherScripture && (
+          <div className="flex justify-end pt-1">
+            <button
+              type="button"
+              onClick={() =>
+                handleSwitchReading(
+                  selectedReading === 'primary' ? 'secondary' : 'primary',
+                )
+              }
+              className="text-xs font-medium text-[var(--text-muted)] underline-offset-4 hover:text-[var(--accent-ochre)] hover:underline cursor-pointer"
+            >
+              {selectedReading === 'primary'
+                ? `Также сегодня: ${otherScripture.testament === 'gospel' ? 'Евангелие' : 'Апостол'} (${otherScripture.reference}) →`
+                : `← Вернуться к чтению: ${otherScripture.testament === 'gospel' ? 'Евангелие' : 'Апостол'}`}
+            </button>
+          </div>
+        )}
       </div>
     </Card>
   );

@@ -1,5 +1,5 @@
 import {
-  ChevronLeftIcon,
+  HomeIcon,
   LayersIcon,
   ScrollTextIcon,
   TypeIcon,
@@ -37,10 +37,11 @@ export function PrayerReadingHeader({
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex h-9 items-center gap-1 rounded-full px-2.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] cursor-pointer"
+          aria-label="Выйти в главное меню"
+          className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--border-soft)] bg-[var(--bg-card)] px-3 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] cursor-pointer"
         >
-          <ChevronLeftIcon className="h-4 w-4" />
-          <span>Назад</span>
+          <HomeIcon className="h-3.5 w-3.5 text-[var(--accent-ochre)]" />
+          <span>Меню</span>
         </button>
 
         <div className="flex items-center gap-1.5">

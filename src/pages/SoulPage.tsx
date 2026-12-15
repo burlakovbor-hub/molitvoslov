@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import type { Akathist, PsalmEntry, SoulStateTag } from '../types';
+import type { Akathist, PrayerItem, PsalmEntry, SoulStateTag } from '../types';
+import type { SchoolTab } from './SchoolPage';
 import { AKATHISTS } from '../data/akathists';
 import {
   AMVROSY_SAYINGS,
@@ -7,11 +8,14 @@ import {
   AMVROSY_TOPIC_ORDER,
   type AmvrosyTopic,
 } from '../data/amvrosySayings';
-import { BIBLICAL_PRAYER_LIST } from '../data/biblicalPrayers';
+import { BIBLICAL_PRAYER_LIST, BIBLICAL_PRAYERS } from '../data/biblicalPrayers';
+import { COMMUNION_PRAYERS, THANKSGIVING_PRAYERS } from '../data/communionPrayers';
+import { DAILY_PRAYERS } from '../data/dailyPrayers';
 import { EVERYDAY_PRAYERS } from '../data/everyday';
 import { PSALMS, SOUL_STATE_LABELS, SOUL_STATE_ORDER } from '../data/psalms';
 import { useAppStore } from '../store';
 import { useBackButtonHandler } from '../services/nativeBridge';
+import { formatRussianQuote } from '../utils/typography';
 import {
   Badge,
   BookmarkIcon,
@@ -20,33 +24,57 @@ import {
   ChevronDownIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+  FeatherIcon,
   HeartIcon,
+  HomeIcon,
 } from '../components/ui';
 import {
   BreathTextRenderer,
   PastoralRemarkCallout,
 } from '../components/prayer/BreathTextRenderer';
+import { HistoricalContextBox } from '../components/prayer/HistoricalContextBox';
 import {
   SectionGuideCard,
   SectionGuideTrigger,
 } from '../components/guide/SectionGuideCard';
 
-type SoulTab = 'psalms' | 'akathists' | 'everyday' | 'amvrosy';
+type SoulTab = 'psalms' | 'akathists' | 'everyday' | 'amvrosy' | 'favorites';
 type PsalmFilter = 'all' | 'favorites' | SoulStateTag;
 type AmvrosyFilter = 'all' | AmvrosyTopic;
 
 interface SoulPageProps {
   entryHint?: 'help_now' | 'everyday' | 'amvrosy' | null;
+  onOpenSchoolTab?: (tab: SchoolTab) => void;
+  onGoHome?: () => void;
 }
 
-const SOUL_TABS: { value: SoulTab; label: string }[] = [
-  { value: 'psalms', label: 'Псалтирь' },
-  { value: 'akathists', label: 'Акафисты' },
-  { value: 'everyday', label: 'Избранные молитвы' },
-  { value: 'amvrosy', label: 'Амвросий Оптинский' },
+const ALL_FAVORITABLE_PRAYERS: Record<string, PrayerItem> = {
+  ...BIBLICAL_PRAYERS,
+  ...DAILY_PRAYERS,
+  ...COMMUNION_PRAYERS,
+  ...THANKSGIVING_PRAYERS,
+};
+
+const SAINTS_PRAYER_IDS = [
+  'prayer-optina',
+  'prayer-philaret-moscow',
+  'prayer-ephraim-syrian',
+  'prayer-john-kronstadt',
+  'prayer-macarius-short',
+  'prayer-chrysostom-short',
+  'prayer-crisis-nikon-optina',
+  'prayer-sunday-doxology',
 ];
 
-export function SoulPage({ entryHint }: SoulPageProps) {
+const SAINTS_PRAYER_LIST: PrayerItem[] = SAINTS_PRAYER_IDS.map(
+  (id) => DAILY_PRAYERS[id],
+).filter((item): item is PrayerItem => Boolean(item));
+
+export function SoulPage({
+  entryHint,
+  onOpenSchoolTab,
+  onGoHome,
+}: SoulPageProps) {
   const { state, dispatch } = useAppStore();
   const { showBreathFormatting, showPastoralRemarks } = state.preferences;
 
@@ -59,8 +87,7 @@ export function SoulPage({ entryHint }: SoulPageProps) {
   const [amvrosyFilter, setAmvrosyFilter] = useState<AmvrosyFilter>('all');
   const [selectedPsalm, setSelectedPsalm] = useState<PsalmEntry | null>(null);
   const [selectedAkathist, setSelectedAkathist] = useState<Akathist | null>(null);
-  const [everydayFilter, setEverydayFilter] = useState<'all' | 'favorites'>('all');
-  const [expandedEverydayId, setExpandedEverydayId] = useState<string | null>(null);
+  const [expandedPrayerId, setExpandedPrayerId] = useState<string | null>(null);
 
   useBackButtonHandler(Boolean(selectedPsalm), () => setSelectedPsalm(null));
   useBackButtonHandler(Boolean(selectedAkathist), () =>
@@ -84,6 +111,25 @@ export function SoulPage({ entryHint }: SoulPageProps) {
     }
   }, [entryHint]);
 
+  const totalFavoritesCount =
+    state.favoritePsalmIds.length +
+    state.favoritePrayerIds.length +
+    state.favoriteEverydayPrayerIds.length;
+
+  const soulTabs: { value: SoulTab; label: string }[] = [
+    { value: 'psalms', label: 'Псалтирь' },
+    { value: 'akathists', label: 'Акафисты' },
+    { value: 'everyday', label: 'Избранные молитвы' },
+    { value: 'amvrosy', label: 'Амвросий Оптинский' },
+    {
+      value: 'favorites',
+      label:
+        totalFavoritesCount > 0
+          ? `Избранное (${totalFavoritesCount})`
+          : 'Избранное',
+    },
+  ];
+
   const filteredPsalms = PSALMS.filter((psalm) => {
     if (psalmFilter === 'all') return true;
     if (psalmFilter === 'favorites') {
@@ -92,13 +138,10 @@ export function SoulPage({ entryHint }: SoulPageProps) {
     return psalm.soulStates.includes(psalmFilter);
   });
 
-  const filteredEveryday = EVERYDAY_PRAYERS.filter((item) =>
-    everydayFilter === 'favorites'
-      ? state.favoriteEverydayPrayerIds.includes(item.id)
-      : true,
+  const crisisArrows = EVERYDAY_PRAYERS.filter(
+    (i) => i.group === 'crisis_arrows',
   );
-  const crisisArrows = filteredEveryday.filter((i) => i.group === 'crisis_arrows');
-  const dailySanctification = filteredEveryday.filter(
+  const dailySanctification = EVERYDAY_PRAYERS.filter(
     (i) => i.group === 'daily_sanctification',
   );
 
@@ -106,6 +149,16 @@ export function SoulPage({ entryHint }: SoulPageProps) {
     amvrosyFilter === 'all'
       ? AMVROSY_SAYINGS
       : AMVROSY_SAYINGS.filter((item) => item.topic === amvrosyFilter);
+
+  const favoritePsalms = PSALMS.filter((p) =>
+    state.favoritePsalmIds.includes(p.id),
+  );
+  const favoriteRulePrayers = state.favoritePrayerIds
+    .map((id) => ALL_FAVORITABLE_PRAYERS[id])
+    .filter((item): item is PrayerItem => Boolean(item));
+  const favoriteEverydayPrayers = EVERYDAY_PRAYERS.filter((item) =>
+    state.favoriteEverydayPrayerIds.includes(item.id),
+  );
 
   // Режим чтения выбранного псалма
   if (selectedPsalm) {
@@ -122,22 +175,44 @@ export function SoulPage({ entryHint }: SoulPageProps) {
             <ChevronLeftIcon className="h-4 w-4" />
             К списку псалмов
           </Button>
-          <button
-            type="button"
-            onClick={() =>
-              dispatch({ type: 'TOGGLE_FAVORITE_PSALM', psalmId: selectedPsalm.id })
-            }
-            aria-label={isFav ? 'Убрать из избранного' : 'В избранное'}
-            className={[
-              'inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors cursor-pointer',
-              isFav
-                ? 'border-[var(--accent-ochre)] bg-[var(--accent-ochre-soft)] text-[var(--accent-ochre)]'
-                : 'border-[var(--border-soft)] bg-[var(--bg-card)] text-[var(--text-secondary)]',
-            ].join(' ')}
-          >
-            <HeartIcon className="h-3.5 w-3.5" fill={isFav ? 'currentColor' : 'none'} />
-            <span>{isFav ? 'В избранном' : 'В избранное'}</span>
-          </button>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() =>
+                dispatch({
+                  type: 'TOGGLE_FAVORITE_PSALM',
+                  psalmId: selectedPsalm.id,
+                })
+              }
+              aria-label={isFav ? 'Убрать из избранного' : 'В избранное'}
+              className={[
+                'inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors cursor-pointer',
+                isFav
+                  ? 'border-[var(--accent-ochre)] bg-[var(--accent-ochre-soft)] text-[var(--accent-ochre)]'
+                  : 'border-[var(--border-soft)] bg-[var(--bg-card)] text-[var(--text-secondary)]',
+              ].join(' ')}
+            >
+              <HeartIcon
+                className="h-3.5 w-3.5"
+                fill={isFav ? 'currentColor' : 'none'}
+              />
+              <span>{isFav ? 'В избранном' : 'В избранное'}</span>
+            </button>
+            {onGoHome && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedPsalm(null);
+                  onGoHome();
+                }}
+                aria-label="На главный экран"
+                className="inline-flex h-8 items-center gap-1 rounded-full border border-[var(--border-soft)] bg-[var(--bg-card)] px-2.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+              >
+                <HomeIcon className="h-3.5 w-3.5 text-[var(--accent-ochre)]" />
+                <span>Меню</span>
+              </button>
+            )}
+          </div>
         </div>
 
         <Card tone="default" padding="lg">
@@ -177,6 +252,10 @@ export function SoulPage({ entryHint }: SoulPageProps) {
               showBreathFormatting={showBreathFormatting}
               showPastoralRemarks={showPastoralRemarks}
             />
+
+            {selectedPsalm.historicalContext && (
+              <HistoricalContextBox text={selectedPsalm.historicalContext} />
+            )}
           </div>
         </Card>
       </div>
@@ -213,9 +292,25 @@ export function SoulPage({ entryHint }: SoulPageProps) {
             <ChevronLeftIcon className="h-4 w-4" />
             К акафистам
           </Button>
-          <Badge tone="ochre">
-            Часть {sectionIndex + 1} из {selectedAkathist.sections.length}
-          </Badge>
+          <div className="flex items-center gap-1.5">
+            <Badge tone="ochre">
+              Часть {sectionIndex + 1} из {selectedAkathist.sections.length}
+            </Badge>
+            {onGoHome && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedAkathist(null);
+                  onGoHome();
+                }}
+                aria-label="На главный экран"
+                className="inline-flex h-8 items-center gap-1 rounded-full border border-[var(--border-soft)] bg-[var(--bg-card)] px-2.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+              >
+                <HomeIcon className="h-3.5 w-3.5 text-[var(--accent-ochre)]" />
+                <span>Меню</span>
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="space-y-1">
@@ -304,6 +399,86 @@ export function SoulPage({ entryHint }: SoulPageProps) {
     );
   }
 
+  const renderExpandablePrayerCard = (prayer: PrayerItem) => {
+    const expanded = expandedPrayerId === prayer.id;
+    const isFav = state.favoritePrayerIds.includes(prayer.id);
+    return (
+      <Card key={prayer.id} tone="default" padding="md">
+        <div className="flex items-start justify-between gap-2">
+          <button
+            type="button"
+            onClick={() => setExpandedPrayerId(expanded ? null : prayer.id)}
+            aria-expanded={expanded}
+            className="min-w-0 flex-1 text-left cursor-pointer"
+          >
+            {prayer.author && (
+              <p className="text-[11px] font-medium text-[var(--accent-ochre)]">
+                {prayer.author}
+              </p>
+            )}
+            <h3 className="mt-0.5 font-serif text-base font-semibold text-[var(--text-primary)]">
+              {prayer.title.ru}
+            </h3>
+          </button>
+
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() =>
+                dispatch({
+                  type: 'TOGGLE_FAVORITE_PRAYER',
+                  prayerId: prayer.id,
+                })
+              }
+              aria-pressed={isFav}
+              aria-label={isFav ? 'Убрать из избранного' : 'В избранное'}
+              className={[
+                'flex h-8 w-8 items-center justify-center rounded-full transition-colors cursor-pointer',
+                isFav
+                  ? 'text-[var(--accent-ochre)]'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]',
+              ].join(' ')}
+            >
+              <HeartIcon
+                className="h-4 w-4"
+                fill={isFav ? 'currentColor' : 'none'}
+              />
+            </button>
+            <button
+              type="button"
+              onClick={() => setExpandedPrayerId(expanded ? null : prayer.id)}
+              aria-label={expanded ? 'Свернуть' : 'Открыть текст'}
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[var(--text-muted)] cursor-pointer"
+            >
+              <ChevronDownIcon
+                className={[
+                  'h-4 w-4 transition-transform',
+                  expanded ? 'rotate-180' : '',
+                ].join(' ')}
+              />
+            </button>
+          </div>
+        </div>
+
+        {expanded && (
+          <div className="mt-3 space-y-3 border-t border-[var(--border-soft)] pt-3">
+            {showPastoralRemarks && prayer.introRemark && (
+              <PastoralRemarkCallout remark={prayer.introRemark} />
+            )}
+            <BreathTextRenderer
+              stanzas={prayer.stanzas}
+              showBreathFormatting={showBreathFormatting}
+              showPastoralRemarks={showPastoralRemarks}
+            />
+            {prayer.historicalContext && (
+              <HistoricalContextBox text={prayer.historicalContext} />
+            )}
+          </div>
+        )}
+      </Card>
+    );
+  };
+
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-2">
@@ -325,9 +500,9 @@ export function SoulPage({ entryHint }: SoulPageProps) {
       <div
         role="tablist"
         aria-label="Разделы для души"
-        className="grid grid-cols-2 gap-1.5 rounded-2xl bg-[var(--bg-subtle)] p-1"
+        className="flex flex-wrap gap-1.5 rounded-2xl bg-[var(--bg-subtle)] p-1.5"
       >
-        {SOUL_TABS.map((tab) => {
+        {soulTabs.map((tab) => {
           const active = activeTab === tab.value;
           return (
             <button
@@ -337,7 +512,8 @@ export function SoulPage({ entryHint }: SoulPageProps) {
               aria-selected={active}
               onClick={() => setActiveTab(tab.value)}
               className={[
-                'rounded-xl px-2.5 py-2 text-xs font-medium transition-all cursor-pointer',
+                'flex-1 basis-[calc(50%-0.25rem)] rounded-xl px-2.5 py-2 text-xs font-medium transition-all cursor-pointer',
+                tab.value === 'favorites' ? 'basis-full' : '',
                 active
                   ? 'bg-[var(--bg-card)] text-[var(--text-primary)] shadow-xs'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
@@ -395,7 +571,7 @@ export function SoulPage({ entryHint }: SoulPageProps) {
                   : 'border-[var(--border-soft)] bg-[var(--bg-card)] text-[var(--text-secondary)]',
               ].join(' ')}
             >
-              Избранное ({state.favoritePsalmIds.length})
+              Избранные псалмы ({state.favoritePsalmIds.length})
             </button>
           </div>
 
@@ -520,96 +696,27 @@ export function SoulPage({ entryHint }: SoulPageProps) {
 
       {activeTab === 'everyday' && (
         <div className="space-y-5">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setEverydayFilter('all')}
-              className={[
-                'rounded-full border px-3 py-1.5 text-xs font-medium cursor-pointer',
-                everydayFilter === 'all'
-                  ? 'border-[var(--accent-ochre)] bg-[var(--accent-ochre)] text-white'
-                  : 'border-[var(--border-soft)] bg-[var(--bg-card)] text-[var(--text-secondary)]',
-              ].join(' ')}
-            >
-              Все молитвы
-            </button>
-            <button
-              type="button"
-              onClick={() => setEverydayFilter('favorites')}
-              className={[
-                'rounded-full border px-3 py-1.5 text-xs font-medium cursor-pointer',
-                everydayFilter === 'favorites'
-                  ? 'border-[var(--accent-ochre)] bg-[var(--accent-ochre)] text-white'
-                  : 'border-[var(--border-soft)] bg-[var(--bg-card)] text-[var(--text-secondary)]',
-              ].join(' ')}
-            >
-              Избранное ({state.favoriteEverydayPrayerIds.length})
-            </button>
-          </div>
+          <section className="space-y-2.5">
+            <p className="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
+              Библейские молитвы и песни ({BIBLICAL_PRAYER_LIST.length})
+            </p>
+            <div className="space-y-2">
+              {BIBLICAL_PRAYER_LIST.map((prayer) =>
+                renderExpandablePrayerCard(prayer),
+              )}
+            </div>
+          </section>
 
-          {everydayFilter === 'all' && (
-            <section className="space-y-2.5">
-              <p className="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
-                Библейские молитвы ({BIBLICAL_PRAYER_LIST.length})
-              </p>
-              <div className="space-y-2">
-                {BIBLICAL_PRAYER_LIST.map((prayer) => {
-                  const expanded = expandedEverydayId === prayer.id;
-                  return (
-                    <Card key={prayer.id} tone="default" padding="md">
-                      <div className="flex items-start justify-between gap-2">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setExpandedEverydayId(expanded ? null : prayer.id)
-                          }
-                          aria-expanded={expanded}
-                          className="min-w-0 flex-1 text-left cursor-pointer"
-                        >
-                          {prayer.author && (
-                            <p className="text-[11px] font-medium text-[var(--accent-ochre)]">
-                              {prayer.author}
-                            </p>
-                          )}
-                          <h3 className="mt-0.5 font-serif text-base font-semibold text-[var(--text-primary)]">
-                            {prayer.title.ru}
-                          </h3>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setExpandedEverydayId(expanded ? null : prayer.id)
-                          }
-                          aria-label={expanded ? 'Свернуть' : 'Открыть текст'}
-                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[var(--text-muted)] cursor-pointer"
-                        >
-                          <ChevronDownIcon
-                            className={[
-                              'h-4 w-4 transition-transform',
-                              expanded ? 'rotate-180' : '',
-                            ].join(' ')}
-                          />
-                        </button>
-                      </div>
-
-                      {expanded && (
-                        <div className="mt-3 space-y-3 border-t border-[var(--border-soft)] pt-3">
-                          {showPastoralRemarks && prayer.introRemark && (
-                            <PastoralRemarkCallout remark={prayer.introRemark} />
-                          )}
-                          <BreathTextRenderer
-                            stanzas={prayer.stanzas}
-                            showBreathFormatting={showBreathFormatting}
-                            showPastoralRemarks={showPastoralRemarks}
-                          />
-                        </div>
-                      )}
-                    </Card>
-                  );
-                })}
-              </div>
-            </section>
-          )}
+          <section className="space-y-2.5">
+            <p className="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
+              Молитвы святых отцов ({SAINTS_PRAYER_LIST.length})
+            </p>
+            <div className="space-y-2">
+              {SAINTS_PRAYER_LIST.map((prayer) =>
+                renderExpandablePrayerCard(prayer),
+              )}
+            </div>
+          </section>
 
           {[
             {
@@ -627,97 +734,90 @@ export function SoulPage({ entryHint }: SoulPageProps) {
               <p className="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
                 {group.title}
               </p>
-              {group.items.length === 0 ? (
-                <Card tone="subtle" padding="sm">
-                  <p className="text-xs text-[var(--text-secondary)]">
-                    В избранном в этой группе пока пусто.
-                  </p>
-                </Card>
-              ) : (
-                <div className="space-y-2">
-                  {group.items.map((prayer) => {
-                    const expanded = expandedEverydayId === prayer.id;
-                    const isFav = state.favoriteEverydayPrayerIds.includes(
-                      prayer.id,
-                    );
-                    return (
-                      <Card key={prayer.id} tone={group.tone} padding="md">
-                        <div className="flex items-start justify-between gap-2">
+              <div className="space-y-2">
+                {group.items.map((prayer) => {
+                  const expanded = expandedPrayerId === prayer.id;
+                  const isFav = state.favoriteEverydayPrayerIds.includes(
+                    prayer.id,
+                  );
+                  return (
+                    <Card key={prayer.id} tone={group.tone} padding="md">
+                      <div className="flex items-start justify-between gap-2">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setExpandedPrayerId(expanded ? null : prayer.id)
+                          }
+                          aria-expanded={expanded}
+                          className="min-w-0 flex-1 text-left cursor-pointer"
+                        >
+                          <p className="text-[11px] font-medium text-[var(--accent-ochre)]">
+                            {prayer.situation}
+                          </p>
+                          <h3 className="mt-0.5 font-serif text-base font-semibold text-[var(--text-primary)]">
+                            {prayer.title.ru}
+                          </h3>
+                        </button>
+
+                        <div className="flex items-center gap-1">
                           <button
                             type="button"
                             onClick={() =>
-                              setExpandedEverydayId(expanded ? null : prayer.id)
+                              dispatch({
+                                type: 'TOGGLE_FAVORITE_EVERYDAY_PRAYER',
+                                prayerId: prayer.id,
+                              })
                             }
-                            aria-expanded={expanded}
-                            className="min-w-0 flex-1 text-left cursor-pointer"
+                            aria-pressed={isFav}
+                            aria-label={
+                              isFav ? 'Убрать из избранного' : 'В избранное'
+                            }
+                            className={[
+                              'flex h-8 w-8 items-center justify-center rounded-full transition-colors cursor-pointer',
+                              isFav
+                                ? 'text-[var(--accent-ochre)]'
+                                : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]',
+                            ].join(' ')}
                           >
-                            <p className="text-[11px] font-medium text-[var(--accent-ochre)]">
-                              {prayer.situation}
-                            </p>
-                            <h3 className="mt-0.5 font-serif text-base font-semibold text-[var(--text-primary)]">
-                              {prayer.title.ru}
-                            </h3>
-                          </button>
-
-                          <div className="flex items-center gap-1">
-                            <button
-                              type="button"
-                              onClick={() =>
-                                dispatch({
-                                  type: 'TOGGLE_FAVORITE_EVERYDAY_PRAYER',
-                                  prayerId: prayer.id,
-                                })
-                              }
-                              aria-label={
-                                isFav ? 'Убрать из избранного' : 'В избранное'
-                              }
-                              className={[
-                                'flex h-8 w-8 items-center justify-center rounded-full transition-colors cursor-pointer',
-                                isFav
-                                  ? 'text-[var(--accent-ochre)]'
-                                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]',
-                              ].join(' ')}
-                            >
-                              <HeartIcon
-                                className="h-4 w-4"
-                                fill={isFav ? 'currentColor' : 'none'}
-                              />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setExpandedEverydayId(expanded ? null : prayer.id)
-                              }
-                              aria-label={expanded ? 'Свернуть' : 'Открыть текст'}
-                              className="flex h-8 w-8 items-center justify-center rounded-full text-[var(--text-muted)] cursor-pointer"
-                            >
-                              <ChevronDownIcon
-                                className={[
-                                  'h-4 w-4 transition-transform',
-                                  expanded ? 'rotate-180' : '',
-                                ].join(' ')}
-                              />
-                            </button>
-                          </div>
-                        </div>
-
-                        {expanded && (
-                          <div className="mt-3 border-t border-[var(--border-soft)] pt-3">
-                            <BreathTextRenderer
-                              stanzas={prayer.stanzas}
-                              showBreathFormatting={showBreathFormatting}
-                              showPastoralRemarks={showPastoralRemarks}
+                            <HeartIcon
+                              className="h-4 w-4"
+                              fill={isFav ? 'currentColor' : 'none'}
                             />
-                            {showPastoralRemarks && prayer.remark && (
-                              <PastoralRemarkCallout remark={prayer.remark} />
-                            )}
-                          </div>
-                        )}
-                      </Card>
-                    );
-                  })}
-                </div>
-              )}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setExpandedPrayerId(expanded ? null : prayer.id)
+                            }
+                            aria-label={expanded ? 'Свернуть' : 'Открыть текст'}
+                            className="flex h-8 w-8 items-center justify-center rounded-full text-[var(--text-muted)] cursor-pointer"
+                          >
+                            <ChevronDownIcon
+                              className={[
+                                'h-4 w-4 transition-transform',
+                                expanded ? 'rotate-180' : '',
+                              ].join(' ')}
+                            />
+                          </button>
+                        </div>
+                      </div>
+
+                      {expanded && (
+                        <div className="mt-3 border-t border-[var(--border-soft)] pt-3">
+                          <BreathTextRenderer
+                            stanzas={prayer.stanzas}
+                            showBreathFormatting={showBreathFormatting}
+                            showPastoralRemarks={showPastoralRemarks}
+                          />
+                          {showPastoralRemarks && prayer.remark && (
+                            <PastoralRemarkCallout remark={prayer.remark} />
+                          )}
+                        </div>
+                      )}
+                    </Card>
+                  );
+                })}
+              </div>
             </section>
           ))}
         </div>
@@ -778,13 +878,168 @@ export function SoulPage({ entryHint }: SoulPageProps) {
                     {AMVROSY_TOPIC_LABELS[saying.topic]}
                   </Badge>
                   <p className="font-serif text-[0.98rem] leading-relaxed text-[var(--text-primary)]">
-                    «{saying.text}»
+                    {formatRussianQuote(saying.text)}
                   </p>
                 </div>
               </Card>
             ))}
           </div>
         </div>
+      )}
+
+      {activeTab === 'favorites' && (
+        <div className="space-y-5">
+          {totalFavoritesCount === 0 ? (
+            <Card tone="subtle" padding="lg">
+              <div className="space-y-2 text-center">
+                <p className="font-serif text-base font-semibold text-[var(--text-primary)]">
+                  В избранном пока пусто
+                </p>
+                <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                  Нажимай на сердечко рядом с любимыми псалмами и молитвами —
+                  внутри правила или здесь — и они всегда будут под рукой.
+                </p>
+              </div>
+            </Card>
+          ) : (
+            <>
+              {favoritePsalms.length > 0 && (
+                <section className="space-y-2.5">
+                  <p className="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                    Избранные псалмы ({favoritePsalms.length})
+                  </p>
+                  <div className="space-y-2">
+                    {favoritePsalms.map((psalm) => (
+                      <Card key={psalm.id} tone="default" padding="md">
+                        <div className="flex items-start justify-between gap-3">
+                          <button
+                            type="button"
+                            onClick={() => setSelectedPsalm(psalm)}
+                            className="min-w-0 flex-1 text-left cursor-pointer"
+                          >
+                            <Badge tone="ochre">Пс. {psalm.numberLxx}</Badge>
+                            <h3 className="mt-1 font-serif text-base font-semibold text-[var(--text-primary)]">
+                              {psalm.title.ru}
+                            </h3>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              dispatch({
+                                type: 'TOGGLE_FAVORITE_PSALM',
+                                psalmId: psalm.id,
+                              })
+                            }
+                            aria-label="Убрать из избранного"
+                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[var(--accent-ochre)] cursor-pointer"
+                          >
+                            <HeartIcon className="h-4 w-4" fill="currentColor" />
+                          </button>
+                        </div>
+                      </Card>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {favoriteRulePrayers.length > 0 && (
+                <section className="space-y-2.5">
+                  <p className="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                    Избранные молитвы ({favoriteRulePrayers.length})
+                  </p>
+                  <div className="space-y-2">
+                    {favoriteRulePrayers.map((prayer) =>
+                      renderExpandablePrayerCard(prayer),
+                    )}
+                  </div>
+                </section>
+              )}
+
+              {favoriteEverydayPrayers.length > 0 && (
+                <section className="space-y-2.5">
+                  <p className="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                    Избранные краткие молитвы ({favoriteEverydayPrayers.length})
+                  </p>
+                  <div className="space-y-2">
+                    {favoriteEverydayPrayers.map((prayer) => {
+                      const expanded = expandedPrayerId === prayer.id;
+                      return (
+                        <Card key={prayer.id} tone="default" padding="md">
+                          <div className="flex items-start justify-between gap-2">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setExpandedPrayerId(expanded ? null : prayer.id)
+                              }
+                              className="min-w-0 flex-1 text-left cursor-pointer"
+                            >
+                              <p className="text-[11px] font-medium text-[var(--accent-ochre)]">
+                                {prayer.situation}
+                              </p>
+                              <h3 className="mt-0.5 font-serif text-base font-semibold text-[var(--text-primary)]">
+                                {prayer.title.ru}
+                              </h3>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                dispatch({
+                                  type: 'TOGGLE_FAVORITE_EVERYDAY_PRAYER',
+                                  prayerId: prayer.id,
+                                })
+                              }
+                              aria-label="Убрать из избранного"
+                              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[var(--accent-ochre)] cursor-pointer"
+                            >
+                              <HeartIcon className="h-4 w-4" fill="currentColor" />
+                            </button>
+                          </div>
+                          {expanded && (
+                            <div className="mt-3 border-t border-[var(--border-soft)] pt-3">
+                              <BreathTextRenderer
+                                stanzas={prayer.stanzas}
+                                showBreathFormatting={showBreathFormatting}
+                                showPastoralRemarks={showPastoralRemarks}
+                              />
+                            </div>
+                          )}
+                        </Card>
+                      );
+                    })}
+                  </div>
+                </section>
+              )}
+            </>
+          )}
+        </div>
+      )}
+
+      {onOpenSchoolTab && (
+        <section className="pt-2">
+          <Card
+            tone="ochre"
+            padding="md"
+            interactive
+            onClick={() => onOpenSchoolTab('tips')}
+          >
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-card)] text-[var(--accent-ochre)]">
+                  <FeatherIcon className="h-4 w-4" />
+                </div>
+                <div className="min-w-0">
+                  <p className="font-serif text-sm font-semibold text-[var(--text-primary)]">
+                    Школа молитвы · 15 советов и 10 ступеней
+                  </p>
+                  <p className="text-xs text-[var(--text-secondary)]">
+                    Что делать при рассеянности, сухости и усталости
+                  </p>
+                </div>
+              </div>
+              <ChevronRightIcon className="h-4 w-4 shrink-0 text-[var(--accent-ochre)]" />
+            </div>
+          </Card>
+        </section>
       )}
     </div>
   );

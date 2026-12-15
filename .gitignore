@@ -3,6 +3,7 @@ node_modules/
 dist/
 *.tsbuildinfo
 audit_screenshots/
+audit_screenshots_v1_2/
 
 # Logs & OS files
 npm-debug.log*

@@ -59,6 +59,16 @@ const FULL_FLOW_STEPS: PrayerFlowStepType[] = [
   'closing_silence',
 ];
 
+const FIRST_STEPS_FLOW: PrayerFlowStepType[] = [
+  'opening_quote',
+  'opening_silence',
+  'act_of_offering',
+  'prayers_and_psalms',
+  'daily_scripture',
+  'own_words',
+  'closing_silence',
+];
+
 const NO_STRENGTH_STEPS: PrayerFlowStepType[] = [
   'opening_quote',
   'opening_silence',
@@ -166,44 +176,48 @@ const HARD_TIMES_CYCLE: Record<
 };
 
 // =============================================================================
-// 3. «Первые шаги» (5–7 мин): псалом или библейская молитва + Евангелие дня + «Отче наш»
+// 3. «Первые шаги» (~6–8 мин): 1 короткий псалом или 1 библейская песнь +
+// «Отче наш» + Писание (утром Евангелие / вечером Апостол) + тишина 1 мин / 30 с
 // =============================================================================
 const FIRST_STEPS_CYCLE: Record<
   DayOfWeek,
   { morning: SessionTextRef[]; evening: SessionTextRef[] }
 > = {
   mon: {
-    morning: [p('bib-solomon-wisdom'), p('prayer-optina'), p('prayer-our-father')],
+    morning: [p('bib-solomon-wisdom'), p('prayer-our-father')],
     evening: [ps('psalm-120'), p('prayer-our-father')],
   },
   tue: {
     morning: [p('bib-magnificat'), p('prayer-our-father')],
-    evening: [ps('psalm-102'), p('bib-simeon'), p('prayer-our-father')],
+    evening: [p('bib-simeon'), p('prayer-our-father')],
   },
   wed: {
-    morning: [p('prayer-ephraim-syrian'), ps('psalm-50'), p('prayer-our-father')],
-    evening: [p('bib-manasseh'), p('prayer-our-father')],
+    morning: [ps('psalm-50'), p('prayer-our-father')],
+    evening: [ps('psalm-31'), p('prayer-our-father')],
   },
   thu: {
     morning: [p('bib-paul-ephesians'), p('prayer-our-father')],
-    evening: [ps('psalm-22'), p('bib-paul-loved-ones'), p('prayer-our-father')],
+    evening: [ps('psalm-22'), p('prayer-our-father')],
   },
   fri: {
-    morning: [p('bib-habakkuk'), p('prayer-philaret-moscow'), p('prayer-our-father')],
+    morning: [p('bib-habakkuk'), p('prayer-our-father')],
     evening: [p('bib-jonah'), p('prayer-our-father')],
   },
   sat: {
     morning: [ps('psalm-90'), p('prayer-our-father')],
-    evening: [ps('psalm-129'), p('bib-simeon'), p('prayer-our-father')],
+    evening: [ps('psalm-129'), p('prayer-our-father')],
   },
   sun: {
-    morning: [p('bib-benedictus'), p('prayer-sunday-doxology')],
-    evening: [ps('psalm-102'), p('prayer-glory-to-god'), p('prayer-our-father')],
+    morning: [p('bib-benedictus'), p('prayer-our-father')],
+    evening: [ps('psalm-102'), p('prayer-our-father')],
   },
 };
 
 // =============================================================================
-// 4. «Живой ритм» (10–15 мин): библейский 7-дневный круг + 1 молитва святого + Евангелие и Апостол
+// 4. «Живой ритм» (~12–15 мин — аналог стандартного правила):
+// «Царю Небесный» (утром) / «Придите, поклонимся» (вечером) + 1 полный псалом +
+// 1 библейская молитва + 2–3 живые молитвы святых + «Отче наш» +
+// Писание (утром Евангелие / вечером Апостол) + Помянник + Своими словами
 // =============================================================================
 const LIVING_RHYTHM_CYCLE: Record<
   DayOfWeek,
@@ -216,12 +230,15 @@ const LIVING_RHYTHM_CYCLE: Record<
       ps('psalm-26'),
       p('bib-solomon-wisdom'),
       p('prayer-optina'),
+      p('prayer-macarius-short'),
       p('prayer-our-father'),
     ],
     evening: [
+      p('prayer-come-worship'),
       ps('psalm-120'),
       p('bib-simeon'),
       p('prayer-chrysostom-short'),
+      p('prayer-evening-jesus-forgive'),
       p('prayer-our-father'),
     ],
   },
@@ -232,11 +249,14 @@ const LIVING_RHYTHM_CYCLE: Record<
       ps('psalm-18'),
       p('bib-magnificat'),
       p('prayer-john-kronstadt'),
+      p('prayer-optina'),
       p('prayer-our-father'),
     ],
     evening: [
+      p('prayer-come-worship'),
       ps('psalm-102'),
       p('bib-beatitudes'),
+      p('prayer-chrysostom-short'),
       p('prayer-evening-jesus-forgive'),
       p('prayer-our-father'),
     ],
@@ -246,14 +266,17 @@ const LIVING_RHYTHM_CYCLE: Record<
     morning: [
       p('prayer-heavenly-king'),
       ps('psalm-50'),
+      p('bib-beatitudes'),
       p('prayer-ephraim-syrian'),
       p('prayer-macarius-short'),
       p('prayer-our-father'),
     ],
     evening: [
-      ps('psalm-50'),
+      p('prayer-come-worship'),
+      ps('psalm-31'),
       p('bib-manasseh'),
       p('prayer-chrysostom-short'),
+      p('prayer-evening-jesus-forgive'),
       p('prayer-our-father'),
     ],
   },
@@ -264,11 +287,14 @@ const LIVING_RHYTHM_CYCLE: Record<
       ps('psalm-22'),
       p('bib-paul-ephesians'),
       p('prayer-john-kronstadt'),
+      p('prayer-optina'),
       p('prayer-our-father'),
     ],
     evening: [
+      p('prayer-come-worship'),
       ps('psalm-138'),
       p('bib-paul-loved-ones'),
+      p('prayer-chrysostom-short'),
       p('prayer-evening-jesus-forgive'),
       p('prayer-our-father'),
     ],
@@ -280,12 +306,15 @@ const LIVING_RHYTHM_CYCLE: Record<
       ps('psalm-21'),
       p('bib-habakkuk'),
       p('prayer-philaret-moscow'),
+      p('prayer-ephraim-syrian'),
       p('prayer-our-father'),
     ],
     evening: [
+      p('prayer-come-worship'),
       ps('psalm-85'),
       p('bib-jonah'),
       p('prayer-crisis-nikon-optina'),
+      p('prayer-evening-jesus-forgive'),
       p('prayer-our-father'),
     ],
   },
@@ -296,11 +325,14 @@ const LIVING_RHYTHM_CYCLE: Record<
       ps('psalm-90'),
       p('bib-beatitudes'),
       p('prayer-optina'),
+      p('prayer-philaret-moscow'),
       p('prayer-our-father'),
     ],
     evening: [
+      p('prayer-come-worship'),
       ps('psalm-129'),
       p('bib-simeon'),
+      p('prayer-chrysostom-short'),
       p('prayer-evening-jesus-forgive'),
       p('prayer-our-father'),
     ],
@@ -310,23 +342,27 @@ const LIVING_RHYTHM_CYCLE: Record<
     morning: [
       p('prayer-heavenly-king'),
       ps('psalm-102'),
-      p('prayer-sunday-doxology'),
       p('bib-benedictus'),
+      p('prayer-sunday-doxology'),
+      p('prayer-john-kronstadt'),
       p('prayer-our-father'),
     ],
     evening: [
+      p('prayer-come-worship'),
       ps('psalm-103'),
       p('bib-magnificat'),
       p('prayer-glory-to-god'),
+      p('prayer-evening-jesus-forgive'),
       p('prayer-our-father'),
     ],
   },
 };
 
 // =============================================================================
-// 5. «Глубокий ритм» (20–25 мин): углублённый библейский ритм
-// 2 псалма + библейская молитва + 2 молитвы святых + Символ веры (утром) /
-// Первосвященническая молитва Христа (вечером) + Евангелие и Апостол
+// 5. «Глубокий ритм» (~20–25 мин): углублённый библейский ритм
+// 2 полных псалма + библейская молитва + Символ веры (утром) /
+// Первосвященническая молитва Ин. 17 или Манассии (вечером) +
+// 3–4 молитвы святых + «Отче наш» + Евангелие и Апостол + Помянник
 // =============================================================================
 const DEEP_RHYTHM_CYCLE: Record<
   DayOfWeek,
@@ -338,16 +374,19 @@ const DEEP_RHYTHM_CYCLE: Record<
       ps('psalm-26'),
       ps('psalm-120'),
       p('bib-solomon-wisdom'),
+      p('prayer-creed'),
       p('prayer-optina'),
       p('prayer-macarius-short'),
-      p('prayer-creed'),
+      p('prayer-john-kronstadt'),
       p('prayer-our-father'),
     ],
     evening: [
+      p('prayer-come-worship'),
       ps('psalm-120'),
       ps('psalm-4'),
       p('bib-high-priestly-1'),
       p('prayer-chrysostom-short'),
+      p('prayer-philaret-moscow'),
       p('prayer-evening-jesus-forgive'),
       p('prayer-our-father'),
     ],
@@ -358,16 +397,19 @@ const DEEP_RHYTHM_CYCLE: Record<
       ps('psalm-18'),
       ps('psalm-102'),
       p('bib-magnificat'),
+      p('prayer-creed'),
       p('prayer-john-kronstadt'),
       p('prayer-optina'),
-      p('prayer-creed'),
+      p('prayer-macarius-short'),
       p('prayer-our-father'),
     ],
     evening: [
+      p('prayer-come-worship'),
       ps('psalm-102'),
       ps('psalm-62'),
       p('bib-high-priestly-2'),
       p('prayer-chrysostom-short'),
+      p('prayer-john-kronstadt'),
       p('prayer-evening-jesus-forgive'),
       p('prayer-our-father'),
     ],
@@ -378,16 +420,18 @@ const DEEP_RHYTHM_CYCLE: Record<
       ps('psalm-50'),
       ps('psalm-31'),
       p('bib-beatitudes'),
+      p('prayer-creed'),
       p('prayer-ephraim-syrian'),
       p('prayer-macarius-short'),
-      p('prayer-creed'),
+      p('prayer-philaret-moscow'),
       p('prayer-our-father'),
     ],
     evening: [
+      p('prayer-come-worship'),
       ps('psalm-50'),
       ps('psalm-6'),
       p('bib-manasseh'),
-      p('bib-high-priestly-1'),
+      p('prayer-ephraim-syrian'),
       p('prayer-chrysostom-short'),
       p('prayer-evening-jesus-forgive'),
       p('prayer-our-father'),
@@ -399,17 +443,20 @@ const DEEP_RHYTHM_CYCLE: Record<
       ps('psalm-22'),
       ps('psalm-138'),
       p('bib-paul-ephesians'),
+      p('prayer-creed'),
       p('prayer-john-kronstadt'),
       p('prayer-optina'),
-      p('prayer-creed'),
+      p('prayer-macarius-short'),
       p('prayer-our-father'),
     ],
     evening: [
+      p('prayer-come-worship'),
       ps('psalm-138'),
       ps('psalm-33'),
       p('bib-paul-loved-ones'),
       p('bib-high-priestly-2'),
       p('prayer-chrysostom-short'),
+      p('prayer-optina'),
       p('prayer-evening-jesus-forgive'),
       p('prayer-our-father'),
     ],
@@ -420,17 +467,20 @@ const DEEP_RHYTHM_CYCLE: Record<
       ps('psalm-21'),
       ps('psalm-85'),
       p('bib-habakkuk'),
-      p('prayer-philaret-moscow'),
-      p('prayer-crisis-nikon-optina'),
       p('prayer-creed'),
+      p('prayer-philaret-moscow'),
+      p('prayer-ephraim-syrian'),
+      p('prayer-crisis-nikon-optina'),
       p('prayer-our-father'),
     ],
     evening: [
+      p('prayer-come-worship'),
       ps('psalm-85'),
       ps('psalm-142'),
       p('bib-jonah'),
       p('bib-high-priestly-1'),
       p('prayer-philaret-moscow'),
+      p('prayer-crisis-nikon-optina'),
       p('prayer-evening-jesus-forgive'),
       p('prayer-our-father'),
     ],
@@ -441,17 +491,20 @@ const DEEP_RHYTHM_CYCLE: Record<
       ps('psalm-90'),
       ps('psalm-129'),
       p('bib-beatitudes'),
+      p('prayer-creed'),
       p('prayer-optina'),
       p('prayer-macarius-short'),
-      p('prayer-creed'),
+      p('prayer-philaret-moscow'),
       p('prayer-our-father'),
     ],
     evening: [
+      p('prayer-come-worship'),
       ps('psalm-129'),
       ps('psalm-90'),
       p('bib-simeon'),
       p('bib-high-priestly-2'),
       p('prayer-chrysostom-short'),
+      p('prayer-john-kronstadt'),
       p('prayer-evening-jesus-forgive'),
       p('prayer-our-father'),
     ],
@@ -461,19 +514,21 @@ const DEEP_RHYTHM_CYCLE: Record<
       p('prayer-heavenly-king'),
       ps('psalm-102'),
       ps('psalm-103'),
-      p('prayer-sunday-doxology'),
       p('bib-benedictus'),
+      p('prayer-creed'),
+      p('prayer-sunday-doxology'),
       p('prayer-john-kronstadt'),
       p('prayer-optina'),
-      p('prayer-creed'),
       p('prayer-our-father'),
     ],
     evening: [
+      p('prayer-come-worship'),
       ps('psalm-103'),
       ps('psalm-22'),
       p('bib-magnificat'),
       p('bib-high-priestly-2'),
       p('prayer-glory-to-god'),
+      p('prayer-chrysostom-short'),
       p('prayer-evening-jesus-forgive'),
       p('prayer-our-father'),
     ],
@@ -553,11 +608,15 @@ function getScripturesForSession(
 
   const { gospel, apostle } = resolveReadingsForDateSync(date ?? new Date());
 
-  if (mode === 'first_steps') {
-    return { scripture: gospel };
+  // Утром по умолчанию открывается Евангелие дня, вечером — Апостол дня
+  // (второе чтение доступно по аккуратному переключателю).
+  if (slot === 'evening') {
+    return {
+      scripture: apostle,
+      secondaryScripture: gospel,
+    };
   }
 
-  // Для «Живого» и «Глубокого ритма» доступны оба чтения дня: Евангелие и Апостол
   return {
     scripture: gospel,
     secondaryScripture: apostle,
@@ -582,6 +641,8 @@ export function resolveWeeklySession(
     steps = NO_STRENGTH_STEPS;
   } else if (isHourSlot) {
     steps = mode === 'hard_times' ? CRISIS_DAY_STEPS : HOUR_STEPS;
+  } else if (mode === 'first_steps') {
+    steps = FIRST_STEPS_FLOW;
   } else {
     steps = FULL_FLOW_STEPS;
   }

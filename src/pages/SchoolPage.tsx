@@ -12,6 +12,7 @@ import { PRAYER_LADDER_STEPS } from '../data/prayerLadder';
 import { SCHOOL_ARTICLES, SCHOOL_CATEGORY_LABELS } from '../data/school';
 import { useAppStore } from '../store';
 import { useBackButtonHandler } from '../services/nativeBridge';
+import { formatRussianQuote } from '../utils/typography';
 import {
   Badge,
   Button,
@@ -68,6 +69,7 @@ export function SchoolPage({
   useEffect(() => {
     setActiveTab(initialTab);
     setSelectedArticle(null);
+    window.scrollTo({ top: 0 });
   }, [initialTab]);
 
   if (selectedArticle) {
@@ -83,7 +85,12 @@ export function SchoolPage({
             <ChevronLeftIcon className="h-4 w-4" />
             Ко всем памяткам
           </Button>
-          <Badge tone="neutral">{selectedArticle.readingMinutes} мин чтения</Badge>
+          <div className="flex items-center gap-2">
+            <Badge tone="neutral">{selectedArticle.readingMinutes} мин чтения</Badge>
+            <Button variant="ghost" size="sm" onClick={onBack}>
+              В меню
+            </Button>
+          </div>
         </div>
 
         <article className="mt-4 flex-1 space-y-5 pb-10">
@@ -118,7 +125,7 @@ export function SchoolPage({
                   {section.quote && (
                     <blockquote className="mt-2 rounded-2xl bg-[var(--accent-ochre-soft)] p-3.5">
                       <p className="font-serif text-sm italic leading-relaxed text-[var(--text-primary)]">
-                        «{section.quote.text}»
+                        {formatRussianQuote(section.quote.text)}
                       </p>
                       <footer className="mt-1.5 text-xs font-medium text-[var(--text-secondary)]">
                         — {section.quote.author}
@@ -237,7 +244,7 @@ export function SchoolPage({
 
                     <blockquote className="rounded-xl bg-[var(--accent-ochre-soft)] px-3.5 py-2.5">
                       <p className="font-serif text-sm italic leading-relaxed text-[var(--text-primary)]">
-                        «{tip.quote.text}»
+                        {formatRussianQuote(tip.quote.text)}
                       </p>
                       <footer className="mt-1 text-xs font-medium text-[var(--text-secondary)]">
                         — {tip.quote.author}
@@ -364,7 +371,7 @@ export function SchoolPage({
                         </p>
                         {step.examplePrayer && (
                           <p className="rounded-xl bg-[var(--bg-subtle)] px-3 py-2 font-serif text-xs italic leading-relaxed text-[var(--text-primary)]">
-                            «{step.examplePrayer}»
+                            {formatRussianQuote(step.examplePrayer)}
                           </p>
                         )}
                         <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
