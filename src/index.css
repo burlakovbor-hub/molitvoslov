@@ -240,6 +240,15 @@ html[data-font-size="xl"] {
   padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
 }
 
+/* Скрытие системного серого скроллбара у горизонтальных лент фильтров */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Фактура древнего папируса для экранов чтения (лёгкие волокна 3–4% + краевая виньетка свитка) */
 .papyrus-surface {
   background-color: var(--bg-canvas);

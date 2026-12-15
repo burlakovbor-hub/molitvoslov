@@ -2,7 +2,10 @@ import type { CommentaryFocus, LectionaryCommentaryEntry, PatristicCommentary } 
 import { normalizeScriptureRef } from '../lectionary/refParser';
 import { DAILY_SCRIPTURES } from '../scripture';
 import { FEASTS_SCRIPTURE_CONTEXTS } from './contextFeasts';
+import { LUKE1_SCRIPTURE_CONTEXTS } from './contextLuke1';
+import { LUKE2_SCRIPTURE_CONTEXTS } from './contextLuke2';
 import { MATTHEW1_SCRIPTURE_CONTEXTS } from './contextMatthew1';
+import { MATTHEW2_SCRIPTURE_CONTEXTS } from './contextMatthew2';
 import { PENTECOSTARION_SCRIPTURE_CONTEXTS } from './contextPentecostarion';
 import { TRIODION_SCRIPTURE_CONTEXTS } from './contextTriodion';
 import { CORE_FEAST_SCRIPTURE_CONTEXTS, type RawScriptureContextSeed } from './coreFeasts';
@@ -154,6 +157,15 @@ function buildContextRegistry(): Map<string, ResolvedScriptureContext> {
 
   // 8. Партия matthew_1 (Этап 11.5): 1–9 седмицы по Пятидесятнице (Матфей, Римлянам, 1 Коринфянам)
   registerBatch(registry, MATTHEW1_SCRIPTURE_CONTEXTS);
+
+  // 9. Партия matthew_2 (Шаг 2): 10–17 седмицы по Пятидесятнице (Матфей, 1–2 Коринфянам, Галатам)
+  registerBatch(registry, MATTHEW2_SCRIPTURE_CONTEXTS);
+
+  // 10. Партия luke_1 (Шаг 3): 18–25 седмицы по Пятидесятнице (Лука, Ефесянам, Филиппийцам, Колоссянам, 1 Фес.)
+  registerBatch(registry, LUKE1_SCRIPTURE_CONTEXTS);
+
+  // 11. Партия luke_2 (Шаг 4): 26–36 седмицы + резервные (Лука, Марк, пастырские, Евреям и Соборные послания)
+  registerBatch(registry, LUKE2_SCRIPTURE_CONTEXTS);
 
   return registry;
 }

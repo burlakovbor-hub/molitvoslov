@@ -13,6 +13,7 @@ import {
 } from '../../store';
 import { countEnabledReminderSlots } from '../../utils/reminders';
 import { useOfflineReadyStatus } from '../../utils/pwaStatus';
+import { APP_META } from '../../config/appMeta';
 import {
   Badge,
   BellIcon,
@@ -20,9 +21,12 @@ import {
   Button,
   CheckIcon,
   FeatherIcon,
+  HeartIcon,
   HelpCircleIcon,
+  RubricLabel,
   SegmentedControl,
   SparklesIcon,
+  StoneDivider,
 } from '../ui';
 
 interface SettingsSheetProps {
@@ -114,6 +118,43 @@ export function SettingsSheet({
     tone: 'ok' | 'error';
     text: string;
   } | null>(null);
+  const [emailCopied, setEmailCopied] = useState(false);
+  const [showSupportNotice, setShowSupportNotice] = useState(false);
+  const [isPrivacyOpen, setIsPrivacyOpen] = useState(false);
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(APP_META.developerEmail);
+      setEmailCopied(true);
+      window.setTimeout(() => setEmailCopied(false), 2000);
+    } catch {
+      // Резервное копирование через временный input для старых WebView
+      const input = document.createElement('input');
+      input.value = APP_META.developerEmail;
+      document.body.appendChild(input);
+      input.select();
+      try {
+        document.execCommand('copy');
+        setEmailCopied(true);
+        window.setTimeout(() => setEmailCopied(false), 2000);
+      } finally {
+        document.body.removeChild(input);
+      }
+    }
+  };
+
+  const handleSupportClick = () => {
+    const url = APP_META.supportUrl.trim();
+    if (url) {
+      window.open(url, '_blank', 'noopener,noreferrer');
+    } else {
+      setShowSupportNotice((prev) => !prev);
+    }
+  };
+
+  const feedbackMailto = `mailto:${APP_META.developerEmail}?subject=${encodeURIComponent(
+    `Молитвенник (v${APP_META.appVersion}) — обратная связь`,
+  )}`;
 
   const handleExportBackup = () => {
     const filename = downloadAppBackup(state);
@@ -497,7 +538,145 @@ export function SettingsSheet({
             </p>
           )}
         </section>
+
+        <StoneDivider variant="line" className="py-1" />
+
+        {/* Спокойный блок «О приложении» (обратная связь, добровольная поддержка, политика для RuStore) */}
+        <section className="space-y-3 pb-2" aria-label="О приложении">
+          <RubricLabel>О приложении</RubricLabel>
+
+          {/* 1. Обратная связь */}
+          <div className="space-y-2 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-subtle)]/65 p-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-[var(--text-primary)]">
+                  Написать разработчику
+                </p>
+                <p className="mt-0.5 truncate text-[11px] text-[var(--text-secondary)]">
+                  {APP_META.developerEmail}
+                </p>
+              </div>
+              <a
+                href={feedbackMailto}
+                className="inline-flex shrink-0 items-center rounded-xl border border-[var(--border-soft)] bg-[var(--bg-card)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
+              >
+                Написать
+              </a>
+            </div>
+            <div className="flex items-center justify-between gap-2 border-t border-[var(--border-soft)]/80 pt-2">
+              <span className="text-[11px] text-[var(--text-muted)]">
+                Вопросы, ошибки или тёплые пожелания
+              </span>
+              <button
+                type="button"
+                onClick={handleCopyEmail}
+                className="shrink-0 text-[11px] font-medium text-[var(--accent-ochre)] hover:underline cursor-pointer"
+              >
+                {emailCopied ? 'Скопировано' : 'Скопировать адрес'}
+              </button>
+            </div>
+          </div>
+
+          {/* 2. Добровольная поддержка проекта */}
+          {APP_META.showSupportSection && (
+            <div className="space-y-2 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-subtle)]/65 p-3.5">
+              <button
+                type="button"
+                onClick={handleSupportClick}
+                className="flex w-full items-start justify-between gap-3 text-left cursor-pointer"
+              >
+                <div className="space-y-1">
+                  <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)]">
+                    <HeartIcon className="h-3.5 w-3.5 text-[var(--accent-rubric)]" />
+                    <span>Поддержать проект</span>
+                  </p>
+                  <p className="text-[11px] leading-relaxed text-[var(--text-secondary)]">
+                    Молитвенник бесплатен и без рекламы. Если он помогает вам в
+                    молитве, можно добровольно поддержать развитие.
+                  </p>
+                </div>
+              </button>
+              {showSupportNotice && !APP_META.supportUrl.trim() && (
+                <p className="rounded-xl border border-[var(--border-soft)] bg-[var(--bg-card)] px-3 py-2 text-[11px] leading-relaxed text-[var(--text-secondary)]">
+                  Реквизиты поддержки появятся в ближайшем обновлении. Спасибо за
+                  тёплое участие!
+                </p>
+              )}
+            </div>
+          )}
+
+          {/* 3. Политика конфиденциальности */}
+          <button
+            type="button"
+            onClick={() => setIsPrivacyOpen(true)}
+            className="flex w-full items-center justify-between rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] px-3.5 py-2.5 text-left text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] cursor-pointer"
+          >
+            <span>Политика конфиденциальности</span>
+            <span className="text-[11px] text-[var(--text-muted)]">Читать</span>
+          </button>
+
+          {/* 4. Тихая подпись версии */}
+          <p className="pt-1 text-center text-[11px] text-[var(--text-muted)]">
+            Молитвенник · версия {APP_META.appVersion}
+          </p>
+        </section>
       </div>
+
+      <BottomSheet
+        open={isPrivacyOpen}
+        onClose={() => setIsPrivacyOpen(false)}
+        title="Политика конфиденциальности"
+        subtitle={`Молитвенник · версия ${APP_META.appVersion}`}
+      >
+        <div className="space-y-3.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+          <p className="text-[var(--text-primary)]">
+            «Молитвенник» — полностью автономное офлайн-приложение. Мы уважаем
+            тишину и неприкосновенность вашей личной молитвы.
+          </p>
+          <div className="space-y-1.5">
+            <p className="font-semibold text-[var(--text-primary)]">
+              1. Какие данные хранятся
+            </p>
+            <p>
+              Помянник (имена и заметки), черновик к исповеди, избранные псалмы и
+              молитвы, а также настройки чтения и напоминаний хранятся только
+              локально в памяти вашего устройства.
+            </p>
+          </div>
+          <div className="space-y-1.5">
+            <p className="font-semibold text-[var(--text-primary)]">
+              2. Передача данных и аналитика
+            </p>
+            <p>
+              Приложение не требует регистрации, не содержит рекламы, скрытых
+              трекеров и сторонней аналитики. Ваши записи никуда не отправляются
+              и не передаются третьим лицам.
+            </p>
+          </div>
+          <div className="space-y-1.5">
+            <p className="font-semibold text-[var(--text-primary)]">
+              3. Управление и удаление данных
+            </p>
+            <p>
+              Вы можете в любой момент сохранить локальную резервную копию в JSON
+              или полностью удалить все записи, очистив данные приложения в
+              настройках телефона.
+            </p>
+          </div>
+          <div className="space-y-1.5">
+            <p className="font-semibold text-[var(--text-primary)]">
+              4. Контакт для связи
+            </p>
+            <p>
+              По вопросам конфиденциальности можно написать на{' '}
+              <span className="font-medium text-[var(--text-primary)]">
+                {APP_META.developerEmail}
+              </span>
+              .
+            </p>
+          </div>
+        </div>
+      </BottomSheet>
     </BottomSheet>
   );
 }

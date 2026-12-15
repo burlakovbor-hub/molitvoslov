@@ -212,7 +212,7 @@ export function CommemorationPage() {
             />
             <p className="text-[11px] leading-relaxed text-[var(--text-secondary)]">
               {commemorationSettings.commemorationMode === 'focused'
-                ? 'В каждой молитве — по 3–5 имён с заметками (баланс живых и усопших), с мягкой ротацией.'
+                ? 'В каждой молитве — по 3–5 имён с заметками (баланс живых и усопших), каждый день имена спокойно сменяются.'
                 : 'В молитве открывается весь активный список — компактно в двух блоках «О здравии» и «О упокоении».'}
             </p>
           </div>
@@ -368,7 +368,7 @@ export function CommemorationPage() {
         </div>
 
         {activeTab === 'living' && (
-          <div className="flex gap-1.5 overflow-x-auto pb-1">
+          <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-1">
             <button
               type="button"
               onClick={() => setLivingFilter('all')}
