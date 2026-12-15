@@ -12,9 +12,9 @@ interface ReadingSettingsSheetProps {
 }
 
 const THEME_OPTIONS: { id: ThemePreference; label: string; bg: string; ink: string }[] = [
-  { id: 'warm_light', label: 'Тёплая', bg: '#FAF7F2', ink: '#26231F' },
-  { id: 'sepia', label: 'Пергамент', bg: '#F3ECE0', ink: '#2B251E' },
-  { id: 'night', label: 'Ночь', bg: '#161513', ink: '#E6DFD3' },
+  { id: 'warm_light', label: 'Папирус', bg: '#F7F0E1', ink: '#262019' },
+  { id: 'sepia', label: 'Пергамент', bg: '#EFE5D1', ink: '#2A221A' },
+  { id: 'night', label: 'Камень', bg: '#171512', ink: '#E7DFD2' },
 ];
 
 const FONT_SIZE_OPTIONS: { value: FontSizePreference; label: string }[] = [

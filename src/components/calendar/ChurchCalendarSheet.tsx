@@ -187,6 +187,12 @@ export function ChurchCalendarSheet({
                   Праздник: {dayInfo.feastTitle}
                 </p>
               )}
+
+              {dayInfo.readingNote && (
+                <p className="text-xs italic text-[var(--text-secondary)]">
+                  {dayInfo.readingNote}
+                </p>
+              )}
             </div>
           </Card>
 

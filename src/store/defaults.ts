@@ -126,6 +126,7 @@ export const DEFAULT_APP_STATE: AppState = {
   },
   commemorations: [],
   commemorationSettings: {
+    commemorationMode: 'focused',
     cardsPerSession: 4,
     includePinnedFirst: true,
     enabledCategories: ['loved_ones', 'sick', 'departed', 'offenders', 'church'],

@@ -21,6 +21,10 @@ import { PrayerFlowPage } from './pages/PrayerFlowPage';
 import { TimerPrayerPage } from './pages/TimerPrayerPage';
 import { SoulPage } from './pages/SoulPage';
 import { CommunionPage } from './pages/CommunionPage';
+import {
+  CommunionFlowView,
+  type CommunionFlowLaunchRequest,
+} from './components/communion/CommunionFlowView';
 import { CommemorationPage } from './pages/CommemorationPage';
 import { SchoolPage, type SchoolTab } from './pages/SchoolPage';
 
@@ -46,6 +50,8 @@ function AppContent() {
   const [activeSession, setActiveSession] = useState<SessionLaunchRequest | null>(
     null,
   );
+  const [activeCommunionFlow, setActiveCommunionFlow] =
+    useState<CommunionFlowLaunchRequest | null>(null);
   const [isTimerModeOpen, setIsTimerModeOpen] = useState(false);
   const [isSchoolOpen, setIsSchoolOpen] = useState(false);
   const [schoolInitialTab, setSchoolInitialTab] = useState<SchoolTab>('tips');
@@ -73,6 +79,7 @@ function AppContent() {
     isModeSheetOpen,
     isGuideOpen,
     hasActiveSession: Boolean(activeSession),
+    hasActiveCommunionFlow: Boolean(activeCommunionFlow),
     isTimerModeOpen,
     isSchoolOpen,
     activeTab,
@@ -83,6 +90,7 @@ function AppContent() {
     isModeSheetOpen,
     isGuideOpen,
     hasActiveSession: Boolean(activeSession),
+    hasActiveCommunionFlow: Boolean(activeCommunionFlow),
     isTimerModeOpen,
     isSchoolOpen,
     activeTab,
@@ -117,9 +125,13 @@ function AppContent() {
         return;
       }
 
-      // 3. Возврат из экрана молитвы, таймера или Школы молитвы
+      // 3. Возврат из экрана молитвы, Причастия, таймера или Школы молитвы
       if (current.hasActiveSession) {
         setActiveSession(null);
+        return;
+      }
+      if (current.hasActiveCommunionFlow) {
+        setActiveCommunionFlow(null);
         return;
       }
       if (current.isTimerModeOpen) {
@@ -201,6 +213,15 @@ function AppContent() {
     );
   }
 
+  if (activeCommunionFlow) {
+    return (
+      <CommunionFlowView
+        request={activeCommunionFlow}
+        onExit={() => setActiveCommunionFlow(null)}
+      />
+    );
+  }
+
   if (isSchoolOpen) {
     return (
       <SchoolPage
@@ -260,7 +281,10 @@ function AppContent() {
           />
         )}
         {activeTab === 'communion' && (
-          <CommunionPage onGoHome={() => setActiveTab('today')} />
+          <CommunionPage
+            onGoHome={() => setActiveTab('today')}
+            onStartCommunionFlow={(req) => setActiveCommunionFlow(req)}
+          />
         )}
         {activeTab === 'commemoration' && <CommemorationPage />}
       </AppShell>

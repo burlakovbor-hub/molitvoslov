@@ -14,6 +14,7 @@ import {
   PauseIcon,
   PlayIcon,
   RotateCcwIcon,
+  RubricLabel,
   TimerIcon,
 } from '../components/ui';
 import { BreathTextRenderer } from '../components/prayer/BreathTextRenderer';
@@ -186,7 +187,7 @@ export function TimerPrayerPage({ onBack }: TimerPrayerPageProps) {
         <div className="space-y-4">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <Badge tone="ochre">Псалом {psalm.numberLxx}</Badge>
+              <RubricLabel>Псалом {psalm.numberLxx}</RubricLabel>
               <h2 className="mt-1 font-serif text-lg font-semibold text-[var(--text-primary)]">
                 {psalm.title.ru}
               </h2>
@@ -211,6 +212,7 @@ export function TimerPrayerPage({ onBack }: TimerPrayerPageProps) {
             stanzas={psalm.stanzas}
             showBreathFormatting={showBreathFormatting}
             showPastoralRemarks={showPastoralRemarks}
+            dropCap
           />
           {psalm.historicalContext && (
             <HistoricalContextBox text={psalm.historicalContext} defaultOpen={false} />
@@ -263,7 +265,7 @@ export function TimerPrayerPage({ onBack }: TimerPrayerPageProps) {
   };
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col bg-[var(--bg-canvas)] sm:border-x sm:border-[var(--border-soft)]">
+    <div className="papyrus-surface mx-auto flex min-h-dvh w-full max-w-lg flex-col sm:border-x sm:border-[var(--border-soft)]">
       <header className="sticky top-0 z-30 border-b border-[var(--border-soft)] bg-[var(--bg-canvas)]/94 backdrop-blur-md">
         <div className="flex items-center justify-between gap-2 px-3 py-2.5">
           <button

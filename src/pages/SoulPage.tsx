@@ -27,6 +27,7 @@ import {
   FeatherIcon,
   HeartIcon,
   HomeIcon,
+  RubricLabel,
 } from '../components/ui';
 import {
   BreathTextRenderer,
@@ -93,6 +94,12 @@ export function SoulPage({
   useBackButtonHandler(Boolean(selectedAkathist), () =>
     setSelectedAkathist(null),
   );
+
+  useEffect(() => {
+    if (selectedPsalm || selectedAkathist) {
+      window.scrollTo({ top: 0 });
+    }
+  }, [selectedPsalm, selectedAkathist]);
 
   useEffect(() => {
     if (entryHint === 'help_now') {
@@ -215,11 +222,11 @@ export function SoulPage({
           </div>
         </div>
 
-        <Card tone="default" padding="lg">
+        <div className="papyrus-surface rounded-2xl border border-[var(--border-soft)] px-4 py-5">
           <div className="space-y-4">
             <header className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
-                <Badge tone="ochre">Псалом {selectedPsalm.numberLxx}</Badge>
+                <RubricLabel>Псалом {selectedPsalm.numberLxx}</RubricLabel>
                 {selectedPsalm.numberMasoretic &&
                   selectedPsalm.numberMasoretic !== selectedPsalm.numberLxx && (
                     <span className="text-xs text-[var(--text-muted)]">
@@ -238,7 +245,7 @@ export function SoulPage({
             </header>
 
             {selectedPsalm.athanasiusNote && (
-              <aside className="rounded-xl bg-[var(--bg-subtle)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+              <aside className="rounded-xl border border-[var(--border-soft)] bg-[var(--bg-card)]/75 px-3.5 py-2.5 text-xs leading-relaxed text-[var(--text-secondary)]">
                 {selectedPsalm.athanasiusNote}
               </aside>
             )}
@@ -251,13 +258,14 @@ export function SoulPage({
               stanzas={selectedPsalm.stanzas}
               showBreathFormatting={showBreathFormatting}
               showPastoralRemarks={showPastoralRemarks}
+              dropCap
             />
 
             {selectedPsalm.historicalContext && (
               <HistoricalContextBox text={selectedPsalm.historicalContext} />
             )}
           </div>
-        </Card>
+        </div>
       </div>
     );
   }
@@ -354,25 +362,24 @@ export function SoulPage({
             <PastoralRemarkCallout remark={selectedAkathist.introRemark} />
           )}
 
-        <Card tone="default" padding="lg">
+        <div className="papyrus-surface rounded-2xl border border-[var(--border-soft)] px-4 py-5">
           <div className="space-y-4">
-            <h2 className="font-serif text-lg font-semibold text-[var(--accent-ochre)]">
-              {activeSection.heading.ru}
-            </h2>
+            <RubricLabel>{activeSection.heading.ru}</RubricLabel>
 
             <BreathTextRenderer
               stanzas={activeSection.stanzas}
               showBreathFormatting={showBreathFormatting}
               showPastoralRemarks={showPastoralRemarks}
+              dropCap
             />
 
             {activeSection.refrain && (
-              <p className="rounded-xl bg-[var(--accent-ochre-soft)] px-3.5 py-2.5 font-serif text-sm font-medium italic text-[var(--text-primary)]">
+              <p className="rounded-xl border border-[var(--border-soft)] bg-[var(--accent-ochre-soft)]/80 px-3.5 py-2.5 font-serif text-sm font-medium italic text-[var(--text-primary)]">
                 {activeSection.refrain.ru}
               </p>
             )}
           </div>
-        </Card>
+        </div>
 
         <div className="flex items-center gap-3">
           <Button
@@ -469,6 +476,7 @@ export function SoulPage({
               stanzas={prayer.stanzas}
               showBreathFormatting={showBreathFormatting}
               showPastoralRemarks={showPastoralRemarks}
+              dropCap={prayer.id.startsWith('bib-')}
             />
             {prayer.historicalContext && (
               <HistoricalContextBox text={prayer.historicalContext} />

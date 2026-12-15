@@ -46,9 +46,9 @@ const STATUS_BAR_THEME_CONFIG: Record<
   // В @capacitor/status-bar:
   // Style.Light = светлый фон -> тёмные иконки строки состояния (setAppearanceLightStatusBars(true))
   // Style.Dark  = тёмный фон  -> светлые иконки строки состояния (setAppearanceLightStatusBars(false))
-  warm_light: { color: '#FAF7F2', style: Style.Light },
-  sepia: { color: '#F3ECE0', style: Style.Light },
-  night: { color: '#161513', style: Style.Dark },
+  warm_light: { color: '#F7F0E1', style: Style.Light },
+  sepia: { color: '#EFE5D1', style: Style.Light },
+  night: { color: '#171512', style: Style.Dark },
 };
 
 export function isNativePlatform(): boolean {
@@ -209,7 +209,7 @@ export async function syncNativeReminders(
       body: meta.invitationText,
       channelId: NATIVE_REMINDER_CHANNEL_ID,
       smallIcon: 'ic_stat_prayer',
-      iconColor: '#9A6B38',
+      iconColor: '#9A3B2E',
       autoCancel: true,
       schedule: {
         on: {
@@ -270,7 +270,7 @@ export async function sendNativeTestNotification(
           body,
           channelId: NATIVE_REMINDER_CHANNEL_ID,
           smallIcon: 'ic_stat_prayer',
-          iconColor: '#9A6B38',
+          iconColor: '#9A3B2E',
           autoCancel: true,
           foreground: true,
           schedule: {

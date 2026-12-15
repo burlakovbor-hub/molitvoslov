@@ -44,24 +44,24 @@ const THEME_OPTIONS: {
 }[] = [
   {
     id: 'warm_light',
-    label: 'Тёплая бумага',
-    previewBg: '#FAF7F2',
-    previewInk: '#26231F',
-    previewBorder: '#EAE3D7',
+    label: 'Древний папирус',
+    previewBg: '#F7F0E1',
+    previewInk: '#262019',
+    previewBorder: '#D8CEBC',
   },
   {
     id: 'sepia',
-    label: 'Мягкий пергамент',
-    previewBg: '#F3ECE0',
-    previewInk: '#2B251E',
-    previewBorder: '#DFD5C3',
+    label: 'Старый пергамент',
+    previewBg: '#EFE5D1',
+    previewInk: '#2A221A',
+    previewBorder: '#CFC1A7',
   },
   {
     id: 'night',
-    label: 'Ночная тишина',
-    previewBg: '#161513',
-    previewInk: '#E6DFD3',
-    previewBorder: '#2E2A24',
+    label: 'Камень при лампаде',
+    previewBg: '#171512',
+    previewInk: '#E7DFD2',
+    previewBorder: '#353029',
   },
 ];
 

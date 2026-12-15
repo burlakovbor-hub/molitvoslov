@@ -7,7 +7,13 @@ export {
   STORAGE_KEY,
 } from './defaults';
 export { appReducer, type AppAction } from './reducer';
-export { selectCommemorationsForSession } from './rotation';
+export {
+  getCommemorationGroup,
+  LIVING_COMMEMORATION_CATEGORIES,
+  partitionCommemorations,
+  selectAllActiveCommemorations,
+  selectCommemorationsForSession,
+} from './rotation';
 export {
   clearAppState,
   downloadAppBackup,

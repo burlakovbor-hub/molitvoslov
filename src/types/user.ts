@@ -8,6 +8,12 @@ import type {
   TimerPrayerConfig,
 } from './prayer';
 
+/** Основные разделы Помянника: о здравии (живые) и о упокоении (усопшие). */
+export type CommemorationGroup = 'living' | 'departed';
+
+/** Режим поминания во время молитвы: глубоко о нескольких или помянуть всех. */
+export type CommemorationMode = 'all' | 'focused';
+
 /** Категории Умного помянника. */
 export type CommemorationCategory =
   | 'loved_ones'
@@ -34,7 +40,9 @@ export interface CommemorationCard {
 }
 
 export interface CommemorationRotationSettings {
-  /** Число карточек в блоке ходатайства (обычно 3–5). */
+  /** Режим показа в молитве: несколько имён с ротацией или весь список целиком. */
+  commemorationMode: CommemorationMode;
+  /** Число карточек в блоке ходатайства в режиме 'focused' (обычно 3–5). */
   cardsPerSession: number;
   includePinnedFirst: boolean;
   enabledCategories: CommemorationCategory[];

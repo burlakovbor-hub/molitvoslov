@@ -111,62 +111,89 @@
 :root,
 :root[data-theme="warm_light"] {
   color-scheme: light;
-  --bg-canvas: #FAF7F2;
-  --bg-outer: #F3EEE6;
-  --bg-card: #FFFDF9;
-  --bg-subtle: #F2ECE2;
-  --border-soft: #EAE3D7;
-  --border-strong: #DDD3C3;
-  --text-primary: #26231F;
-  --text-secondary: #6E655A;
-  --text-muted: #8E8478;
-  --accent-ochre: #9A6B38;
-  --accent-ochre-soft: #F4EBDF;
-  --accent-slate: #3E5663;
-  --accent-slate-soft: #E9EFF2;
-  --accent-crisis: #7A5448;
-  --accent-crisis-soft: #F4EAE6;
-  --overlay-backdrop: rgba(38, 35, 31, 0.36);
+  --bg-canvas: #F7F0E1;
+  --bg-outer: #ECE3D0;
+  --bg-card: #EFE6D5;
+  --bg-subtle: #E6DBC6;
+  --border-soft: #D8CEBC;
+  --border-strong: #C4B7A0;
+  --text-primary: #262019;
+  --text-secondary: #5E5245;
+  --text-muted: #7F7262;
+  --accent-rubric: #9A3B2E;
+  --accent-rubric-soft: #F2E2DC;
+  --accent-ochre: #A67C46;
+  --accent-ochre-soft: #EDE0C9;
+  --accent-slate: #3D5A6C;
+  --accent-slate-ink: #3D5A6C;
+  --accent-slate-soft: #E0E7EA;
+  --accent-crisis: #85463A;
+  --accent-crisis-soft: #F0DFD9;
+  --stone-inner-border: rgba(166, 124, 70, 0.28);
+  --papyrus-vignette: rgba(118, 88, 50, 0.1);
+  --mosaic-cinnabar: #9A3B2E;
+  --mosaic-ochre: #A67C46;
+  --mosaic-stone: #D8CEBC;
+  --mosaic-smalt: #3D5A6C;
+  --overlay-backdrop: rgba(38, 32, 25, 0.38);
 }
 
 :root[data-theme="sepia"] {
   color-scheme: light;
-  --bg-canvas: #F3ECE0;
-  --bg-outer: #EAE1D2;
-  --bg-card: #FAF4E8;
-  --bg-subtle: #E8DFCE;
-  --border-soft: #DFD5C3;
-  --border-strong: #CFC2AC;
-  --text-primary: #2B251E;
-  --text-secondary: #695D4F;
-  --text-muted: #867969;
-  --accent-ochre: #8F602F;
-  --accent-ochre-soft: #ECDFCC;
-  --accent-slate: #394F5B;
-  --accent-slate-soft: #E2E9EB;
-  --accent-crisis: #734D41;
-  --accent-crisis-soft: #EFE3DC;
-  --overlay-backdrop: rgba(43, 37, 30, 0.42);
+  --bg-canvas: #EFE5D1;
+  --bg-outer: #E3D7BF;
+  --bg-card: #E6DAC2;
+  --bg-subtle: #DDD0B6;
+  --border-soft: #CFC1A7;
+  --border-strong: #B8A789;
+  --text-primary: #2A221A;
+  --text-secondary: #605344;
+  --text-muted: #7E6F5E;
+  --accent-rubric: #91362A;
+  --accent-rubric-soft: #EAD7CE;
+  --accent-ochre: #9A713D;
+  --accent-ochre-soft: #E5D6BC;
+  --accent-slate: #375161;
+  --accent-slate-ink: #375161;
+  --accent-slate-soft: #D9E1E4;
+  --accent-crisis: #7B4034;
+  --accent-crisis-soft: #E9D7CF;
+  --stone-inner-border: rgba(154, 113, 61, 0.32);
+  --papyrus-vignette: rgba(104, 77, 42, 0.12);
+  --mosaic-cinnabar: #91362A;
+  --mosaic-ochre: #9A713D;
+  --mosaic-stone: #CBBCA1;
+  --mosaic-smalt: #375161;
+  --overlay-backdrop: rgba(42, 34, 26, 0.44);
 }
 
 :root[data-theme="night"] {
   color-scheme: dark;
-  --bg-canvas: #161513;
-  --bg-outer: #100F0E;
-  --bg-card: #1F1D1A;
-  --bg-subtle: #282520;
-  --border-soft: #2E2A24;
-  --border-strong: #3E3931;
-  --text-primary: #E6DFD3;
-  --text-secondary: #A39A8E;
-  --text-muted: #7C7469;
-  --accent-ochre: #C59B6D;
-  --accent-ochre-soft: #2E261E;
-  --accent-slate: #8AA7B6;
-  --accent-slate-soft: #1E282D;
-  --accent-crisis: #C49585;
-  --accent-crisis-soft: #2B221F;
-  --overlay-backdrop: rgba(0, 0, 0, 0.65);
+  --bg-canvas: #171512;
+  --bg-outer: #100E0C;
+  --bg-card: #211E1A;
+  --bg-subtle: #2A2621;
+  --border-soft: #353029;
+  --border-strong: #4A4338;
+  --text-primary: #E7DFD2;
+  --text-secondary: #ACA294;
+  --text-muted: #847B6F;
+  --accent-rubric: #C96D5E;
+  --accent-rubric-soft: #30211E;
+  --accent-ochre: #C49B66;
+  --accent-ochre-soft: #2E261C;
+  --accent-slate: #5D7F94;
+  --accent-slate-ink: #8BAAC0;
+  --accent-slate-soft: #1D262C;
+  --accent-crisis: #C96D5E;
+  --accent-crisis-soft: #30211E;
+  --stone-inner-border: rgba(196, 155, 102, 0.24);
+  --papyrus-vignette: rgba(0, 0, 0, 0.34);
+  --mosaic-cinnabar: #C96D5E;
+  --mosaic-ochre: #C49B66;
+  --mosaic-stone: #3C362E;
+  --mosaic-smalt: #5D7F94;
+  --overlay-backdrop: rgba(0, 0, 0, 0.68);
 }
 
 html,
@@ -211,6 +238,69 @@ html[data-font-size="xl"] {
 
 .pb-safe {
   padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
+}
+
+/* Фактура древнего папируса для экранов чтения (лёгкие волокна 3–4% + краевая виньетка свитка) */
+.papyrus-surface {
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(ellipse at center, transparent 58%, var(--papyrus-vignette) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg stroke='%238C6D46' stroke-width='0.6' opacity='0.036'%3E%3Cline x1='0' y1='9' x2='120' y2='9'/%3E%3Cline x1='0' y1='26' x2='120' y2='26'/%3E%3Cline x1='0' y1='45' x2='120' y2='45'/%3E%3Cline x1='0' y1='64' x2='120' y2='64'/%3E%3Cline x1='0' y1='86' x2='120' y2='86'/%3E%3Cline x1='0' y1='107' x2='120' y2='107'/%3E%3Cline x1='15' y1='0' x2='15' y2='120' opacity='0.75'/%3E%3Cline x1='43' y1='0' x2='43' y2='120' opacity='0.6'/%3E%3Cline x1='74' y1='0' x2='74' y2='120' opacity='0.7'/%3E%3Cline x1='103' y1='0' x2='103' y2='120' opacity='0.55'/%3E%3C/g%3E%3Cg fill='%237A5E3B' opacity='0.032'%3E%3Ccircle cx='18' cy='19' r='0.7'/%3E%3Ccircle cx='61' cy='34' r='0.6'/%3E%3Ccircle cx='95' cy='14' r='0.7'/%3E%3Ccircle cx='33' cy='77' r='0.7'/%3E%3Ccircle cx='82' cy='96' r='0.6'/%3E%3Ccircle cx='111' cy='58' r='0.7'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: no-repeat, repeat;
+  background-size: 100% 100%, 120px 120px;
+}
+
+:root[data-theme="night"] .papyrus-surface {
+  background-image:
+    radial-gradient(ellipse at center, transparent 54%, var(--papyrus-vignette) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='%23E7DFD2' opacity='0.024'%3E%3Ccircle cx='14' cy='22' r='0.8'/%3E%3Ccircle cx='49' cy='11' r='0.6'/%3E%3Ccircle cx='88' cy='31' r='0.7'/%3E%3Ccircle cx='29' cy='62' r='0.7'/%3E%3Ccircle cx='71' cy='54' r='0.6'/%3E%3Ccircle cx='106' cy='79' r='0.8'/%3E%3Ccircle cx='19' cy='104' r='0.6'/%3E%3Ccircle cx='63' cy='93' r='0.7'/%3E%3Ccircle cx='97' cy='112' r='0.6'/%3E%3C/g%3E%3Cg stroke='%23C49B66' stroke-width='0.5' opacity='0.022'%3E%3Cline x1='0' y1='38' x2='120' y2='38'/%3E%3Cline x1='0' y1='92' x2='120' y2='92'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: no-repeat, repeat;
+  background-size: 100% 100%, 120px 120px;
+}
+
+/* Двойная книжно-каменная рамка для главных смысловых карточек */
+.stone-card {
+  position: relative;
+  border-color: var(--border-strong);
+}
+
+.stone-card::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: calc(1rem - 3px);
+  border: 1px solid var(--stone-inner-border);
+  pointer-events: none;
+}
+
+/* Рубрика (древняя киноварь, мелкий прописной с разрядкой) */
+.rubric-label {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--accent-rubric);
+}
+
+/* Киноварная буквица (2–2.5 строки, не ломает номера стихов) */
+.rubric-drop-cap-wrap {
+  float: left;
+  display: inline-flex;
+  align-items: flex-start;
+  margin-right: 0.22rem;
+  margin-top: 0.1rem;
+  margin-bottom: -0.06rem;
+  line-height: 0.84;
+}
+
+.rubric-drop-cap-letter {
+  font-family: var(--font-serif);
+  font-size: 2.75rem;
+  font-weight: 600;
+  line-height: 0.84;
+  color: var(--accent-rubric);
+  letter-spacing: -0.02em;
 }
 
 @keyframes breathe-ring {

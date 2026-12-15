@@ -15,9 +15,9 @@ import { selectCommemorationsForSession } from './rotation';
 import { loadAppState, saveAppState } from './storage';
 
 const THEME_META_COLORS: Record<ThemePreference, string> = {
-  warm_light: '#FAF7F2',
-  sepia: '#F3ECE0',
-  night: '#161513',
+  warm_light: '#F7F0E1',
+  sepia: '#EFE5D1',
+  night: '#171512',
 };
 
 interface AppStoreContextValue {

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-type BadgeTone = 'neutral' | 'ochre' | 'slate' | 'crisis';
+type BadgeTone = 'neutral' | 'ochre' | 'slate' | 'crisis' | 'rubric';
 
 interface BadgeProps {
   children: ReactNode;
@@ -11,8 +11,9 @@ interface BadgeProps {
 const TONE_CLASSES: Record<BadgeTone, string> = {
   neutral: 'bg-[var(--bg-subtle)] text-[var(--text-secondary)]',
   ochre: 'bg-[var(--accent-ochre-soft)] text-[var(--accent-ochre)]',
-  slate: 'bg-[var(--accent-slate-soft)] text-[var(--accent-slate)]',
+  slate: 'bg-[var(--accent-slate-soft)] text-[var(--accent-slate-ink)]',
   crisis: 'bg-[var(--accent-crisis-soft)] text-[var(--accent-crisis)]',
+  rubric: 'bg-[var(--accent-rubric-soft)] text-[var(--accent-rubric)]',
 };
 
 export function Badge({ children, tone = 'neutral', className = '' }: BadgeProps) {

@@ -17,9 +17,10 @@ export default defineConfig(({ mode }) => {
         injectRegister: false,
         manifestFilename: 'manifest.webmanifest',
         includeAssets: [
-          'icons/icon.svg',
+          'icons/favicon-64.png',
           'icons/icon-192.png',
           'icons/icon-512.png',
+          'icons/logo-emblem-256.png',
           'icons/apple-touch-icon.png',
         ],
         manifest: {
@@ -32,8 +33,8 @@ export default defineConfig(({ mode }) => {
           scope: basePath,
           display: 'standalone',
           orientation: 'portrait',
-          background_color: '#FAF7F2',
-          theme_color: '#FAF7F2',
+          background_color: '#F7F0E1',
+          theme_color: '#F7F0E1',
           icons: [
             {
               src: 'icons/icon-192.png',
@@ -47,12 +48,6 @@ export default defineConfig(({ mode }) => {
               type: 'image/png',
               purpose: 'any maskable',
             },
-            {
-              src: 'icons/icon.svg',
-              sizes: 'any',
-              type: 'image/svg+xml',
-              purpose: 'any',
-            },
           ],
         },
         workbox: {
@@ -60,6 +55,7 @@ export default defineConfig(({ mode }) => {
             '**/*.{js,css,html,ico,png,svg,woff2,webmanifest}',
             'data/bible/ru/*.json',
           ],
+          globIgnores: ['logo-emblem.png'],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           cleanupOutdatedCaches: true,
           clientsClaim: true,

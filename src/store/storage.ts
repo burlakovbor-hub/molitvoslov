@@ -1,5 +1,68 @@
-import type { AppState, CommunionPrepLevel, UserPreferences } from '../types';
+import type {
+  AppState,
+  CommemorationCard,
+  CommemorationCategory,
+  CommemorationMode,
+  CommunionPrepLevel,
+  UserPreferences,
+} from '../types';
 import { APP_STATE_VERSION, DEFAULT_APP_STATE, STORAGE_KEY } from './defaults';
+
+const VALID_COMMEMORATION_CATEGORIES = new Set<CommemorationCategory>([
+  'loved_ones',
+  'sick',
+  'departed',
+  'offenders',
+  'church',
+]);
+
+function normalizeCommemorationMode(raw: unknown): CommemorationMode {
+  return raw === 'all' || raw === 'focused' ? raw : 'focused';
+}
+
+function migrateCommemorations(raw: unknown): CommemorationCard[] {
+  if (!Array.isArray(raw)) {
+    return DEFAULT_APP_STATE.commemorations;
+  }
+
+  return raw
+    .filter((item): item is Record<string, unknown> => isRecord(item))
+    .map((item, idx) => {
+      const rawCat = item.category;
+      const category: CommemorationCategory =
+        typeof rawCat === 'string' &&
+        VALID_COMMEMORATION_CATEGORIES.has(rawCat as CommemorationCategory)
+          ? (rawCat as CommemorationCategory)
+          : 'loved_ones';
+
+      return {
+        id:
+          typeof item.id === 'string' && item.id.trim().length > 0
+            ? item.id
+            : `comm-migrated-${idx}`,
+        name: typeof item.name === 'string' ? item.name : '',
+        category,
+        note: typeof item.note === 'string' ? item.note : undefined,
+        pinned: Boolean(item.pinned),
+        isArchived: Boolean(item.isArchived),
+        createdAt:
+          typeof item.createdAt === 'string'
+            ? item.createdAt
+            : new Date().toISOString(),
+        lastPrayedAt:
+          typeof item.lastPrayedAt === 'string' ? item.lastPrayedAt : null,
+        prayedCount:
+          typeof item.prayedCount === 'number' && Number.isFinite(item.prayedCount)
+            ? item.prayedCount
+            : 0,
+        answeredAt:
+          typeof item.answeredAt === 'string' ? item.answeredAt : null,
+        gratitudeNote:
+          typeof item.gratitudeNote === 'string' ? item.gratitudeNote : undefined,
+      };
+    })
+    .filter((card) => card.name.trim().length > 0);
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -132,12 +195,13 @@ export function hydrateAppState(parsed: unknown): AppState {
   return {
     version: APP_STATE_VERSION,
     preferences,
-    commemorations: Array.isArray(parsed.commemorations)
-      ? parsed.commemorations
-      : DEFAULT_APP_STATE.commemorations,
+    commemorations: migrateCommemorations(parsed.commemorations),
     commemorationSettings: {
       ...DEFAULT_APP_STATE.commemorationSettings,
       ...commSettingsRaw,
+      commemorationMode: normalizeCommemorationMode(
+        commSettingsRaw.commemorationMode,
+      ),
     },
     confessionDraft: {
       ...DEFAULT_APP_STATE.confessionDraft,

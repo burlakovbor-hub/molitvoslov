@@ -1,178 +1,31 @@
 import type { LectionaryCommentaryEntry } from '../../types';
-import { DAILY_SCRIPTURES } from '../scripture';
-import { WINTER_SCRIPTURE_CONTEXTS } from '../scriptureContextWinter';
-import { LATE_WINTER_SCRIPTURE_CONTEXTS } from '../scriptureContextLateWinter';
+import {
+  getScriptureContextByRef,
+  SCRIPTURE_CONTEXT_BY_REF,
+} from '../scriptureContext';
 
-const BUILTIN_COMMENTARIES: Record<string, LectionaryCommentaryEntry> =
+export const LECTIONARY_COMMENTARIES: Record<string, LectionaryCommentaryEntry> =
   Object.fromEntries(
-    DAILY_SCRIPTURES.map((item) => [
-      item.id,
+    Array.from(SCRIPTURE_CONTEXT_BY_REF.entries()).map(([normRef, entry]) => [
+      normRef,
       {
-        zachaloId: item.id,
-        historicalContext: item.historicalContext ?? '',
-        patristicCommentaries: item.patristicCommentaries,
-        silenceQuestion: item.silenceQuestion,
+        zachaloId: normRef,
+        historicalContext: entry.historicalContext,
+        patristicCommentaries: entry.patristicCommentaries,
+        silenceQuestion: entry.silenceQuestion,
       },
     ]),
   );
 
-const FEAST_AND_SEASONAL_COMMENTARIES: Record<string, LectionaryCommentaryEntry> = {
-  'feast-01-07-gospel': {
-    zachaloId: 'feast-01-07-gospel',
-    historicalContext:
-      'Волхвы с Востока (вероятно, персидские или вавилонские астрологи-мудрецы) совершили долгий путь через пустыню, следуя необычному небесному знамению. Их дары — золото, ладан и смирна — символично указывают на Христа как Царя, Бога и Человека, Которому предстоит смерть и погребение.',
-    patristicCommentaries: [
-      {
-        author: 'свт. Иоанн Златоуст',
-        focus: 'historical',
-        text: 'Звезда была не обычным светилом, а разумной силой, которая вела мудрецов и остановилась точно над местом, где лежал Младенец, чтобы привести языческий мир ко Христу.',
-      },
-      {
-        author: 'свт. Лев Великий',
-        focus: 'moral',
-        text: 'Познавший Христа не возвращается в мир прежним путём: как волхвы отошли иным путём от Ирода, так и мы обновляем свой жизненный выбор.',
-      },
-    ],
-    silenceQuestion:
-      'Какой «дар» моей реальной жизни — время, внимание, прощение — я могу принести сегодня родившемуся Христу?',
-  },
-  'feast-01-19-gospel': {
-    zachaloId: 'feast-01-19-gospel',
-    historicalContext:
-      'Иордан в месте проповеди Иоанна Предтечи — глубокая низина у Мёртвого моря. Безгрешный Христос спускается в воду, куда приходили омываться кающиеся грешники, освящая водную стихию и принимая на Себя тяжесть человеческого пути.',
-    patristicCommentaries: [
-      {
-        author: 'свт. Григорий Богослов',
-        focus: 'both',
-        text: 'Христос выходит из воды и возносит с Собою весь утонувший мир; здесь впервые явно открывается тайна Пресвятой Троицы: голос Отца, Сын в воде и Дух в виде голубя.',
-      },
-    ],
-    silenceQuestion:
-      'Где в моей жизни сегодня нужно обновление и чистое начало вместе со Христом?',
-  },
-  'feast-02-15-gospel': {
-    zachaloId: 'feast-02-15-gospel',
-    historicalContext:
-      'На сороковой день после рождения первенца Мария и Иосиф принесли Младенца в Иерусалимский храм с самой скромной жертвой бедных семей — двумя горлицами. Здесь старец Симеон и вдова-пророчица Анна встретили Того, Кого ждал весь Ветхий Завет.',
-    patristicCommentaries: [
-      {
-        author: 'свт. Кирилл Александрийский',
-        focus: 'moral',
-        text: 'Симеон держит на руках Того, Кто держит всю вселенную, и потому может спокойно отпустить земную жизнь с миром.',
-      },
-    ],
-    silenceQuestion:
-      'Чего я жду с терпением и надеждой, и готов ли я узнать Христа в простых, незаметных обстоятельствах?',
-  },
-  'feast-04-07-gospel': {
-    zachaloId: 'feast-04-07-gospel',
-    historicalContext:
-      'Назарет во времена Римской империи был небольшим провинциальным селением в Галилее. Архангел Гавриил обращается к юной Деве Марии со словами «Радуйся», приглашая Её добровольно стать соучастницей спасения мира.',
-    patristicCommentaries: [
-      {
-        author: 'прп. Иоанн Дамаскин',
-        focus: 'both',
-        text: 'Бог не принуждает человеческую свободу: Воплощение совершается только после тихого и смелого согласия Девы: «Се раба Господня, буди мне по глаголу Твоему».',
-      },
-    ],
-    silenceQuestion:
-      'На что в своей жизни мне важно сегодня ответить Богу доверительным «да будет»?',
-  },
-  'pascha-0-gospel': {
-    zachaloId: 'pascha-0-gospel',
-    historicalContext:
-      'Пролог Евангелия от Иоанна читается в пасхальную ночь на многих языках мира как возвещение космического масштаба Воскресения: предвечное Слово Божие пришло в Свой мир, и тьма не смогла погасить Его свет.',
-    patristicCommentaries: [
-      {
-        author: 'свт. Иоанн Златоуст',
-        focus: 'both',
-        text: 'Иоанн начинает не с Вифлеема, а с вечности: в Воскресении открывается, что Тот, Кто сотворил мир и свет, победил смерть и возвращает нам усыновление Богу.',
-      },
-    ],
-    silenceQuestion:
-      'Какой свет Воскресения Христова я могу сохранить в сердце среди обычных забот завтрашнего дня?',
-  },
-  'pascha-39-gospel': {
-    zachaloId: 'pascha-39-gospel',
-    historicalContext:
-      'От Иерусалима до Вифании на восточном склоне Елеонской горы — около пятнадцати стадий пути. Благословляя учеников, Христос возносится не в далёкое равнодушное небо, а вводит человеческую природу в славу Отца.',
-    patristicCommentaries: [
-      {
-        author: 'блж. Феофилакт Болгарский',
-        focus: 'moral',
-        text: 'Ученики возвратились в Иерусалим с великой радостью: разлука не опечалила их, потому что они познали, что Христос остаётся с ними невидимо во все дни.',
-      },
-    ],
-    silenceQuestion:
-      'О чём небесном и вечном я давно забывал в суете повседневных дел?',
-  },
-  'pascha-49-gospel': {
-    zachaloId: 'pascha-49-gospel',
-    historicalContext:
-      'Во время праздника Кущей в Иерусалиме совершался торжественный обряд возлияния воды из Силоамского источника. Именно на фоне этого обряда Христос громко призывает всех жаждущих прийти к Нему и обещает реки воды живой — дар Святого Духа.',
-    patristicCommentaries: [
-      {
-        author: 'свт. Кирилл Иерусалимский',
-        focus: 'both',
-        text: 'Святой Дух приходит к верующему сердцу как тихая живая вода, которая утоляет внутреннюю пустоту и делает самого человека способным делиться миром с другими.',
-      },
-    ],
-    silenceQuestion:
-      'В чём моя душа сейчас чувствует самую острую жажду — в покое, смысле, поддержке или прощении?',
-  },
-  'feast-08-19-gospel': {
-    zachaloId: 'feast-08-19-gospel',
-    historicalContext:
-      'По преданию, Преображение произошло на горе Фавор в Галилее незадолго до Крестных страданий, чтобы укрепить Петра, Иакова и Иоанна. Моисей и Илия, беседующие со Христом, свидетельствуют о единстве Закона, пророков и Евангелия.',
-    patristicCommentaries: [
-      {
-        author: 'свт. Григорий Палама',
-        focus: 'both',
-        text: 'Не свет изменился на Фаворе, а очи апостолов были преображены благодатью, чтобы увидеть нетварное сияние Божие, всегда пребывающее во Христе.',
-      },
-    ],
-    silenceQuestion:
-      'Что помогает мне видеть свет Божий и благодарность даже на трудном отрезке пути?',
-  },
-  'feast-08-28-gospel': {
-    zachaloId: 'feast-08-28-gospel',
-    historicalContext:
-      'В евангельском чтении на Богородичные праздники соединяются рассказ о сёстрах Марфе и Марии в Вифании и возглас женщины из народа, прославляющей Мать Иисуса. Христос отвечает, что подлинное блаженство — слышать слово Божие и хранить его в жизни.',
-    patristicCommentaries: [
-      {
-        author: 'свт. Филарет Московский',
-        focus: 'moral',
-        text: 'Пресвятая Богородица велика прежде всего тем, что первой приняла слово Божие верой, послушанием и тишиной сердца — этот путь открыт каждому из нас.',
-      },
-    ],
-    silenceQuestion:
-      'Где сегодня мне важно выбрать «благую часть» — живое внимание к Богу и человеку вместо суеты Марфы?',
-  },
-  'feast-12-04-gospel': {
-    zachaloId: 'feast-12-04-gospel',
-    historicalContext:
-      'На праздник Введения во храм читается то же евангельское зачало о тихом внимании Марии у ног Учителя и о блаженстве слушающих и хранящих слово Божие. С малых лет Дева Мария учится жить перед лицом Божиим в тишине храма.',
-    patristicCommentaries: [
-      {
-        author: 'свт. Григорий Палама',
-        focus: 'both',
-        text: 'Входя в глубину храма, Пресвятая Дева сама становится одушевлённым храмом Божиим; так и всякое сердце, хранящее слово Господне, становится местом Его присутствия.',
-      },
-    ],
-    silenceQuestion:
-      'Как я могу сегодня беречь внутренний «храм» сердца среди шума и забот?',
-  },
-};
-
-export const LECTIONARY_COMMENTARIES: Record<string, LectionaryCommentaryEntry> = {
-  ...BUILTIN_COMMENTARIES,
-  ...FEAST_AND_SEASONAL_COMMENTARIES,
-  ...WINTER_SCRIPTURE_CONTEXTS,
-  ...LATE_WINTER_SCRIPTURE_CONTEXTS,
-};
-
-export function getCommentaryForZachalo(
-  zachaloId: string,
+export function getCommentaryForRef(
+  ref: string,
 ): LectionaryCommentaryEntry | undefined {
-  return LECTIONARY_COMMENTARIES[zachaloId];
+  const ctx = getScriptureContextByRef(ref);
+  if (!ctx) return undefined;
+  return {
+    zachaloId: ctx.normalizedRef,
+    historicalContext: ctx.historicalContext,
+    patristicCommentaries: ctx.patristicCommentaries,
+    silenceQuestion: ctx.silenceQuestion,
+  };
 }

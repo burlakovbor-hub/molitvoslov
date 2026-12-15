@@ -1,6 +1,6 @@
 import type { ResolvedSessionItem } from '../../../data/prayerFlowDemo';
 import { useAppStore } from '../../../store';
-import { Badge, Card, HeartIcon } from '../../ui';
+import { HeartIcon, RubricLabel, StoneDivider } from '../../ui';
 import {
   BreathTextRenderer,
   PastoralRemarkCallout,
@@ -21,18 +21,31 @@ export function PrayersAndPsalmsStep({
   const { state, dispatch } = useAppStore();
 
   return (
-    <div className="space-y-4">
-      {items.map((item) => {
+    <div className="space-y-6">
+      {items.map((item, itemIndex) => {
         if (item.kind === 'prayer') {
           const { prayer } = item;
           const isFav = state.favoritePrayerIds.includes(prayer.id);
+          const isBiblicalCanticle = prayer.id.startsWith('bib-');
+          const isCommunionPrayer =
+            prayer.category === 'communion_prep' ||
+            prayer.category === 'communion_thanksgiving';
+          const useDropCap = isBiblicalCanticle || isCommunionPrayer;
 
           return (
-            <Card key={prayer.id} tone="default" padding="lg">
-              <article className="space-y-4">
+            <div key={prayer.id} className="space-y-6">
+              {itemIndex > 0 && <StoneDivider variant="triad" />}
+              <article className="space-y-4 px-1">
                 <header className="flex items-start justify-between gap-3">
                   <div className="min-w-0 space-y-1">
-                    <h2 className="font-serif text-lg font-semibold leading-snug text-[var(--text-primary)]">
+                    {useDropCap && (
+                      <RubricLabel>
+                        {isBiblicalCanticle
+                          ? 'Библейская песнь'
+                          : 'Молитва ко Причастию'}
+                      </RubricLabel>
+                    )}
+                    <h2 className="font-serif text-xl font-semibold leading-snug text-[var(--text-primary)]">
                       {prayer.title.ru}
                     </h2>
                     {prayer.author && (
@@ -59,8 +72,8 @@ export function PrayersAndPsalmsStep({
                     className={[
                       'flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors cursor-pointer',
                       isFav
-                        ? 'border-[var(--accent-ochre)] bg-[var(--accent-ochre-soft)] text-[var(--accent-ochre)]'
-                        : 'border-[var(--border-soft)] bg-[var(--bg-card)] text-[var(--text-muted)] hover:text-[var(--text-primary)]',
+                        ? 'border-[var(--accent-rubric)] bg-[var(--accent-rubric-soft)] text-[var(--accent-rubric)]'
+                        : 'border-[var(--border-soft)] bg-[var(--bg-card)]/80 text-[var(--text-muted)] hover:text-[var(--text-primary)]',
                     ].join(' ')}
                   >
                     <HeartIcon
@@ -78,6 +91,7 @@ export function PrayersAndPsalmsStep({
                   stanzas={prayer.stanzas}
                   showBreathFormatting={showBreathFormatting}
                   showPastoralRemarks={showPastoralRemarks}
+                  dropCap={useDropCap}
                 />
 
                 {prayer.historicalContext && (
@@ -88,7 +102,7 @@ export function PrayersAndPsalmsStep({
                   <PastoralRemarkCallout remark={prayer.outroRemark} />
                 )}
               </article>
-            </Card>
+            </div>
           );
         }
 
@@ -96,12 +110,13 @@ export function PrayersAndPsalmsStep({
         const isFavPsalm = state.favoritePsalmIds.includes(psalm.id);
 
         return (
-          <Card key={psalm.id} tone="default" padding="lg">
-            <article className="space-y-4">
+          <div key={psalm.id} className="space-y-6">
+            {itemIndex > 0 && <StoneDivider variant="triad" />}
+            <article className="space-y-4 px-1">
               <header className="flex items-start justify-between gap-3">
                 <div className="min-w-0 space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <Badge tone="ochre">Псалтирь</Badge>
+                    <RubricLabel>Псалом {psalm.numberLxx}</RubricLabel>
                     {psalm.numberMasoretic &&
                       psalm.numberMasoretic !== psalm.numberLxx && (
                         <span className="text-[11px] text-[var(--text-muted)]">
@@ -109,7 +124,7 @@ export function PrayersAndPsalmsStep({
                         </span>
                       )}
                   </div>
-                  <h2 className="font-serif text-lg font-semibold leading-snug text-[var(--text-primary)]">
+                  <h2 className="font-serif text-xl font-semibold leading-snug text-[var(--text-primary)]">
                     {psalm.title.ru}
                   </h2>
                   {psalm.translationCredit && (
@@ -136,8 +151,8 @@ export function PrayersAndPsalmsStep({
                   className={[
                     'flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors cursor-pointer',
                     isFavPsalm
-                      ? 'border-[var(--accent-ochre)] bg-[var(--accent-ochre-soft)] text-[var(--accent-ochre)]'
-                      : 'border-[var(--border-soft)] bg-[var(--bg-card)] text-[var(--text-muted)] hover:text-[var(--text-primary)]',
+                      ? 'border-[var(--accent-rubric)] bg-[var(--accent-rubric-soft)] text-[var(--accent-rubric)]'
+                      : 'border-[var(--border-soft)] bg-[var(--bg-card)]/80 text-[var(--text-muted)] hover:text-[var(--text-primary)]',
                   ].join(' ')}
                 >
                   <HeartIcon
@@ -148,7 +163,7 @@ export function PrayersAndPsalmsStep({
               </header>
 
               {showPastoralRemarks && psalm.athanasiusNote && (
-                <aside className="rounded-xl bg-[var(--bg-subtle)] px-3 py-2 text-xs leading-relaxed text-[var(--text-secondary)]">
+                <aside className="rounded-xl border border-[var(--border-soft)] bg-[var(--bg-card)]/75 px-3.5 py-2.5 text-xs leading-relaxed text-[var(--text-secondary)]">
                   {psalm.athanasiusNote}
                 </aside>
               )}
@@ -161,13 +176,14 @@ export function PrayersAndPsalmsStep({
                 stanzas={psalm.stanzas}
                 showBreathFormatting={showBreathFormatting}
                 showPastoralRemarks={showPastoralRemarks}
+                dropCap
               />
 
               {psalm.historicalContext && (
                 <HistoricalContextBox text={psalm.historicalContext} />
               )}
             </article>
-          </Card>
+          </div>
         );
       })}
     </div>

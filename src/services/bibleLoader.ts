@@ -8,12 +8,16 @@ import {
   type VerseRange,
 } from '../types';
 import { DAILY_SCRIPTURES, SCRIPTURE_BY_ID } from '../data/scripture';
-import { getCommentaryForZachalo } from '../data/lectionary/commentaries';
-import { getReadingsForDate } from '../data/lectionary/yearReadings';
+import {
+  getScriptureContextByRef,
+  normalizeScriptureRef,
+} from '../data/scriptureContext';
+import { getReadingsForDate } from '../data/yearReadings';
 
-const BUILTIN_BY_REFERENCE: Record<string, DailyScripture> = Object.fromEntries(
-  DAILY_SCRIPTURES.map((item) => [item.reference, item]),
-);
+const BUILTIN_BY_NORMALIZED_REF: Record<string, DailyScripture> =
+  Object.fromEntries(
+    DAILY_SCRIPTURES.map((item) => [normalizeScriptureRef(item.reference), item]),
+  );
 
 const bookCache = new Map<NewTestamentBookId, BibleBookJson | null>();
 const inflightRequests = new Map<NewTestamentBookId, Promise<BibleBookJson | null>>();
@@ -31,7 +35,7 @@ function isValidBookJson(value: unknown): value is BibleBookJson {
 
 /**
  * Асинхронно загружает русскую книгу Нового Завета из `public/data/bible/ru/{bookId}.json`
- * с кешированием в памяти и безопасной обработкой отсутствующих файлов.
+ * с кешированием в памяти и безопасной обработкой ошибок.
  */
 export async function loadBibleBook(
   bookId: NewTestamentBookId,
@@ -104,25 +108,14 @@ export function extractVersesAsStanzas(
       continue;
     }
 
-    const availableNums = Object.keys(ruChapter)
-      .map(Number)
-      .filter((n) => Number.isFinite(n))
-      .sort((a, b) => a - b);
-
-    const maxVerseInChapter =
-      availableNums.length > 0 ? availableNums[availableNums.length - 1] : range.to;
-    const boundedFrom = Math.max(1, range.from);
-    const boundedTo = Math.min(range.to, maxVerseInChapter);
-
-    const rangeStanzas: PrayerStanza[] = [];
-    for (let verse = boundedFrom; verse <= boundedTo; verse += 1) {
+    for (let verse = range.from; verse <= range.to; verse += 1) {
       const vKey = String(verse);
       const ruText = ruChapter[vKey]?.trim();
       if (!ruText) {
         continue;
       }
 
-      rangeStanzas.push({
+      stanzas.push({
         id: `${idPrefix}-${range.chapter}-${verse}`,
         verseNumber: verse,
         kind: 'verse',
@@ -131,29 +124,6 @@ export function extractVersesAsStanzas(
         },
       });
     }
-
-    if (rangeStanzas.length === 0 && availableNums.length > 0) {
-      const fallbackNums = availableNums.filter(
-        (n) => n >= boundedFrom - 1 && n <= range.to + 1,
-      );
-      const targetNums =
-        fallbackNums.length > 0 ? fallbackNums : availableNums.slice(0, 5);
-      for (const verse of targetNums) {
-        const vKey = String(verse);
-        const ruText = ruChapter[vKey]?.trim();
-        if (!ruText) continue;
-        rangeStanzas.push({
-          id: `${idPrefix}-${range.chapter}-${verse}`,
-          verseNumber: verse,
-          kind: 'verse',
-          lines: {
-            ru: splitVerseIntoBreathLines(ruText),
-          },
-        });
-      }
-    }
-
-    stanzas.push(...rangeStanzas);
   }
 
   return stanzas;
@@ -162,77 +132,121 @@ export function extractVersesAsStanzas(
 function findBuiltinScripture(
   readingRef: LectionaryReadingRef,
 ): DailyScripture | undefined {
-  if (readingRef.builtinScriptureId && SCRIPTURE_BY_ID[readingRef.builtinScriptureId]) {
+  if (
+    readingRef.builtinScriptureId &&
+    SCRIPTURE_BY_ID[readingRef.builtinScriptureId]
+  ) {
     return SCRIPTURE_BY_ID[readingRef.builtinScriptureId];
   }
-  return BUILTIN_BY_REFERENCE[readingRef.reference];
+  return BUILTIN_BY_NORMALIZED_REF[normalizeScriptureRef(readingRef.reference)];
 }
 
-function buildPendingFallbackScripture(
+function buildResolvedScripture(
   readingRef: LectionaryReadingRef,
   calendarLabel: string,
+  bookTitle: string,
+  stanzas: PrayerStanza[],
+  isTextPending: boolean,
+  contextNote?: string,
 ): DailyScripture {
-  const meta = NT_BOOK_META[readingRef.bookId];
-  const commentary = getCommentaryForZachalo(readingRef.zachaloId);
+  const ctx = getScriptureContextByRef(readingRef.reference);
 
   return {
     id: readingRef.zachaloId,
     testament: readingRef.testament,
     zachalo: readingRef.zachalo,
     calendarLabel,
-    book: meta.ruTitle,
+    book: bookTitle,
     reference: readingRef.reference,
     title: readingRef.title,
-    isTextPending: true,
-    stanzas: [
+    isTextPending,
+    stanzas,
+    historicalContext: ctx?.historicalContext ?? '',
+    patristicCommentaries: ctx?.patristicCommentaries ?? [],
+    silenceQuestion: ctx?.silenceQuestion,
+    contextNote,
+  };
+}
+
+function buildLoadingPlaceholderScripture(
+  readingRef: LectionaryReadingRef,
+  calendarLabel: string,
+  contextNote?: string,
+): DailyScripture {
+  const meta = NT_BOOK_META[readingRef.bookId];
+  return buildResolvedScripture(
+    readingRef,
+    calendarLabel,
+    meta.ruTitle,
+    [
       {
-        id: `${readingRef.zachaloId}-pending`,
+        id: `${readingRef.zachaloId}-loading`,
         kind: 'prayer',
         lines: {
-          ru: [
-            `Чтение дня: ${meta.ruTitle}, ${readingRef.reference} (${readingRef.zachalo}).`,
-            `Полный текст книги «${meta.shortRu}» ещё не загружен в папку public/data/bible/ru/${readingRef.bookId}.json.`,
-            'Пока файл не добавлен, этот отрывок можно открыть в бумажном Евангелии или Апостоле, а ниже прочитать подготовленный контекст.',
-          ],
+          ru: [`Открываем чтение: ${meta.ruTitle} (${readingRef.reference})…`],
         },
       },
     ],
-    historicalContext: commentary?.historicalContext ?? '',
-    patristicCommentaries: commentary?.patristicCommentaries ?? [],
-    silenceQuestion: commentary?.silenceQuestion,
-  };
+    true,
+    contextNote,
+  );
 }
 
 export function resolveReadingRefSync(
   readingRef: LectionaryReadingRef,
   calendarLabel: string,
+  contextNote?: string,
 ): DailyScripture {
   const builtin = findBuiltinScripture(readingRef);
   if (builtin) {
-    const commentary = getCommentaryForZachalo(readingRef.zachaloId);
+    const ctx = getScriptureContextByRef(readingRef.reference);
     return {
       ...builtin,
+      title: readingRef.title ?? builtin.title,
+      zachalo: readingRef.zachalo || builtin.zachalo,
       calendarLabel,
+      contextNote: contextNote ?? builtin.contextNote,
       historicalContext:
-        commentary?.historicalContext || builtin.historicalContext || '',
+        ctx?.historicalContext || builtin.historicalContext || '',
       patristicCommentaries:
-        commentary && commentary.patristicCommentaries.length > 0
-          ? commentary.patristicCommentaries
+        ctx && ctx.patristicCommentaries.length > 0
+          ? ctx.patristicCommentaries
           : builtin.patristicCommentaries,
-      silenceQuestion: commentary?.silenceQuestion ?? builtin.silenceQuestion,
+      silenceQuestion: ctx?.silenceQuestion ?? builtin.silenceQuestion,
     };
   }
 
-  return buildPendingFallbackScripture(readingRef, calendarLabel);
+  const cachedBook = bookCache.get(readingRef.bookId) ?? null;
+  if (cachedBook) {
+    const stanzas = extractVersesAsStanzas(
+      cachedBook,
+      readingRef.ranges,
+      readingRef.zachaloId,
+    );
+    if (stanzas.length > 0) {
+      const meta = NT_BOOK_META[readingRef.bookId];
+      return buildResolvedScripture(
+        readingRef,
+        calendarLabel,
+        cachedBook.title || meta.ruTitle,
+        stanzas,
+        false,
+        contextNote,
+      );
+    }
+  }
+
+  return buildLoadingPlaceholderScripture(readingRef, calendarLabel, contextNote);
 }
 
 export async function resolveReadingRefAsync(
   readingRef: LectionaryReadingRef,
   calendarLabel: string,
+  contextNote?: string,
 ): Promise<DailyScripture> {
   const builtin = findBuiltinScripture(readingRef);
   if (builtin) {
-    return resolveReadingRefSync(readingRef, calendarLabel);
+    return resolveReadingRefSync(readingRef, calendarLabel, contextNote);
   }
 
   const ruBook = await loadBibleBook(readingRef.bookId);
@@ -244,25 +258,18 @@ export async function resolveReadingRefAsync(
     );
     if (stanzas.length > 0) {
       const meta = NT_BOOK_META[readingRef.bookId];
-      const commentary = getCommentaryForZachalo(readingRef.zachaloId);
-      return {
-        id: readingRef.zachaloId,
-        testament: readingRef.testament,
-        zachalo: readingRef.zachalo,
+      return buildResolvedScripture(
+        readingRef,
         calendarLabel,
-        book: ruBook.title || meta.ruTitle,
-        reference: readingRef.reference,
-        title: readingRef.title,
-        isTextPending: false,
+        ruBook.title || meta.ruTitle,
         stanzas,
-        historicalContext: commentary?.historicalContext ?? '',
-        patristicCommentaries: commentary?.patristicCommentaries ?? [],
-        silenceQuestion: commentary?.silenceQuestion,
-      };
+        false,
+        contextNote,
+      );
     }
   }
 
-  return buildPendingFallbackScripture(readingRef, calendarLabel);
+  return buildLoadingPlaceholderScripture(readingRef, calendarLabel, contextNote);
 }
 
 export function resolveReadingsForDateSync(date: Date = new Date()): {
@@ -270,9 +277,21 @@ export function resolveReadingsForDateSync(date: Date = new Date()): {
   apostle: DailyScripture;
 } {
   const lookup = getReadingsForDate(date);
+  const label = lookup.dayInfo.readingNote
+    ? `${lookup.dayInfo.liturgicalTitle} · ${lookup.dayInfo.readingNote}`
+    : lookup.dayInfo.liturgicalTitle;
+
   return {
-    gospel: resolveReadingRefSync(lookup.gospel, lookup.dayInfo.liturgicalTitle),
-    apostle: resolveReadingRefSync(lookup.apostle, lookup.dayInfo.liturgicalTitle),
+    gospel: resolveReadingRefSync(
+      lookup.gospel,
+      label,
+      lookup.dayInfo.readingNote,
+    ),
+    apostle: resolveReadingRefSync(
+      lookup.apostle,
+      label,
+      lookup.dayInfo.readingNote,
+    ),
   };
 }
 
@@ -281,9 +300,13 @@ export async function resolveReadingsForDateAsync(date: Date = new Date()): Prom
   apostle: DailyScripture;
 }> {
   const lookup = getReadingsForDate(date);
+  const label = lookup.dayInfo.readingNote
+    ? `${lookup.dayInfo.liturgicalTitle} · ${lookup.dayInfo.readingNote}`
+    : lookup.dayInfo.liturgicalTitle;
+
   const [gospel, apostle] = await Promise.all([
-    resolveReadingRefAsync(lookup.gospel, lookup.dayInfo.liturgicalTitle),
-    resolveReadingRefAsync(lookup.apostle, lookup.dayInfo.liturgicalTitle),
+    resolveReadingRefAsync(lookup.gospel, label, lookup.dayInfo.readingNote),
+    resolveReadingRefAsync(lookup.apostle, label, lookup.dayInfo.readingNote),
   ]);
   return { gospel, apostle };
 }

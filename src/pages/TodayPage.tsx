@@ -33,7 +33,9 @@ import {
   HelpCircleIcon,
   MoonIcon,
   RotateCcwIcon,
+  RubricLabel,
   ShieldHeartIcon,
+  StoneDivider,
   SunriseIcon,
   TimerIcon,
 } from '../components/ui';
@@ -634,13 +636,13 @@ export function TodayPage({
         )}
       </section>
 
+      <StoneDivider variant="line" className="py-0.5" />
+
       <section aria-label="Слово дня прп. Амвросия Оптинского">
-        <Card tone="ochre" padding="md">
+        <Card tone="ochre" variant="stone" padding="md">
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-[11px] font-medium uppercase tracking-wider text-[var(--accent-ochre)]">
-                Слово дня · прп. Амвросий Оптинский
-              </p>
+              <RubricLabel>Слово дня · прп. Амвросий Оптинский</RubricLabel>
               <Badge tone="neutral">
                 {AMVROSY_TOPIC_LABELS[activeAmvrosySaying.topic]}
               </Badge>

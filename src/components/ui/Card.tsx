@@ -1,12 +1,15 @@
 import type { HTMLAttributes, ReactNode } from 'react';
+import { StoneCornerAccents } from './AncientDecor';
 
 type CardTone = 'default' | 'subtle' | 'ochre' | 'crisis';
+type CardVariant = 'default' | 'stone';
 
 interface CardProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
   tone?: CardTone;
+  variant?: CardVariant;
   interactive?: boolean;
-  padding?: 'sm' | 'md' | 'lg';
+  padding?: 'none' | 'sm' | 'md' | 'lg';
 }
 
 const TONE_CLASSES: Record<CardTone, string> = {
@@ -17,6 +20,7 @@ const TONE_CLASSES: Record<CardTone, string> = {
 };
 
 const PADDING_CLASSES = {
+  none: '',
   sm: 'p-3.5',
   md: 'p-4',
   lg: 'p-5',
@@ -25,6 +29,7 @@ const PADDING_CLASSES = {
 export function Card({
   children,
   tone = 'default',
+  variant = 'default',
   interactive = false,
   padding = 'md',
   className = '',
@@ -35,6 +40,7 @@ export function Card({
       className={[
         'rounded-2xl border transition-colors duration-150',
         TONE_CLASSES[tone],
+        variant === 'stone' ? 'stone-card' : '',
         PADDING_CLASSES[padding],
         interactive
           ? 'cursor-pointer hover:border-[var(--border-strong)] active:scale-[0.99]'
@@ -43,6 +49,7 @@ export function Card({
       ].join(' ')}
       {...rest}
     >
+      {variant === 'stone' && <StoneCornerAccents />}
       {children}
     </div>
   );

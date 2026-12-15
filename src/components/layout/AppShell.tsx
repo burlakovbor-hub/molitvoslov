@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
 import {
   BellIcon,
-  BloomingCrossIcon,
   ChaliceIcon,
+  EmblemMedallion,
   HeartIcon,
+  MosaicBorder,
   SlidersIcon,
   SunIcon,
   UsersIcon,
@@ -43,43 +44,51 @@ export function AppShell({
 }: AppShellProps) {
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col bg-[var(--bg-canvas)] sm:border-x sm:border-[var(--border-soft)]">
-      <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-[var(--border-soft)] bg-[var(--bg-canvas)]/92 px-4 py-3 backdrop-blur-md">
-        <div className="flex min-w-0 items-center gap-2">
-          {activeTab === 'today' && (
-            <BloomingCrossIcon className="h-5 w-5 shrink-0 text-[var(--accent-ochre)]" />
-          )}
-          <p className="truncate font-serif text-lg font-semibold text-[var(--text-primary)]">
-            {headerTitle}
-          </p>
-        </div>
+      <header className="sticky top-0 z-30 border-b border-[var(--border-soft)] bg-[var(--bg-canvas)]/94 backdrop-blur-md">
+        <div className="flex items-center justify-between gap-3 px-4 py-2.5">
+          <div className="flex min-w-0 items-center gap-3">
+            {activeTab === 'today' && <EmblemMedallion size="sm" />}
+            <div className="min-w-0">
+              <p className="truncate font-serif text-lg font-semibold leading-tight text-[var(--text-primary)]">
+                {headerTitle}
+              </p>
+              {activeTab === 'today' && (
+                <p className="mt-0.5 truncate text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--accent-rubric)]">
+                  Тихий ритм молитвы
+                </p>
+              )}
+            </div>
+          </div>
 
-        <div className="flex shrink-0 items-center gap-2">
-          {activeTab === 'today' && onOpenReminders && (
+          <div className="flex shrink-0 items-center gap-2">
+            {activeTab === 'today' && onOpenReminders && (
+              <button
+                type="button"
+                onClick={onOpenReminders}
+                aria-label="Напоминания-якоря о молитве"
+                className="relative flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-soft)] bg-[var(--bg-card)] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] cursor-pointer"
+              >
+                <BellIcon className="h-4 w-4" />
+                {remindersActive && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[var(--accent-rubric)]"
+                  />
+                )}
+              </button>
+            )}
+
             <button
               type="button"
-              onClick={onOpenReminders}
-              aria-label="Напоминания-якоря о молитве"
-              className="relative flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-soft)] bg-[var(--bg-card)] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] cursor-pointer"
+              onClick={onOpenSettings}
+              aria-label="Настройки и Школа молитвы"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-soft)] bg-[var(--bg-card)] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] cursor-pointer"
             >
-              <BellIcon className="h-4 w-4" />
-              {remindersActive && (
-                <span
-                  aria-hidden="true"
-                  className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[var(--accent-ochre)]"
-                />
-              )}
+              <SlidersIcon className="h-4 w-4" />
             </button>
-          )}
-
-          <button
-            type="button"
-            onClick={onOpenSettings}
-            aria-label="Настройки и Школа молитвы"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-soft)] bg-[var(--bg-card)] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] cursor-pointer"
-          >
-            <SlidersIcon className="h-4 w-4" />
-          </button>
+          </div>
         </div>
+        {activeTab === 'today' && <MosaicBorder />}
       </header>
 
       <main className="flex-1 px-4 pb-24 pt-4">{children}</main>

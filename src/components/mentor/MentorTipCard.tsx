@@ -14,6 +14,7 @@ import {
   ChevronRightIcon,
   FeatherIcon,
   RotateCcwIcon,
+  RubricLabel,
 } from '../ui';
 
 interface MentorTipCardProps {
@@ -62,14 +63,14 @@ export function MentorTipCard({
   };
 
   return (
-    <Card tone="default" padding="md">
+    <Card tone="default" variant="stone" padding="md">
       <div className="space-y-3">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0 space-y-1">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="inline-flex items-center gap-1 text-[11px] font-medium uppercase tracking-wider text-[var(--accent-ochre)]">
-                <FeatherIcon className="h-3.5 w-3.5" />
-                Совет наставника
+              <span className="inline-flex items-center gap-1.5">
+                <FeatherIcon className="h-3.5 w-3.5 text-[var(--accent-rubric)]" />
+                <RubricLabel>Совет наставника</RubricLabel>
               </span>
               <Badge tone="neutral">
                 {MENTOR_TIP_CATEGORY_LABELS[tip.category]}

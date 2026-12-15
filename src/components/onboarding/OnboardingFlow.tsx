@@ -3,13 +3,15 @@ import type { PrayerMode, ReadingStyle } from '../../types';
 import { PRAYER_MODE_META, useAppStore } from '../../store';
 import {
   Badge,
-  BloomingCrossIcon,
   Button,
   Card,
   CheckIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+  EmblemMedallion,
   HelpCircleIcon,
+  MosaicBorder,
+  RubricLabel,
   SparklesIcon,
 } from '../ui';
 import { HowToUseModal } from '../guide/HowToUseModal';
@@ -83,14 +85,13 @@ export function OnboardingFlow() {
       <div className="flex flex-1 flex-col justify-center py-6">
         {step === 0 && (
           <div className="space-y-6">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--accent-ochre-soft)] text-[var(--accent-ochre)]">
-              <BloomingCrossIcon className="h-7 w-7" />
+            <div className="flex flex-col items-center space-y-4 text-center">
+              <EmblemMedallion size="lg" />
+              <MosaicBorder className="max-w-[220px] rounded-full" />
             </div>
 
-            <div className="space-y-3">
-              <p className="text-xs font-medium uppercase tracking-wider text-[var(--accent-ochre)]">
-                Молитвенник
-              </p>
+            <div className="space-y-3 text-center">
+              <RubricLabel>Молитвенник</RubricLabel>
               <h1 className="font-serif text-2xl font-semibold leading-snug text-[var(--text-primary)] sm:text-[1.75rem]">
                 Молитва — это живая встреча и питание души, а не экзамен
               </h1>
@@ -102,7 +103,7 @@ export function OnboardingFlow() {
               </p>
             </div>
 
-            <Card tone="subtle" padding="md">
+            <Card tone="default" variant="stone" padding="md">
               <p className="font-serif text-sm italic leading-relaxed text-[var(--text-primary)]">
                 «Ценна не длина правила, а то, что сердце хотя бы на минуту
                 остаётся живым и правдивым перед Богом».

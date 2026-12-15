@@ -7,7 +7,12 @@ import { PRAYER_MODE_META, useAppStore } from '../store';
 import { DAILY_SLOT_LABELS } from '../utils/dayContext';
 import { triggerTimerDoneHaptic } from '../utils/haptics';
 import type { SessionLaunchRequest } from './TodayPage';
-import { Button, ChevronLeftIcon, ChevronRightIcon } from '../components/ui';
+import {
+  Button,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  StoneDivider,
+} from '../components/ui';
 import {
   PrayerReadingHeader,
   type PrayerViewMode,
@@ -253,7 +258,7 @@ export function PrayerFlowPage({ session, onBack }: PrayerFlowPageProps) {
   };
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col bg-[var(--bg-canvas)] sm:border-x sm:border-[var(--border-soft)]">
+    <div className="papyrus-surface mx-auto flex min-h-dvh w-full max-w-lg flex-col sm:border-x sm:border-[var(--border-soft)]">
       <PrayerReadingHeader
         title={sessionTitle}
         viewMode={viewMode}
@@ -286,12 +291,13 @@ export function PrayerFlowPage({ session, onBack }: PrayerFlowPageProps) {
         {viewMode === 'steps' ? (
           <div>{renderStep(currentStep)}</div>
         ) : (
-          <div className="space-y-5">
-            {resolved.steps.map((step) => {
+          <div className="space-y-6">
+            {resolved.steps.map((step, index) => {
               const content = renderStep(step);
               if (!content) return null;
               return (
                 <section key={step} id={`step-${step}`} className="scroll-mt-24">
+                  {index > 0 && <StoneDivider variant="line" className="mb-5" />}
                   {content}
                 </section>
               );

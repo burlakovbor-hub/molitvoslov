@@ -13,22 +13,22 @@ const config: CapacitorConfig = {
   webDir: 'dist',
   android: {
     allowMixedContent: false,
-    backgroundColor: '#FAF7F2',
+    backgroundColor: '#F7F0E1',
   },
   plugins: {
     SplashScreen: {
-      backgroundColor: '#FAF7F2',
+      backgroundColor: '#F7F0E1',
       launchAutoHide: true,
       launchShowDuration: 600,
       showSpinner: false,
     },
     LocalNotifications: {
       smallIcon: 'ic_stat_prayer',
-      iconColor: '#9A6B38',
+      iconColor: '#9A3B2E',
     },
     StatusBar: {
       overlaysWebView: false,
-      backgroundColor: '#FAF7F2',
+      backgroundColor: '#F7F0E1',
       style: 'LIGHT',
     },
   },
