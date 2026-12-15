@@ -119,7 +119,7 @@ export function SoulPage({
   const soulTabs: { value: SoulTab; label: string }[] = [
     { value: 'psalms', label: 'Псалтирь' },
     { value: 'akathists', label: 'Акафисты' },
-    { value: 'everyday', label: 'Избранные молитвы' },
+    { value: 'everyday', label: 'Молитвы' },
     { value: 'amvrosy', label: 'Амвросий Оптинский' },
     {
       value: 'favorites',
@@ -500,7 +500,7 @@ export function SoulPage({
       <div
         role="tablist"
         aria-label="Разделы для души"
-        className="flex flex-wrap gap-1.5 rounded-2xl bg-[var(--bg-subtle)] p-1.5"
+        className="flex gap-1.5 overflow-x-auto rounded-2xl bg-[var(--bg-subtle)] p-1.5"
       >
         {soulTabs.map((tab) => {
           const active = activeTab === tab.value;
@@ -512,8 +512,7 @@ export function SoulPage({
               aria-selected={active}
               onClick={() => setActiveTab(tab.value)}
               className={[
-                'flex-1 basis-[calc(50%-0.25rem)] rounded-xl px-2.5 py-2 text-xs font-medium transition-all cursor-pointer',
-                tab.value === 'favorites' ? 'basis-full' : '',
+                'shrink-0 whitespace-nowrap rounded-xl px-3 py-2 text-xs font-medium transition-all cursor-pointer',
                 active
                   ? 'bg-[var(--bg-card)] text-[var(--text-primary)] shadow-xs'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',

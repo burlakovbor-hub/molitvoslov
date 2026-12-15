@@ -144,6 +144,46 @@ export const FIXED_FEAST_READINGS: Record<string, DayLectionaryPair> = {
       'Явилась благодать Божия, спасительная для всех человеков',
     ),
   },
+  '01-20': {
+    gospel: ref(
+      'feast-01-20-gospel',
+      'gospel',
+      'jn',
+      'Зач. 3',
+      'Ин. 1:29–34',
+      [{ chapter: 1, from: 29, to: 34 }],
+      '«Вот Агнец Божий, Который берёт на Себя грех мира»',
+    ),
+    apostle: ref(
+      'feast-01-20-apostle',
+      'apostle',
+      'acts',
+      'Зач. 42',
+      'Деян. 19:1–8',
+      [{ chapter: 19, from: 1, to: 8 }],
+      'Крещение Иоанново и дар Святого Духа в Ефесе',
+    ),
+  },
+  '02-12': {
+    gospel: ref(
+      'feast-02-12-gospel',
+      'gospel',
+      'mt',
+      'Зач. 11',
+      'Мф. 5:14–19',
+      [{ chapter: 5, from: 14, to: 19 }],
+      '«Вы — свет мира» (Собор Трёх святителей)',
+    ),
+    apostle: ref(
+      'feast-02-12-apostle',
+      'apostle',
+      'heb',
+      'Зач. 334',
+      'Евр. 13:7–16',
+      [{ chapter: 13, from: 7, to: 16 }],
+      'Иисус Христос вчера и сегодня и вовеки Тот же',
+    ),
+  },
   '02-15': {
     gospel: ref(
       'feast-02-15-gospel',
@@ -453,6 +493,26 @@ export const SEASONAL_KEY_READINGS: Record<string, DayLectionaryPair> = {
       '2 Тим. 4:5–8',
       [{ chapter: 4, from: 5, to: 8 }],
       'Будь бдителен во всём, совершай служение твоё',
+    ),
+  },
+  'winter:post-theophany': {
+    gospel: ref(
+      'winter-post-theophany-gospel',
+      'gospel',
+      'mt',
+      'Зач. 8',
+      'Мф. 4:12–17',
+      [{ chapter: 4, from: 12, to: 17 }],
+      'Народ, сидящий во тьме, увидел свет великий',
+    ),
+    apostle: ref(
+      'winter-post-theophany-apostle',
+      'apostle',
+      'eph',
+      'Зач. 224 от полу',
+      'Еф. 4:7–13',
+      [{ chapter: 4, from: 7, to: 13 }],
+      'Каждому дана благодать по мере дара Христова',
     ),
   },
 };

@@ -1,73 +1,110 @@
-import { BottomSheet, Button, Card } from '../ui';
+import {
+  BookOpenIcon,
+  BottomSheet,
+  Button,
+  Card,
+  ChaliceIcon,
+  ClockIcon,
+  HeartIcon,
+  HomeIcon,
+  SparklesIcon,
+  TimerIcon,
+  UsersIcon,
+} from '../ui';
 
 interface HowToUseModalProps {
   open: boolean;
   onClose: () => void;
 }
 
+const GUIDE_SECTIONS = [
+  {
+    icon: SparklesIcon,
+    title: '5 мер и свобода выбора',
+    body: '«Первые шаги» (6–8 мин), «Живой ритм» (12–15 мин) и «Глубокий ритм» (20–25 мин) — для обычного течения дней, а «Тяжело» и «Нет сил» — для скорби, болезни и усталости. Менять меру в любой день нормально. Карточки на экране «Сегодня» сами подстраиваются под время суток: утром сверху «Утро», днём — «Часы», вечером — «Вечер».',
+  },
+  {
+    icon: ClockIcon,
+    title: 'Тишина и микро-вибрация',
+    body: 'По умолчанию правило начинается с 1 минуты тишины и завершается 30 секундами покоя (длительность можно настроить под себя). Когда время выходит, телефон мягко вибрирует — можно стоять с закрытыми глазами и не поглядывать на экран.',
+  },
+  {
+    icon: TimerIcon,
+    title: 'Режим «По таймеру» (метод свт. Феофана Затворника)',
+    body: 'Доступен в один тап прямо с главного экрана — рядом с «Тяжело» и «Нет сил». Отведите 5, 10, 15 или 20 минут и молитесь не спеша, останавливаясь там, где откликается сердце, без гонки за объёмом. По окончании таймера сработает мягкая вибрация.',
+  },
+  {
+    icon: BookOpenIcon,
+    title: 'Живое Писание и контекст',
+    body: 'Утром открывается Евангелие дня, вечером — Апостол дня, чтобы чтения не повторялись дважды (при желании второе чтение легко открыть по ссылке внизу). Под чтениями Писания, псалмами и библейскими песнями есть блок «Что здесь происходит» с деталями той эпохи и «Отклик в жизнь» от святых отцов.',
+  },
+  {
+    icon: HeartIcon,
+    title: 'Раздел «Для души», Избранное и Школа молитвы',
+    body: 'Здесь собраны Псалтирь по состояниям души, акафисты, библейские молитвы и молитвы святых отцов, а также 48 подлинных изречений прп. Амвросия Оптинского. Нажмите на сердечко у любой молитвы или псалма — они попадут в общую вкладку «Избранное». А в «Школе молитвы» ждут 15 трезвых советов и 10 ступеней на случай рассеянности или сухости.',
+  },
+  {
+    icon: ChaliceIcon,
+    title: '«Причастие» как живая Встреча',
+    body: 'Два спокойных ритма («Тихая» и «Глубокая») без галочек и экзамена на вычитанность. Пять Евангелий о Встрече и молитвы святых обновляются сами от подготовки к подготовке (или по кнопке ручной смены). Рядом — вкладка «К исповеди» с личным локальным черновиком и «После Причастия».',
+  },
+  {
+    icon: UsersIcon,
+    title: '«Помянник» без скороговорки',
+    body: 'В каждой молитве показывается по 3–5 имён — список сменяется сам, чтобы за неделю помянуть каждого с настоящим теплом и паузой. Самых близких можно закрепить, чтобы видеть их каждый раз.',
+  },
+  {
+    icon: HomeIcon,
+    title: 'Безопасная навигация без тупиков',
+    body: 'С любого экрана можно вернуться на главную. Внутри активного правила кнопка «Меню» в левом верхнем углу всегда уточняет «Выйти на главный экран?», чтобы вы не закрыли молитву случайным нажатием.',
+  },
+] as const;
+
 export function HowToUseModal({ open, onClose }: HowToUseModalProps) {
   return (
     <BottomSheet
       open={open}
       onClose={onClose}
-      title="Как пользоваться Молитвенником"
-      subtitle="Краткая памятка о мере, тишине и живом ритме"
+      title="Как всё устроено в Молитвеннике"
+      subtitle="Короткий путеводитель по всем возможностям — без спешки и лишнего"
     >
-      <div className="space-y-4 text-sm leading-relaxed text-[var(--text-secondary)]">
+      <div className="space-y-3">
         <Card tone="ochre" padding="md">
-          <p className="font-serif text-base font-medium text-[var(--text-primary)]">
-            Пять режимов — это мера по силам, а не уровни сложности
+          <p className="font-serif text-base font-semibold leading-snug text-[var(--text-primary)]">
+            Живая встреча с Богом, а не «галочка» и экзамен
           </p>
           <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
-            В приложении нет баллов, «стриков» и штрафов за пропуски. Перейти с
-            «Глубокого ритма» на «Первые шаги», «Тяжело» или «Нет сил» — не шаг
-            назад, а честность перед Богом и забота о душе.
+            В приложении нет баллов, «стриков» и штрафов за пропуски. Все тексты
+            даны на выверенном русском языке с разбивкой «по дыханию» и работают
+            полностью офлайн, а ваши записи хранятся только на этом устройстве.
           </p>
         </Card>
 
-        <section className="space-y-1.5">
-          <h3 className="font-serif text-base font-semibold text-[var(--text-primary)]">
-            Когда что выбирать
-          </h3>
-          <ul className="space-y-2 text-xs sm:text-sm">
-            <li>
-              <strong className="text-[var(--text-primary)]">Первые шаги / Живой / Глубокий ритм</strong>{' '}
-              — для спокойного ежедневного течения жизни, в зависимости от времени
-              и внутреннего простора.
-            </li>
-            <li>
-              <strong className="text-[var(--text-primary)]">Тяжело</strong> — когда накрывает скорбь, тревога, бессилие или внутренний тупик: особый подбор утешительных псалмов и честный разговор с Богом.
-            </li>
-            <li>
-              <strong className="text-[var(--text-primary)]">Нет сил</strong> — 2–3 минуты при болезни, выгорании или аврале, чтобы не терять нить присутствия Божия.
-            </li>
-          </ul>
-        </section>
-
-        <section className="space-y-1.5">
-          <h3 className="font-serif text-base font-semibold text-[var(--text-primary)]">
-            Два способа чтения: по правилу и по таймеру
-          </h3>
-          <p className="text-xs sm:text-sm">
-            По умолчанию вы идёте по структуре правила. В настройках можно включить
-            режим <strong className="text-[var(--text-primary)]">«По таймеру»</strong>{' '}
-            (метод свт. Феофана Затворника): выбрать, например, 10 минут и читать
-            неспешно столько, сколько вмещается в это время без гонки дочитать до конца.
-          </p>
-        </section>
-
-        <section className="space-y-1.5">
-          <h3 className="font-serif text-base font-semibold text-[var(--text-primary)]">
-            Ясный русский язык и строки «по дыханию»
-          </h3>
-          <p className="text-xs sm:text-sm">
-            Тексты молитв, Псалтири и Нового Завета собраны на выверенном русском языке
-            и разбиты на смысловые строки, чтобы ум не скользил по словам механически.
-          </p>
-        </section>
+        <div className="space-y-2.5">
+          {GUIDE_SECTIONS.map((section) => {
+            const Icon = section.icon;
+            return (
+              <Card key={section.title} tone="default" padding="md">
+                <div className="flex items-start gap-3">
+                  <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-ochre-soft)] text-[var(--accent-ochre)]">
+                    <Icon className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0 space-y-1">
+                    <h3 className="font-serif text-sm font-semibold leading-snug text-[var(--text-primary)]">
+                      {section.title}
+                    </h3>
+                    <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                      {section.body}
+                    </p>
+                  </div>
+                </div>
+              </Card>
+            );
+          })}
+        </div>
 
         <div className="pt-1">
-          <Button variant="primary" fullWidth onClick={onClose}>
+          <Button variant="primary" size="lg" fullWidth onClick={onClose}>
             Понятно, вернуться
           </Button>
         </div>

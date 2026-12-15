@@ -9,8 +9,10 @@ import {
   CheckIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+  HelpCircleIcon,
   SparklesIcon,
 } from '../ui';
+import { HowToUseModal } from '../guide/HowToUseModal';
 
 const REGULAR_MODES: PrayerMode[] = ['first_steps', 'living_rhythm', 'deep_rhythm'];
 const SPECIAL_MODES: PrayerMode[] = ['hard_times', 'no_strength'];
@@ -19,9 +21,15 @@ const TIMER_PRESETS = [5, 10, 15, 20];
 export function OnboardingFlow() {
   const { state, dispatch } = useAppStore();
   const [step, setStep] = useState(0);
+  const [isGuideOpen, setIsGuideOpen] = useState(false);
 
-  const { readingStyle, timerConfig, prayerMode, openingSilenceSec } =
-    state.preferences;
+  const {
+    readingStyle,
+    timerConfig,
+    prayerMode,
+    openingSilenceSec,
+    closingSilenceSec,
+  } = state.preferences;
 
   const finishOnboarding = () => {
     dispatch({
@@ -87,9 +95,10 @@ export function OnboardingFlow() {
                 Молитва — это живая встреча и питание души, а не экзамен
               </h1>
               <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-                Здесь нет гонки за объёмом, «стриков» и штрафов за пропущенные дни.
-                Молитвенник помогает войти в тишину, слышать живое слово Писания
-                на ясном русском языке и выбирать меру по своим сегодняшним силам.
+                Здесь нет гонки за объёмом, «стриков» и штрафов за пропуски.
+                Утром открывается Евангелие дня, вечером — Апостол дня с живым
+                историческим контекстом, а режим «По таймеру» всегда под рукой в
+                один тап с главного экрана.
               </p>
             </div>
 
@@ -315,7 +324,12 @@ export function OnboardingFlow() {
                 Можно входить в тишину
               </h2>
               <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-                Каждая молитва начинается с небольшого окна тишины ({openingSilenceSec > 0 ? `${openingSilenceSec} сек` : 'по желанию'}), чтобы выдохнуть суету. Если день сорвался и правило не прочитано — никаких штрафов и упрёков, завтра просто начнём заново.
+                Каждая молитва начинается с тишины (
+                {openingSilenceSec > 0 ? `${openingSilenceSec} сек` : 'по желанию'})
+                и мягко завершается паузой (
+                {closingSilenceSec > 0 ? `${closingSilenceSec} сек` : 'по желанию'})
+                с лёгкой вибрацией по окончании — можно стоять с закрытыми
+                глазами.
               </p>
             </div>
 
@@ -338,9 +352,21 @@ export function OnboardingFlow() {
                 </div>
               </dl>
             </Card>
+
+            <Button
+              variant="secondary"
+              size="md"
+              fullWidth
+              onClick={() => setIsGuideOpen(true)}
+            >
+              <HelpCircleIcon className="h-4 w-4 text-[var(--accent-ochre)]" />
+              Как всё устроено
+            </Button>
           </div>
         )}
       </div>
+
+      <HowToUseModal open={isGuideOpen} onClose={() => setIsGuideOpen(false)} />
 
       <div className="flex items-center gap-3 pt-2">
         {step > 0 && (

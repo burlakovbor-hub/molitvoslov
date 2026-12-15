@@ -48,6 +48,17 @@ const FIXED_FEASTS: Record<string, FixedFeastMeta> = {
     shortTitle: 'Богоявление (Крещение)',
     lectionaryKey: 'feast:01-19',
   },
+  '01-20': {
+    title: 'Собор Предтечи и Крестителя Господня Иоанна',
+    shortTitle: 'Собор Иоанна Предтечи',
+    lectionaryKey: 'feast:01-20',
+  },
+  '02-12': {
+    title:
+      'Собор Вселенских учителей и святителей Василия Великого, Григория Богослова и Иоанна Златоуста',
+    shortTitle: 'Собор Трёх святителей',
+    lectionaryKey: 'feast:02-12',
+  },
   '02-15': {
     title: 'Сретение Господа Бога и Спаса нашего Иисуса Христа',
     shortTitle: 'Сретение Господне',
@@ -141,6 +152,15 @@ function getSeasonalWinterSunday(
       title: 'Неделя перед Богоявлением',
       shortTitle: 'Неделя перед Богоявлением',
       lectionaryKey: 'winter:pre-theophany',
+    };
+  }
+
+  // Неделя по Богоявлении: воскресенье между 20 и 26 января (н.ст.)
+  if (month === 1 && day >= 20 && day <= 26) {
+    return {
+      title: 'Неделя по Богоявлении',
+      shortTitle: 'Неделя по Богоявлении',
+      lectionaryKey: 'winter:post-theophany',
     };
   }
 

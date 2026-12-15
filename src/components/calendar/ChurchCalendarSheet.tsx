@@ -78,12 +78,15 @@ export function ChurchCalendarSheet({
     onClose();
   };
 
-  const formattedFullDate = new Intl.DateTimeFormat('ru-RU', {
+  const rawFormattedDate = new Intl.DateTimeFormat('ru-RU', {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
     year: 'numeric',
   }).format(selectedDate);
+  const formattedFullDate = rawFormattedDate
+    ? rawFormattedDate.charAt(0).toUpperCase() + rawFormattedDate.slice(1)
+    : rawFormattedDate;
 
   return (
     <BottomSheet
@@ -167,7 +170,7 @@ export function ChurchCalendarSheet({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)]">
                   <CalendarIcon className="h-3.5 w-3.5 text-[var(--accent-ochre)]" />
-                  <span className="capitalize">{formattedFullDate}</span>
+                  <span>{formattedFullDate}</span>
                 </span>
 
                 {dayInfo.fastLabel && (

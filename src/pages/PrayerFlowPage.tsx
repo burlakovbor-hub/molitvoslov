@@ -31,9 +31,9 @@ interface PrayerFlowPageProps {
 }
 
 const STEP_LABELS: Record<PrayerFlowStepType, string> = {
-  opening_quote: 'Настрой',
+  opening_quote: 'Слово',
   opening_silence: 'Тишина',
-  act_of_offering: 'Предложение',
+  act_of_offering: 'Настрой',
   prayers_and_psalms: 'Молитвы',
   daily_scripture: 'Писание',
   intercession: 'Помянник',

@@ -61,8 +61,8 @@ const COMMUNION_TABS: { value: CommunionTab; label: string }[] = [
 ];
 
 const PREP_LEVEL_OPTIONS: { value: CommunionPrepLevel; label: string }[] = [
-  { value: 'quiet_encounter', label: 'Тихая встреча (~10 мин)' },
-  { value: 'deep_encounter', label: 'Глубокая встреча (~20 мин)' },
+  { value: 'quiet_encounter', label: 'Тихая (~10 мин)' },
+  { value: 'deep_encounter', label: 'Глубокая (~20 мин)' },
 ];
 
 const CONFESSION_CATEGORIES: ConfessionTopicCategory[] = [

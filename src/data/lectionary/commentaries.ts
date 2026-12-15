@@ -1,6 +1,7 @@
 import type { LectionaryCommentaryEntry } from '../../types';
 import { DAILY_SCRIPTURES } from '../scripture';
 import { WINTER_SCRIPTURE_CONTEXTS } from '../scriptureContextWinter';
+import { LATE_WINTER_SCRIPTURE_CONTEXTS } from '../scriptureContextLateWinter';
 
 const BUILTIN_COMMENTARIES: Record<string, LectionaryCommentaryEntry> =
   Object.fromEntries(
@@ -167,6 +168,7 @@ export const LECTIONARY_COMMENTARIES: Record<string, LectionaryCommentaryEntry> 
   ...BUILTIN_COMMENTARIES,
   ...FEAST_AND_SEASONAL_COMMENTARIES,
   ...WINTER_SCRIPTURE_CONTEXTS,
+  ...LATE_WINTER_SCRIPTURE_CONTEXTS,
 };
 
 export function getCommentaryForZachalo(

@@ -69,7 +69,7 @@ const FONT_SIZE_OPTIONS: { value: FontSizePreference; label: string }[] = [
   { value: 'sm', label: 'Мелкий' },
   { value: 'md', label: 'Обычный' },
   { value: 'lg', label: 'Крупный' },
-  { value: 'xl', label: 'Очень' },
+  { value: 'xl', label: 'Крупнее' },
 ];
 
 const READING_STYLE_OPTIONS: { value: ReadingStyle; label: string }[] = [
