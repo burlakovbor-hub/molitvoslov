@@ -5,6 +5,7 @@ dist/
 audit_screenshots/
 audit_screenshots_v1_2/
 audit_screenshots_v1_3/
+audit_screenshots_liturgy/
 
 # Logs & OS files
 npm-debug.log*

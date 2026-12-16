@@ -26,6 +26,7 @@ import {
   Button,
   CalendarIcon,
   Card,
+  ChaliceIcon,
   ChevronRightIcon,
   ClockIcon,
   CompassIcon,
@@ -53,6 +54,7 @@ interface TodayPageProps {
   onOpenModeSelector: () => void;
   onStartSession: (request: SessionLaunchRequest) => void;
   onOpenTimerMode: () => void;
+  onOpenLiturgy: () => void;
   onGoToSoulHelp: () => void;
   onOpenAmvrosySayings: () => void;
   onOpenGuide: () => void;
@@ -79,6 +81,7 @@ export function TodayPage({
   onOpenModeSelector,
   onStartSession,
   onOpenTimerMode,
+  onOpenLiturgy,
   onGoToSoulHelp,
   onOpenAmvrosySayings,
   onOpenGuide,
@@ -287,6 +290,21 @@ export function TodayPage({
                 </button>
               )}
             </div>
+
+            <button
+              type="button"
+              onClick={onOpenLiturgy}
+              className="flex w-full items-center justify-between gap-2 border-t border-[var(--border-soft)]/70 pt-2 text-left transition-colors hover:text-[var(--accent-rubric)] cursor-pointer"
+            >
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-primary)]">
+                <ChaliceIcon className="h-3.5 w-3.5 text-[var(--accent-rubric)]" />
+                <span>В храме · Литургия</span>
+              </span>
+              <span className="inline-flex items-center gap-1 text-[11px] text-[var(--text-muted)]">
+                <span>ЦСЯ · Рус · Столбиками</span>
+                <ChevronRightIcon className="h-3.5 w-3.5" />
+              </span>
+            </button>
           </div>
         </Card>
       </section>

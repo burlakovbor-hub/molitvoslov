@@ -28,10 +28,12 @@ import {
   BookOpenIcon,
   Button,
   Card,
+  ChaliceIcon,
   CheckIcon,
   ChevronDownIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+  CompassIcon,
   HeartIcon,
   HomeIcon,
   PlayIcon,
@@ -51,7 +53,7 @@ import {
   SectionGuideTrigger,
 } from '../components/guide/SectionGuideCard';
 
-type CommunionTab = 'prep' | 'confession' | 'thanksgiving';
+type CommunionTab = 'prep' | 'confession' | 'liturgy' | 'thanksgiving';
 
 type ReadingTarget =
   | { kind: 'gospel'; gospel: CommunionEncounterGospel }
@@ -60,8 +62,42 @@ type ReadingTarget =
 
 const COMMUNION_TABS: { value: CommunionTab; label: string }[] = [
   { value: 'prep', label: 'Подготовка' },
-  { value: 'confession', label: 'К исповеди' },
-  { value: 'thanksgiving', label: 'После Причастия' },
+  { value: 'confession', label: 'Исповедь' },
+  { value: 'liturgy', label: 'Литургия' },
+  { value: 'thanksgiving', label: 'После' },
+];
+
+const LITURGY_QUICK_JUMPS: { id: string; label: string; hint: string }[] = [
+  {
+    id: 'third_antiphon_and_small_entrance',
+    label: 'Малый вход',
+    hint: 'Блаженства и «Премудрость, прости»',
+  },
+  {
+    id: 'readings_prokeimenon_apostle_gospel',
+    label: 'Апостол и Евангелие',
+    hint: 'С сегодняшними чтениями дня',
+  },
+  {
+    id: 'cherubic_and_great_entrance',
+    label: 'Херувимская и Великий вход',
+    hint: '«Иже Херувимы» и перенесение даров',
+  },
+  {
+    id: 'kiss_of_peace_and_creed',
+    label: 'Символ веры',
+    hint: '«Возлюбим друг друга» и «Верую»',
+  },
+  {
+    id: 'anaphora',
+    label: 'Анафора',
+    hint: '«Милость мира», «Тебе поем», «Достойно есть»',
+  },
+  {
+    id: 'holy_things_and_communion',
+    label: 'Причащение',
+    hint: '«Святая святым» и «Верую, Господи»',
+  },
 ];
 
 const PREP_LEVEL_OPTIONS: { value: CommunionPrepLevel; label: string }[] = [
@@ -81,12 +117,14 @@ interface CommunionPageProps {
   onGoHome?: () => void;
   onStartCommunionFlow?: (request: CommunionFlowLaunchRequest) => void;
   onStartThanksgivingFlow?: () => void;
+  onOpenLiturgy?: (sectionId?: string) => void;
 }
 
 export function CommunionPage({
   onGoHome,
   onStartCommunionFlow,
   onStartThanksgivingFlow,
+  onOpenLiturgy,
 }: CommunionPageProps) {
   const { state, dispatch } = useAppStore();
   const { communionPrepLevel, showBreathFormatting, showPastoralRemarks } =
@@ -361,6 +399,7 @@ export function CommunionPage({
 
       <SegmentedControl
         ariaLabel="Разделы ко Причастию"
+        size="sm"
         options={COMMUNION_TABS}
         value={activeTab}
         onChange={setActiveTab}
@@ -775,6 +814,67 @@ export function CommunionPage({
                 )}
               </div>
             )}
+          </section>
+        </div>
+      )}
+
+      {activeTab === 'liturgy' && (
+        <div className="space-y-4">
+          <Card tone="ochre" variant="stone" padding="lg">
+            <div className="space-y-4">
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <RubricLabel>Божественная литургия</RubricLabel>
+                  <Badge tone="neutral">ЦСЯ · Рус · Столбиками</Badge>
+                </div>
+                <h2 className="font-serif text-xl font-semibold text-[var(--text-primary)]">
+                  Следить за Литургией в храме
+                </h2>
+                <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                  Полный текст Божественной литургии святителя Иоанна Златоуста
+                  с историко-литургическими пояснениями, тайными молитвами
+                  алтаря, словарём сложных слов и сегодняшними чтениями Писания.
+                </p>
+              </div>
+
+              <Button
+                variant="ochre"
+                size="lg"
+                fullWidth
+                onClick={() => onOpenLiturgy?.()}
+              >
+                <ChaliceIcon className="h-4 w-4" />
+                Открыть Литургию с начала
+              </Button>
+            </div>
+          </Card>
+
+          <section className="space-y-2">
+            <div className="flex items-center gap-1.5 px-0.5">
+              <CompassIcon className="h-3.5 w-3.5 text-[var(--accent-rubric)]" />
+              <RubricLabel>Быстрый переход к моменту службы</RubricLabel>
+            </div>
+
+            <div className="space-y-1.5">
+              {LITURGY_QUICK_JUMPS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onOpenLiturgy?.(item.id)}
+                  className="flex w-full items-center justify-between gap-2 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] px-3.5 py-2.5 text-left transition-colors hover:border-[var(--border-strong)] cursor-pointer"
+                >
+                  <div className="min-w-0">
+                    <p className="font-serif text-sm font-semibold text-[var(--text-primary)]">
+                      {item.label}
+                    </p>
+                    <p className="text-[11px] text-[var(--text-secondary)]">
+                      {item.hint}
+                    </p>
+                  </div>
+                  <ChevronRightIcon className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
+                </button>
+              ))}
+            </div>
           </section>
         </div>
       )}

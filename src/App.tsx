@@ -29,6 +29,7 @@ import { CommunionThanksgivingFlowView } from './components/communion/CommunionT
 import { advanceCommunionCircleIndex } from './data/communion';
 import { CommemorationPage } from './pages/CommemorationPage';
 import { SchoolPage, type SchoolTab } from './pages/SchoolPage';
+import { LiturgyPage } from './pages/LiturgyPage';
 
 const TAB_TITLES: Record<AppTab, string> = {
   today: 'Молитвенник',
@@ -55,6 +56,9 @@ function AppContent() {
   const [activeCommunionFlow, setActiveCommunionFlow] =
     useState<CommunionFlowLaunchRequest | null>(null);
   const [isThanksgivingFlowOpen, setIsThanksgivingFlowOpen] = useState(false);
+  const [liturgyLaunch, setLiturgyLaunch] = useState<{
+    sectionId?: string;
+  } | null>(null);
   const [isTimerModeOpen, setIsTimerModeOpen] = useState(false);
   const [isSchoolOpen, setIsSchoolOpen] = useState(false);
   const [schoolInitialTab, setSchoolInitialTab] = useState<SchoolTab>('tips');
@@ -84,6 +88,7 @@ function AppContent() {
     hasActiveSession: Boolean(activeSession),
     hasActiveCommunionFlow: Boolean(activeCommunionFlow),
     isThanksgivingFlowOpen,
+    isLiturgyOpen: Boolean(liturgyLaunch),
     isTimerModeOpen,
     isSchoolOpen,
     activeTab,
@@ -96,6 +101,7 @@ function AppContent() {
     hasActiveSession: Boolean(activeSession),
     hasActiveCommunionFlow: Boolean(activeCommunionFlow),
     isThanksgivingFlowOpen,
+    isLiturgyOpen: Boolean(liturgyLaunch),
     isTimerModeOpen,
     isSchoolOpen,
     activeTab,
@@ -141,6 +147,10 @@ function AppContent() {
       }
       if (current.isThanksgivingFlowOpen) {
         setIsThanksgivingFlowOpen(false);
+        return;
+      }
+      if (current.isLiturgyOpen) {
+        setLiturgyLaunch(null);
         return;
       }
       if (current.isTimerModeOpen) {
@@ -243,6 +253,19 @@ function AppContent() {
     );
   }
 
+  if (liturgyLaunch) {
+    return (
+      <LiturgyPage
+        initialSectionId={liturgyLaunch.sectionId}
+        onBack={() => setLiturgyLaunch(null)}
+        onOpenThanksgiving={() => {
+          setLiturgyLaunch(null);
+          setIsThanksgivingFlowOpen(true);
+        }}
+      />
+    );
+  }
+
   if (isSchoolOpen) {
     return (
       <SchoolPage
@@ -280,6 +303,7 @@ function AppContent() {
             onOpenModeSelector={() => setIsModeSheetOpen(true)}
             onStartSession={(request) => setActiveSession(request)}
             onOpenTimerMode={() => setIsTimerModeOpen(true)}
+            onOpenLiturgy={() => setLiturgyLaunch({})}
             onGoToSoulHelp={() => {
               setSoulEntryHint('help_now');
               setActiveTab('soul');
@@ -306,6 +330,7 @@ function AppContent() {
             onGoHome={() => setActiveTab('today')}
             onStartCommunionFlow={(req) => setActiveCommunionFlow(req)}
             onStartThanksgivingFlow={() => setIsThanksgivingFlowOpen(true)}
+            onOpenLiturgy={(sectionId) => setLiturgyLaunch({ sectionId })}
           />
         )}
         {activeTab === 'commemoration' && <CommemorationPage />}
