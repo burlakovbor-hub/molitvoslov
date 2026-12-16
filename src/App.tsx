@@ -25,6 +25,8 @@ import {
   CommunionFlowView,
   type CommunionFlowLaunchRequest,
 } from './components/communion/CommunionFlowView';
+import { CommunionThanksgivingFlowView } from './components/communion/CommunionThanksgivingFlowView';
+import { advanceCommunionCircleIndex } from './data/communion';
 import { CommemorationPage } from './pages/CommemorationPage';
 import { SchoolPage, type SchoolTab } from './pages/SchoolPage';
 
@@ -52,6 +54,7 @@ function AppContent() {
   );
   const [activeCommunionFlow, setActiveCommunionFlow] =
     useState<CommunionFlowLaunchRequest | null>(null);
+  const [isThanksgivingFlowOpen, setIsThanksgivingFlowOpen] = useState(false);
   const [isTimerModeOpen, setIsTimerModeOpen] = useState(false);
   const [isSchoolOpen, setIsSchoolOpen] = useState(false);
   const [schoolInitialTab, setSchoolInitialTab] = useState<SchoolTab>('tips');
@@ -80,6 +83,7 @@ function AppContent() {
     isGuideOpen,
     hasActiveSession: Boolean(activeSession),
     hasActiveCommunionFlow: Boolean(activeCommunionFlow),
+    isThanksgivingFlowOpen,
     isTimerModeOpen,
     isSchoolOpen,
     activeTab,
@@ -91,6 +95,7 @@ function AppContent() {
     isGuideOpen,
     hasActiveSession: Boolean(activeSession),
     hasActiveCommunionFlow: Boolean(activeCommunionFlow),
+    isThanksgivingFlowOpen,
     isTimerModeOpen,
     isSchoolOpen,
     activeTab,
@@ -132,6 +137,10 @@ function AppContent() {
       }
       if (current.hasActiveCommunionFlow) {
         setActiveCommunionFlow(null);
+        return;
+      }
+      if (current.isThanksgivingFlowOpen) {
+        setIsThanksgivingFlowOpen(false);
         return;
       }
       if (current.isTimerModeOpen) {
@@ -218,6 +227,18 @@ function AppContent() {
       <CommunionFlowView
         request={activeCommunionFlow}
         onExit={() => setActiveCommunionFlow(null)}
+        onComplete={() => {
+          advanceCommunionCircleIndex();
+          setActiveCommunionFlow(null);
+        }}
+      />
+    );
+  }
+
+  if (isThanksgivingFlowOpen) {
+    return (
+      <CommunionThanksgivingFlowView
+        onExit={() => setIsThanksgivingFlowOpen(false)}
       />
     );
   }
@@ -284,6 +305,7 @@ function AppContent() {
           <CommunionPage
             onGoHome={() => setActiveTab('today')}
             onStartCommunionFlow={(req) => setActiveCommunionFlow(req)}
+            onStartThanksgivingFlow={() => setIsThanksgivingFlowOpen(true)}
           />
         )}
         {activeTab === 'commemoration' && <CommemorationPage />}

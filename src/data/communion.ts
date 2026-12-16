@@ -33,89 +33,129 @@ export function getCommunionPsalmNote(psalmId: string): string | undefined {
   return COMMUNION_PSALM_NOTES[psalmId];
 }
 
-/** Пул молитв святых перед Чашей (чередуется при каждой новой подготовке). */
+/** Пул из 9 сменяемых молитв Последования (10-я «Верую, Господи» — постоянный якорь). */
 export const COMMUNION_ROTATING_PRAYER_IDS = [
   'comm-1-basil',
   'comm-2-chrysostom',
+  'comm-3-metaphrastes',
+  'comm-4-damascene',
+  'comm-5-basil',
   'comm-6-symeon',
+  'comm-7-chrysostom',
+  'comm-8-chrysostom',
+  'comm-9-damascene',
 ] as const;
 
-/** Неизменный финальный якорь перед Причастием («Верую, Господи, и исповедую…»). */
+/** Неизменный финальный якорь перед Причастием («Верую, Господи, и исповедую»). */
 export const COMMUNION_ANCHOR_PRAYER_ID = 'comm-10-creed-confess';
 
-const COMMUNION_ROTATION_KEY = 'molitvennik_communion_rotation_v1';
-
-function getTodayIsoDate(): string {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
+const COMMUNION_CIRCLE_KEY = 'communionCircleIndex';
+const LEGACY_COMMUNION_ROTATION_KEY = 'molitvennik_communion_rotation_v1';
 
 /**
- * Возвращает текущий шаг автоматической ротации Причастия.
- * При наступлении нового календарного дня автоматически сдвигает индекс на +1,
- * чтобы Евангелие о Встрече и молитвы святых не приедались.
+ * Загружает текущий индекс круга молитв ко Причастию из localStorage.
+ * При отсутствии нового ключа мягко переносит значение из прежнего хранилища ротации.
  */
-export function loadOrAdvanceCommunionRotation(): number {
-  const today = getTodayIsoDate();
+export function loadCommunionCircleIndex(): number {
   if (typeof window === 'undefined' || !window.localStorage) {
     return 0;
   }
   try {
-    const raw = window.localStorage.getItem(COMMUNION_ROTATION_KEY);
-    if (!raw) {
-      window.localStorage.setItem(
-        COMMUNION_ROTATION_KEY,
-        JSON.stringify({ lastDateKey: today, step: 0 }),
-      );
-      return 0;
+    const raw = window.localStorage.getItem(COMMUNION_CIRCLE_KEY);
+    if (raw !== null) {
+      const parsed = Number.parseInt(raw, 10);
+      if (Number.isFinite(parsed) && parsed >= 0) {
+        return parsed;
+      }
     }
-    const parsed = JSON.parse(raw) as { lastDateKey?: string; step?: number };
-    const prevStep = typeof parsed.step === 'number' ? parsed.step : 0;
-    if (parsed.lastDateKey !== today) {
-      const nextStep = prevStep + 1;
-      window.localStorage.setItem(
-        COMMUNION_ROTATION_KEY,
-        JSON.stringify({ lastDateKey: today, step: nextStep }),
-      );
-      return nextStep;
+
+    const legacyRaw = window.localStorage.getItem(LEGACY_COMMUNION_ROTATION_KEY);
+    if (legacyRaw) {
+      const legacy = JSON.parse(legacyRaw) as { step?: number };
+      const migrated =
+        typeof legacy.step === 'number' && Number.isFinite(legacy.step) && legacy.step >= 0
+          ? Math.floor(legacy.step)
+          : 0;
+      window.localStorage.setItem(COMMUNION_CIRCLE_KEY, String(migrated));
+      return migrated;
     }
-    return prevStep;
+
+    window.localStorage.setItem(COMMUNION_CIRCLE_KEY, '0');
+    return 0;
   } catch {
     return 0;
   }
 }
 
-export function saveCommunionRotationStep(step: number): void {
+export function saveCommunionCircleIndex(index: number): void {
   if (typeof window === 'undefined' || !window.localStorage) {
     return;
   }
   try {
-    window.localStorage.setItem(
-      COMMUNION_ROTATION_KEY,
-      JSON.stringify({ lastDateKey: getTodayIsoDate(), step }),
-    );
+    const normalized = Math.max(0, Math.floor(index));
+    window.localStorage.setItem(COMMUNION_CIRCLE_KEY, String(normalized));
   } catch {
     // Тихо игнорируем ограничения хранилища
   }
 }
 
+export function advanceCommunionCircleIndex(): number {
+  const next = loadCommunionCircleIndex() + 1;
+  saveCommunionCircleIndex(next);
+  return next;
+}
+
 export function getRotatedCommunionPrayers(
   level: CommunionPrepLevel,
-  rotationStep: number,
+  circleIndex: number,
 ): string[] {
   const pool = [...COMMUNION_ROTATING_PRAYER_IDS];
-  const offset = ((rotationStep % pool.length) + pool.length) % pool.length;
-  const rotated = [...pool.slice(offset), ...pool.slice(0, offset)];
+  const safeIndex = ((Math.floor(circleIndex) % pool.length) + pool.length) % pool.length;
 
   if (level === 'quiet_encounter') {
-    return [rotated[0], COMMUNION_ANCHOR_PRAYER_ID];
+    return [pool[safeIndex], COMMUNION_ANCHOR_PRAYER_ID];
   }
 
-  return [...rotated, COMMUNION_ANCHOR_PRAYER_ID];
+  // В глубоком ритме берём 3 разные молитвы подряд (круги 1–3 покрывают все 9 молитв без повторов)
+  const start = ((Math.floor(circleIndex) * 3) % pool.length + pool.length) % pool.length;
+  const trio = [
+    pool[start],
+    pool[(start + 1) % pool.length],
+    pool[(start + 2) % pool.length],
+  ];
+  return [...trio, COMMUNION_ANCHOR_PRAYER_ID];
 }
+
+export function getCommunionCirclePosition(
+  level: CommunionPrepLevel,
+  circleIndex: number,
+): { current: number; total: number } {
+  const total = level === 'quiet_encounter' ? COMMUNION_ROTATING_PRAYER_IDS.length : 3;
+  const current = (((Math.floor(circleIndex) % total) + total) % total) + 1;
+  return { current, total };
+}
+
+/** Вопросы к сердцу перед Чашей (тихое размышление без полей ввода). */
+export const BEFORE_CHALICE_QUESTIONS: string[] = [
+  'Есть ли человек, на которого я держу обиду — и готов ли я хотя бы в сердце отпустить её перед Чашей?',
+  'С чем я на самом деле иду сегодня ко Христу — с благодарностью, усталостью, растерянностью или просьбой о помощи?',
+  'Чего я сейчас больше всего боюсь или чего стыжусь — и могу ли принести это Богу честно, без маски?',
+  'Что в моей жизни сейчас нуждается в Его исцелении больше всего?',
+];
+
+export const BEFORE_CHALICE_FOOTER_NOTE =
+  'Не спеши отвечать на всё сразу. Побудь минуту с тем вопросом, который отозвался.';
+
+/** Вопросы к сердцу после Причастия (тихое размышление без полей ввода). */
+export const AFTER_CHALICE_QUESTIONS: string[] = [
+  'За что мне особенно хочется поблагодарить Бога прямо сейчас?',
+  'Как я хочу пронести этот тихий мир через сегодняшний день — в делах, разговорах и усталости?',
+  'Кому рядом со мной сегодня особенно нужны тепло, терпение или простое доброе слово?',
+  'Какую одну мысль или просьбу я хочу унести с собой из сегодняшнего Причастия?',
+];
+
+export const AFTER_CHALICE_FOOTER_NOTE =
+  'Не торопись подбирать правильные слова — просто бережно сохрани то, что сейчас живо в сердце.';
 
 export const COMMUNION_PREP_RULES: Record<CommunionPrepLevel, CommunionPrepRule> = {
   quiet_encounter: {

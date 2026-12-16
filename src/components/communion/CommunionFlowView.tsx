@@ -6,6 +6,8 @@ import type {
   SilenceDurationSec,
 } from '../../types';
 import {
+  BEFORE_CHALICE_FOOTER_NOTE,
+  BEFORE_CHALICE_QUESTIONS,
   COMMUNION_ENCOUNTER_GOSPELS,
   COMMUNION_PRAYERS,
   COMMUNION_PREP_RULES,
@@ -48,14 +50,22 @@ export interface CommunionFlowLaunchRequest {
 interface CommunionFlowViewProps {
   request: CommunionFlowLaunchRequest;
   onExit: () => void;
+  onComplete?: () => void;
 }
 
-type CommunionStepId = 'silence' | 'psalms' | 'gospel' | 'prayers' | 'closing';
+type CommunionStepId =
+  | 'silence'
+  | 'psalms'
+  | 'gospel'
+  | 'before_chalice'
+  | 'prayers'
+  | 'closing';
 
 const COMMUNION_STEPS: CommunionStepId[] = [
   'silence',
   'psalms',
   'gospel',
+  'before_chalice',
   'prayers',
   'closing',
 ];
@@ -64,6 +74,7 @@ const COMMUNION_STEP_LABELS: Record<CommunionStepId, string> = {
   silence: 'Тихая пауза',
   psalms: 'Псалмы',
   gospel: 'Евангелие',
+  before_chalice: 'Перед Чашей',
   prayers: 'Молитвы',
   closing: 'Завершение',
 };
@@ -270,6 +281,7 @@ function CommunionSilenceTimer({
 export function CommunionFlowView({
   request,
   onExit,
+  onComplete,
 }: CommunionFlowViewProps) {
   const { state, dispatch } = useAppStore();
   const {
@@ -477,6 +489,42 @@ export function CommunionFlowView({
           </div>
         );
 
+      case 'before_chalice':
+        return (
+          <Card tone="default" variant="stone" padding="lg">
+            <div className="space-y-5">
+              <header className="space-y-1.5">
+                <RubricLabel>Перед Встречей</RubricLabel>
+                <h2 className="font-serif text-xl font-semibold leading-snug text-[var(--text-primary)]">
+                  Перед Чашей
+                </h2>
+              </header>
+
+              <ol className="space-y-4">
+                {BEFORE_CHALICE_QUESTIONS.map((question, idx) => (
+                  <li key={idx} className="flex items-start gap-3">
+                    <span
+                      aria-hidden="true"
+                      className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[var(--border-stone)] bg-[var(--accent-rubric-soft)] font-serif text-xs font-semibold text-[var(--accent-rubric)]"
+                    >
+                      {idx + 1}
+                    </span>
+                    <p className="font-serif text-[15px] leading-relaxed text-[var(--text-primary)]">
+                      {question}
+                    </p>
+                  </li>
+                ))}
+              </ol>
+
+              <StoneDivider variant="triad" />
+
+              <p className="text-center text-xs leading-relaxed text-[var(--text-secondary)]">
+                {BEFORE_CHALICE_FOOTER_NOTE}
+              </p>
+            </div>
+          </Card>
+        );
+
       case 'prayers':
         return (
           <div className="space-y-6">
@@ -552,7 +600,7 @@ export function CommunionFlowView({
             variant="closing"
             defaultDurationSec={closingSilenceSec}
             isStepView={viewMode === 'steps'}
-            onComplete={onExit}
+            onComplete={onComplete ?? onExit}
           />
         );
     }
