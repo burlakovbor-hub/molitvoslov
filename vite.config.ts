@@ -5,7 +5,8 @@ import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', '');
-  const basePath = env.VITE_BASE_PATH || '/';
+  const rawBase = env.VITE_BASE_PATH || '/';
+  const basePath = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
 
   return {
     base: basePath,
@@ -37,13 +38,13 @@ export default defineConfig(({ mode }) => {
           theme_color: '#F7F0E1',
           icons: [
             {
-              src: 'icons/icon-192.png',
+              src: `${basePath}icons/icon-192.png`,
               sizes: '192x192',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: 'icons/icon-512.png',
+              src: `${basePath}icons/icon-512.png`,
               sizes: '512x512',
               type: 'image/png',
               purpose: 'any maskable',

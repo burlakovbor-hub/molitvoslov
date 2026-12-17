@@ -74,7 +74,7 @@ export function SchoolPage({
 
   if (selectedArticle) {
     return (
-      <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col bg-[var(--bg-canvas)] px-4 py-4 sm:border-x sm:border-[var(--border-soft)]">
+      <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col bg-[var(--bg-canvas)] px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-[calc(1rem+env(safe-area-inset-top))] sm:border-x sm:border-[var(--border-soft)]">
         <div className="flex items-center justify-between gap-2">
           <Button
             variant="ghost"

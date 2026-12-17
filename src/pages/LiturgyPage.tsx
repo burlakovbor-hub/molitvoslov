@@ -619,7 +619,7 @@ export function LiturgyPage({
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col bg-[var(--bg-canvas)] sm:border-x sm:border-[var(--border-soft)]">
       {/* Липкая верхняя панель управления */}
-      <header className="sticky top-0 z-30 border-b border-[var(--border-soft)] bg-[var(--bg-canvas)]/95 backdrop-blur-md">
+      <header className="sticky top-0 z-30 pt-safe border-b border-[var(--border-soft)] bg-[var(--bg-canvas)]/95 backdrop-blur-md">
         <div className="flex items-center justify-between gap-1.5 px-3 pt-2.5 pb-2">
           <button
             type="button"
@@ -697,7 +697,7 @@ export function LiturgyPage({
       </header>
 
       {/* Папирусное полотно Литургии */}
-      <main className="papyrus-surface flex-1 px-3.5 pb-16 pt-5">
+      <main className="papyrus-surface flex-1 px-3.5 pb-[calc(4rem+env(safe-area-inset-bottom))] pt-5">
         <div className="space-y-6">
           <header className="space-y-2 text-center">
             <RubricLabel>Божественная литургия</RubricLabel>

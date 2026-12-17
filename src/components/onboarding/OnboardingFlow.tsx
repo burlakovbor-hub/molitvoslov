@@ -55,7 +55,7 @@ export function OnboardingFlow() {
   const modeMeta = PRAYER_MODE_META[prayerMode];
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col bg-[var(--bg-canvas)] px-5 pb-8 pt-5 sm:border-x sm:border-[var(--border-soft)]">
+    <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col bg-[var(--bg-canvas)] px-5 pb-[calc(2rem+env(safe-area-inset-bottom))] pt-[calc(1.25rem+env(safe-area-inset-top))] sm:border-x sm:border-[var(--border-soft)]">
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-1.5" aria-label={`Шаг ${step + 1} из 4`}>
           {[0, 1, 2, 3].map((index) => (

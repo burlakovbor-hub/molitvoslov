@@ -44,7 +44,7 @@ export function AppShell({
 }: AppShellProps) {
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col bg-[var(--bg-canvas)] sm:border-x sm:border-[var(--border-soft)]">
-      <header className="sticky top-0 z-30 border-b border-[var(--border-soft)] bg-[var(--bg-canvas)]/94 backdrop-blur-md">
+      <header className="sticky top-0 z-30 pt-safe border-b border-[var(--border-soft)] bg-[var(--bg-canvas)]/94 backdrop-blur-md">
         <div className="flex items-center justify-between gap-3 px-4 py-2.5">
           <div className="flex min-w-0 items-center gap-3">
             {activeTab === 'today' && <EmblemMedallion size="sm" />}
@@ -91,7 +91,7 @@ export function AppShell({
         {activeTab === 'today' && <MosaicBorder />}
       </header>
 
-      <main className="flex-1 px-4 pb-24 pt-4">{children}</main>
+      <main className="flex-1 px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-4">{children}</main>
 
       <nav
         aria-label="Основная навигация"

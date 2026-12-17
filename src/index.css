@@ -236,8 +236,12 @@ html[data-font-size="xl"] {
   }
 }
 
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
 .pb-safe {
-  padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
+  padding-bottom: max(0.65rem, calc(env(safe-area-inset-bottom) + 0.2rem));
 }
 
 /* Скрытие системного серого скроллбара у горизонтальных лент фильтров */

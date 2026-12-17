@@ -266,7 +266,7 @@ export function TimerPrayerPage({ onBack }: TimerPrayerPageProps) {
 
   return (
     <div className="papyrus-surface mx-auto flex min-h-dvh w-full max-w-lg flex-col sm:border-x sm:border-[var(--border-soft)]">
-      <header className="sticky top-0 z-30 border-b border-[var(--border-soft)] bg-[var(--bg-canvas)]/94 backdrop-blur-md">
+      <header className="sticky top-0 z-30 pt-safe border-b border-[var(--border-soft)] bg-[var(--bg-canvas)]/94 backdrop-blur-md">
         <div className="flex items-center justify-between gap-2 px-3 py-2.5">
           <button
             type="button"
