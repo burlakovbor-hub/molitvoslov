@@ -1,14 +1,16 @@
+export interface AppMeta {
+  developerEmail: string;
+  supportUrl: string;
+  showSupportSection: boolean;
+  appVersion: string;
+}
+
 /**
  * Централизованные контакты и метаданные приложения для релиза (RuStore / PWA).
- * Перед финальной сборкой достаточно подставить боевые значения здесь.
  */
-export const APP_META = {
-  // TODO: подставить реальную почту перед релизом в RuStore
-  developerEmail: 'feedback@molitvennik.app',
-
-  // TODO: вставить ссылку на ЮMoney / CloudTips / страницу поддержки
+export const APP_META: AppMeta = {
+  developerEmail: 'burlakovbor@gmail.com',
   supportUrl: '',
-
-  showSupportSection: true,
+  showSupportSection: false,
   appVersion: '1.3.0',
-} as const;
+};
