@@ -156,7 +156,7 @@ export function IntercessionStep({
               Помянник пока пуст
             </p>
             <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-              Вспомни прямо сейчас в сердце дорогих людей — живых и усопших.
+              Вспомните прямо сейчас в сердце дорогих людей — живых и усопших.
               Позже их можно добавить в разделе «Помянник».
             </p>
           </div>
@@ -164,8 +164,8 @@ export function IntercessionStep({
           <div className="space-y-4">
             <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
               {commemorationMode === 'all'
-                ? 'Прочти список не спеша, с тихим поминанием каждого имени перед Богом.'
-                : 'Подержи перед Богом этих людей — без спешки, называя их имена с теплом.'}
+                ? 'Прочтите список не спеша, с тихим поминанием каждого имени перед Богом.'
+                : 'Подержите перед Богом этих людей — без спешки, называя их имена с теплом.'}
             </p>
 
             {commemorationMode === 'focused' ? (

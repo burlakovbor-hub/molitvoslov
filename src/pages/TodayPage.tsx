@@ -15,12 +15,9 @@ import {
 } from '../data/amvrosySayings';
 import { getDayContext, getTimeOfDayInfo, HOUR_DETAILS } from '../utils/dayContext';
 import { formatRussianQuote } from '../utils/typography';
+import { APP_META } from '../config/appMeta';
 import { MentorTipCard } from '../components/mentor/MentorTipCard';
 import { ChurchCalendarSheet } from '../components/calendar/ChurchCalendarSheet';
-import {
-  SectionGuideCard,
-  SectionGuideTrigger,
-} from '../components/guide/SectionGuideCard';
 import {
   Badge,
   Button,
@@ -31,6 +28,7 @@ import {
   ClockIcon,
   CompassIcon,
   FeatherIcon,
+  HeartIcon,
   HelpCircleIcon,
   MoonIcon,
   RotateCcwIcon,
@@ -89,7 +87,7 @@ export function TodayPage({
   onMentorAction,
 }: TodayPageProps) {
   const { state, dispatch } = useAppStore();
-  const { prayerMode, readingStyle, timerConfig, liturgicalContextOverride } =
+  const { prayerMode, readingStyle, timerConfig, guideSeen } =
     state.preferences;
 
   const now = new Date();
@@ -108,7 +106,7 @@ export function TodayPage({
     AMVROSY_SAYINGS[amvrosyIndex % AMVROSY_SAYINGS.length];
 
   const timeInfo = getTimeOfDayInfo(now);
-  const dayContext = getDayContext(liturgicalContextOverride, now);
+  const dayContext = getDayContext('auto', now);
   const modeMeta = PRAYER_MODE_META[prayerMode];
   const isSpecialMode = prayerMode === 'hard_times' || prayerMode === 'no_strength';
 
@@ -190,12 +188,9 @@ export function TodayPage({
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <h1 className="font-serif text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
-            {timeInfo.greeting}
-          </h1>
-          <SectionGuideTrigger id="today" label="О чём этот Молитвенник" />
-        </div>
+        <h1 className="font-serif text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+          {timeInfo.greeting}
+        </h1>
 
         <button
           type="button"
@@ -206,12 +201,6 @@ export function TodayPage({
           <ChevronRightIcon className="h-3.5 w-3.5 shrink-0" />
         </button>
       </section>
-
-      <SectionGuideCard
-        id="today"
-        title="О чём этот Молитвенник (и почему он не расслабляет)"
-        body="Прочитать двадцать страниц привычного текста на автопилоте легко, а простоять хотя бы пять минут перед Богом с живым, нерассеянным сердцем — труднее и глубже. Этот Молитвенник не отменяет храмовые молитвословы. Он помогает выйти из механической вычитки, услышать живое слово Писания и снова почувствовать молитву как настоящий разговор с Богом."
-      />
 
       {/* Компактный блок «Сегодняшняя мера» + единая строка быстрых пилюль */}
       <section aria-label="Текущая мера молитвы">
@@ -309,26 +298,48 @@ export function TodayPage({
         </Card>
       </section>
 
-      <button
-        type="button"
-        onClick={onOpenGuide}
-        className="flex w-full items-center justify-between gap-3 rounded-2xl border border-[var(--accent-ochre)]/45 bg-[var(--bg-card)] px-4 py-3 text-left shadow-[0_1px_2px_rgba(38,32,25,0.04)] transition-colors hover:border-[var(--accent-ochre)] cursor-pointer"
-      >
-        <span className="flex min-w-0 items-center gap-2.5">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-ochre-soft)] text-[var(--accent-ochre)]">
-            <HelpCircleIcon className="h-4 w-4" />
-          </span>
-          <span className="min-w-0">
-            <span className="block font-serif text-sm font-semibold leading-snug text-[var(--text-primary)]">
-              Путеводитель · Как здесь всё устроено
-            </span>
-            <span className="block text-xs text-[var(--text-secondary)]">
-              Меры, таймер, Помянник, Литургия и настройки шрифта
-            </span>
-          </span>
-        </span>
-        <ChevronRightIcon className="h-4 w-4 shrink-0 text-[var(--accent-ochre)]" />
-      </button>
+      {!guideSeen && (
+        <Card tone="ochre" variant="stone" padding="sm">
+          <div className="space-y-2.5 p-1">
+            <div className="flex items-start gap-2.5">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-card)] text-[var(--accent-ochre)]">
+                <HelpCircleIcon className="h-4 w-4" />
+              </span>
+              <div className="min-w-0 space-y-0.5">
+                <p className="font-serif text-sm font-semibold leading-snug text-[var(--text-primary)]">
+                  Путеводитель · Как здесь всё устроено
+                </p>
+                <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                  Меры, таймер, Помянник, Литургия, Псалтирь, Писание и
+                  настройки шрифта
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 pt-0.5">
+              <Button
+                variant="ochre"
+                size="sm"
+                onClick={onOpenGuide}
+              >
+                Открыть
+                <ChevronRightIcon className="h-3.5 w-3.5" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() =>
+                  dispatch({
+                    type: 'UPDATE_PREFERENCES',
+                    patch: { guideSeen: true },
+                  })
+                }
+              >
+                Пропустить
+              </Button>
+            </div>
+          </div>
+        </Card>
+      )}
 
       <section aria-label="Суточный ритм" className="space-y-3">
         {prayerMode === 'no_strength' && (
@@ -783,17 +794,44 @@ export function TodayPage({
           <ChevronRightIcon className="h-4 w-4 text-[var(--text-muted)]" />
         </button>
 
-        <button
-          type="button"
-          onClick={onOpenGuide}
-          className="flex w-full items-center justify-between gap-3 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] px-4 py-3 text-left transition-colors hover:border-[var(--border-strong)] cursor-pointer"
-        >
-          <span className="flex items-center gap-2.5 text-xs font-medium text-[var(--text-secondary)]">
-            <HelpCircleIcon className="h-4 w-4 text-[var(--accent-ochre)]" />
-            Путеводитель · Как здесь всё устроено
-          </span>
-          <ChevronRightIcon className="h-4 w-4 text-[var(--text-muted)]" />
-        </button>
+        {guideSeen && (
+          <button
+            type="button"
+            onClick={onOpenGuide}
+            className="flex w-full items-center justify-between gap-3 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] px-4 py-3 text-left transition-colors hover:border-[var(--border-strong)] cursor-pointer"
+          >
+            <span className="flex items-center gap-2.5 text-xs font-medium text-[var(--text-secondary)]">
+              <HelpCircleIcon className="h-4 w-4 text-[var(--accent-ochre)]" />
+              Путеводитель · Как здесь всё устроено
+            </span>
+            <ChevronRightIcon className="h-4 w-4 text-[var(--text-muted)]" />
+          </button>
+        )}
+
+        {APP_META.showSupportSection && APP_META.supportUrl.trim() && (
+          <aside
+            aria-label="Поддержать проект"
+            className="mt-2 flex items-center justify-between gap-3 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-subtle)]/55 px-4 py-3"
+          >
+            <div className="min-w-0 space-y-0.5">
+              <p className="inline-flex items-center gap-1.5 font-serif text-sm font-semibold text-[var(--text-primary)]">
+                <HeartIcon className="h-3.5 w-3.5 shrink-0 text-[var(--accent-rubric)]" />
+                <span>Поддержать «Молитвенник»</span>
+              </p>
+              <p className="text-xs text-[var(--text-secondary)]">
+                Всегда бесплатно и без рекламы
+              </p>
+            </div>
+            <a
+              href={APP_META.supportUrl.trim()}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="shrink-0 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-card)] px-3 py-1.5 text-xs font-medium text-[var(--accent-ochre)] transition-colors hover:border-[var(--accent-ochre)]/60 hover:bg-[var(--bg-subtle)]"
+            >
+              Поблагодарить →
+            </a>
+          </aside>
+        )}
       </section>
 
       <ChurchCalendarSheet

@@ -17,6 +17,7 @@ import { PSALMS_BY_ID } from '../../data/psalms';
 import { useAppStore } from '../../store';
 import { useBackButtonHandler } from '../../services/nativeBridge';
 import {
+  playGentleSilenceBell,
   triggerSilenceEndSignal,
   unlockSilenceAudio,
 } from '../../utils/silenceSignal';
@@ -115,7 +116,7 @@ function CommunionSilenceTimer({
   onComplete?: () => void;
 }) {
   const { state, dispatch } = useAppStore();
-  const { silenceBellEnabled, dndDuringPrayer } = state.preferences;
+  const { silenceBellEnabled } = state.preferences;
 
   const isOpening = variant === 'opening';
   const initialSec = isOpening
@@ -142,7 +143,6 @@ function CommunionSilenceTimer({
             hasVibratedRef.current = true;
             void triggerSilenceEndSignal({
               soundEnabled: silenceBellEnabled,
-              mutedByDnd: dndDuringPrayer,
             });
           }
           return 0;
@@ -152,7 +152,7 @@ function CommunionSilenceTimer({
     }, 1000);
 
     return () => window.clearInterval(timer);
-  }, [isRunning, remainingSec, silenceBellEnabled, dndDuringPrayer]);
+  }, [isRunning, remainingSec, silenceBellEnabled]);
 
   const handleSelectDuration = (next: number) => {
     hasVibratedRef.current = false;
@@ -168,7 +168,7 @@ function CommunionSilenceTimer({
   };
 
   const finished = remainingSec === 0;
-  const bellActive = silenceBellEnabled && !dndDuringPrayer;
+  const bellActive = silenceBellEnabled;
   const choices = isOpening ? OPENING_SILENCE_CHOICES : CLOSING_SILENCE_CHOICES;
 
   return (
@@ -177,11 +177,15 @@ function CommunionSilenceTimer({
         <button
           type="button"
           onClick={() => {
+            const nextEnabled = !silenceBellEnabled;
             unlockSilenceAudio();
             dispatch({
               type: 'UPDATE_PREFERENCES',
-              patch: { silenceBellEnabled: !silenceBellEnabled },
+              patch: { silenceBellEnabled: nextEnabled },
             });
+            if (nextEnabled) {
+              void playGentleSilenceBell();
+            }
           }}
           aria-pressed={silenceBellEnabled}
           aria-label={
@@ -209,8 +213,8 @@ function CommunionSilenceTimer({
           </RubricLabel>
           <p className="font-serif text-base leading-relaxed text-[var(--text-primary)]">
             {isOpening
-              ? 'Оставь спешку и побудь минуту в тишине перед Встречей со Христом.'
-              : 'Сохрани эту тишину в сердце — Господь уже ждёт тебя у Своей Чаши.'}
+              ? 'Оставьте спешку и побудьте минуту в тишине перед Встречей со Христом.'
+              : 'Сохраните эту тишину в сердце — Господь уже ждёт вас у Своей Чаши.'}
           </p>
         </div>
 
@@ -674,7 +678,7 @@ export function CommunionFlowView({
         onOpenSettings={() => setIsReadingSettingsOpen(true)}
       />
 
-      <main className="flex-1 space-y-5 px-4 pb-28 pt-4">
+      <main className="flex-1 space-y-5 px-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-4">
         {viewMode === 'steps' ? (
           <div>{renderStep(currentStep)}</div>
         ) : (

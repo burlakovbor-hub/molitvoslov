@@ -26,7 +26,7 @@ export const DAILY_PRAYERS: Record<string, PrayerItem> = {
           id: 'rem-pub-mercy',
           placement: 'after',
           tone: 'honesty',
-          text: 'Начни с тихого вдоха: «милостив будь» означает «обними меня Своей любовью таким, какой я есть».',
+          text: 'Начните с тихого вдоха: «милостив будь» означает «обними меня Своей любовью таким, какой я есть».',
         },
       },
     ],
@@ -113,7 +113,7 @@ export const DAILY_PRAYERS: Record<string, PrayerItem> = {
           id: 'rem-of-forgive',
           placement: 'after',
           tone: 'honesty',
-          text: 'Если кого-то сейчас трудно простить до конца — не фальшивь, а скажи Богу: «Господи, я хочу простить, помоги моему сердцу».',
+          text: 'Если кого-то сейчас трудно простить до конца — не фальшивьте, а скажите Богу: «Господи, я хочу простить, помоги моему сердцу».',
         },
       },
     ],
@@ -154,7 +154,7 @@ export const DAILY_PRAYERS: Record<string, PrayerItem> = {
   'prayer-glory-to-god': {
     id: 'prayer-glory-to-god',
     title: {
-      ru: 'Слава Богу за всё',
+      ru: 'Краткое славословие',
     },
     category: 'opening',
     stanzas: [
@@ -708,7 +708,7 @@ export const DAILY_PRAYERS: Record<string, PrayerItem> = {
       id: 'rem-h6-anchor',
       placement: 'before',
       tone: 'meaning',
-      text: 'Фраза-якорь часа: «Среди полуденной гонки — остановись и укрепи сердце во Христе».',
+      text: 'Фраза-якорь часа: «Среди полуденной гонки — остановитесь и укрепите сердце во Христе».',
     },
     stanzas: [
       {

@@ -5,6 +5,7 @@ import { PSALMS_BY_ID } from '../data/psalms';
 import { useAppStore } from '../store';
 import { useBackButtonHandler } from '../services/nativeBridge';
 import {
+  playGentleSilenceBell,
   triggerSilenceEndSignal,
   unlockSilenceAudio,
 } from '../utils/silenceSignal';
@@ -54,7 +55,6 @@ export function TimerPrayerPage({ onBack }: TimerPrayerPageProps) {
   const {
     timerConfig,
     silenceBellEnabled,
-    dndDuringPrayer,
     showBreathFormatting,
     showPastoralRemarks,
   } = state.preferences;
@@ -103,7 +103,6 @@ export function TimerPrayerPage({ onBack }: TimerPrayerPageProps) {
             hasVibratedRef.current = true;
             void triggerSilenceEndSignal({
               soundEnabled: silenceBellEnabled,
-              mutedByDnd: dndDuringPrayer,
             });
           }
           return 0;
@@ -113,7 +112,7 @@ export function TimerPrayerPage({ onBack }: TimerPrayerPageProps) {
     }, 1000);
 
     return () => window.clearInterval(interval);
-  }, [isRunning, remainingSec, silenceBellEnabled, dndDuringPrayer]);
+  }, [isRunning, remainingSec, silenceBellEnabled]);
 
   const handleSelectMinutes = (minutes: number) => {
     hasVibratedRef.current = false;
@@ -188,8 +187,8 @@ export function TimerPrayerPage({ onBack }: TimerPrayerPageProps) {
             Господи Иисусе Христе, Сыне Божий, помилуй меня, грешного.
           </p>
           <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-            Не считай поклоны и повторения. Произноси каждое слово тихо, как
-            будто говоришь его в первый раз, и останавливайся в паузе между
+            Не считайте поклоны и повторения. Произносите каждое слово тихо, как
+            будто говорите его в первый раз, и останавливайтесь в паузе между
             словами.
           </p>
         </div>
@@ -305,17 +304,21 @@ export function TimerPrayerPage({ onBack }: TimerPrayerPageProps) {
         </div>
       </header>
 
-      <main className="flex-1 space-y-5 px-4 pb-10 pt-4">
+      <main className="flex-1 space-y-5 px-4 pb-[calc(4rem+env(safe-area-inset-bottom))] pt-4">
         <Card tone={hasEnded ? 'ochre' : 'default'} padding="lg">
           <div className="relative flex flex-col items-center space-y-5 text-center">
             <button
               type="button"
               onClick={() => {
+                const nextEnabled = !silenceBellEnabled;
                 unlockSilenceAudio();
                 dispatch({
                   type: 'UPDATE_PREFERENCES',
-                  patch: { silenceBellEnabled: !silenceBellEnabled },
+                  patch: { silenceBellEnabled: nextEnabled },
                 });
+                if (nextEnabled) {
+                  void playGentleSilenceBell();
+                }
               }}
               aria-pressed={silenceBellEnabled}
               aria-label={
@@ -325,12 +328,12 @@ export function TimerPrayerPage({ onBack }: TimerPrayerPageProps) {
               }
               className={[
                 'absolute right-0 top-0 flex h-8 w-8 items-center justify-center rounded-full border transition-colors cursor-pointer',
-                silenceBellEnabled && !dndDuringPrayer
+                silenceBellEnabled
                   ? 'border-[var(--accent-ochre)]/50 bg-[var(--accent-ochre-soft)] text-[var(--accent-ochre)]'
                   : 'border-[var(--border-soft)] bg-[var(--bg-subtle)] text-[var(--text-muted)]',
               ].join(' ')}
             >
-              {silenceBellEnabled && !dndDuringPrayer ? (
+              {silenceBellEnabled ? (
                 <VolumeIcon className="h-4 w-4" />
               ) : (
                 <VolumeOffIcon className="h-4 w-4" />
@@ -345,7 +348,7 @@ export function TimerPrayerPage({ onBack }: TimerPrayerPageProps) {
                 Молитва по времени, а не по объёму
               </h1>
               <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-                Читай медленно и останавливайся там, где откликается сердце. По
+                Читайте медленно и останавливайтесь там, где откликается сердце. По
                 окончании прозвучит мягкий сигнал.
               </p>
             </div>
@@ -464,8 +467,8 @@ export function TimerPrayerPage({ onBack }: TimerPrayerPageProps) {
 
             {hasEnded && (
               <p className="rounded-xl bg-[var(--bg-card)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--text-primary)]">
-                Время молитвы вышло. Спокойно дочитай текущую строку, побудь
-                несколько секунд в тишине и возвращайся в день с миром.
+                Время молитвы вышло. Спокойно дочитайте текущую строку, побудьте
+                несколько секунд в тишине и возвращайтесь в день с миром.
               </p>
             )}
           </div>

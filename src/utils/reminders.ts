@@ -29,7 +29,7 @@ export const REMINDER_SLOT_META: ReminderSlotMeta[] = [
     id: 'hour6',
     label: '6-й час',
     notificationTitle: 'Молитвенник · 6-й час',
-    invitationText: '6-й час: остановись на пару минут, выдохни',
+    invitationText: '6-й час: остановитесь на пару минут, выдохните',
   },
   {
     id: 'hour9',

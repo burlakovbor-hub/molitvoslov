@@ -123,8 +123,8 @@ export function DailyScriptureStep({
       )}
 
       <p className="border-l-2 border-[var(--accent-slate)]/55 pl-3 text-xs italic leading-relaxed text-[var(--text-secondary)]">
-        Если какой-то стих задел сердце — вернись к нему, поразмышляй о нём или
-        просто побудь с ним в тишине.
+        Если какой-то стих задел сердце — вернитесь к нему, поразмышляйте о нём
+        или просто побудьте с ним в тишине.
       </p>
 
       {((activeScripture.historicalContext &&

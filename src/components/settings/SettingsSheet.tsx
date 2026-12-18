@@ -1,7 +1,6 @@
 import { useRef, useState, type ChangeEvent } from 'react';
 import type {
   FontSizePreference,
-  LiturgicalSeason,
   ReadingStyle,
   SilenceDurationSec,
   ThemePreference,
@@ -23,7 +22,10 @@ import {
   isAndroidDndSupported,
   openAndroidDndSettings,
 } from '../../services/prayerDnd';
-import { unlockSilenceAudio } from '../../utils/silenceSignal';
+import {
+  playGentleSilenceBell,
+  unlockSilenceAudio,
+} from '../../utils/silenceSignal';
 import { APP_META } from '../../config/appMeta';
 import {
   Badge,
@@ -113,16 +115,6 @@ const SILENCE_OPTIONS: { value: `${SilenceDurationSec}`; label: string }[] = [
 ];
 
 const TIMER_MINUTE_PRESETS = [5, 10, 15, 20, 30];
-
-const LITURGICAL_OPTIONS: { value: LiturgicalSeason | 'auto'; label: string }[] = [
-  { value: 'auto', label: 'Авто по календарю' },
-  { value: 'ordinary', label: 'Обычный день' },
-  { value: 'sunday', label: 'Воскресный день' },
-  { value: 'fast', label: 'Постный день' },
-  { value: 'great_lent', label: 'Великий пост' },
-  { value: 'bright_week', label: 'Светлая седмица' },
-  { value: 'feast', label: 'Праздничный день' },
-];
 
 export function SettingsSheet({
   open,
@@ -412,7 +404,7 @@ export function SettingsSheet({
                   Время молитвы по таймеру
                 </p>
                 <p className="mt-0.5 text-[11px] text-[var(--text-secondary)]">
-                  Читаешь неспешно, пока длится выбранное время, не гонясь за объёмом.
+                  Читаете неспешно, пока длится выбранное время, не гонясь за объёмом.
                 </p>
                 <div className="mt-2.5 flex flex-wrap gap-1.5">
                   {TIMER_MINUTE_PRESETS.map((minutes) => {
@@ -519,10 +511,14 @@ export function SettingsSheet({
               type="checkbox"
               checked={preferences.silenceBellEnabled}
               onChange={(e) => {
-                if (e.target.checked) unlockSilenceAudio();
+                const next = e.target.checked;
+                if (next) {
+                  unlockSilenceAudio();
+                  void playGentleSilenceBell();
+                }
                 dispatch({
                   type: 'UPDATE_PREFERENCES',
-                  patch: { silenceBellEnabled: e.target.checked },
+                  patch: { silenceBellEnabled: next },
                 });
               }}
               className="h-4 w-4 shrink-0 accent-[var(--accent-ochre)]"
@@ -549,7 +545,7 @@ export function SettingsSheet({
             <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
               {androidDnd
                 ? 'На Android временно включает системный режим «Не беспокоить» на экранах молитвы и возвращает прежний режим при выходе.'
-                : 'Отключает внутренние звуки Молитвенника во время чтения. Также можно переключать колокольчиком в шапке молитвы.'}
+                : 'Напоминает включить системный режим «Не беспокоить» на iPhone и в браузере. Также можно переключать колокольчиком в шапке молитвы.'}
             </p>
             {dndHint && (
               <p className="text-xs leading-relaxed text-[var(--accent-ochre)]">
@@ -566,36 +562,6 @@ export function SettingsSheet({
               </Button>
             )}
           </div>
-        </section>
-
-        <section className="space-y-2">
-          <label
-            htmlFor="liturgical-context-select"
-            className="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]"
-          >
-            Церковный ритм дня
-          </label>
-          <select
-            id="liturgical-context-select"
-            value={preferences.liturgicalContextOverride}
-            onChange={(e) =>
-              dispatch({
-                type: 'UPDATE_PREFERENCES',
-                patch: {
-                  liturgicalContextOverride: e.target.value as
-                    | LiturgicalSeason
-                    | 'auto',
-                },
-              })
-            }
-            className="w-full rounded-xl border border-[var(--border-soft)] bg-[var(--bg-subtle)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent-ochre)]"
-          >
-            {LITURGICAL_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
         </section>
 
         <section className="space-y-2 border-t border-[var(--border-soft)] pt-4">

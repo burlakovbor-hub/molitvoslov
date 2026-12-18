@@ -55,7 +55,6 @@ export function PrayerFlowPage({ session, onBack }: PrayerFlowPageProps) {
     openingSilenceSec,
     closingSilenceSec,
     silenceBellEnabled,
-    dndDuringPrayer,
     showBreathFormatting,
     showPastoralRemarks,
   } = state.preferences;
@@ -139,7 +138,6 @@ export function PrayerFlowPage({ session, onBack }: PrayerFlowPageProps) {
             timerVibratedRef.current = true;
             void triggerSilenceEndSignal({
               soundEnabled: silenceBellEnabled,
-              mutedByDnd: dndDuringPrayer,
             });
           }
           return 0;
@@ -149,7 +147,7 @@ export function PrayerFlowPage({ session, onBack }: PrayerFlowPageProps) {
     }, 1000);
 
     return () => window.clearInterval(interval);
-  }, [readingStyle, isTimerPaused, remainingTimerSec, silenceBellEnabled, dndDuringPrayer]);
+  }, [readingStyle, isTimerPaused, remainingTimerSec, silenceBellEnabled]);
 
   const currentStep = resolved.steps[stepIndex] ?? resolved.steps[0];
   const isFirstStep = stepIndex === 0;
@@ -285,7 +283,7 @@ export function PrayerFlowPage({ session, onBack }: PrayerFlowPageProps) {
         onOpenSettings={() => setIsReadingSettingsOpen(true)}
       />
 
-      <main className="flex-1 space-y-4 px-4 pb-28 pt-4">
+      <main className="flex-1 space-y-4 px-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-4">
         {readingStyle === 'by_timer' && (
           <TimerBanner
             totalSeconds={totalTimerSec}

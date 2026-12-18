@@ -9,6 +9,7 @@ import {
 import { useAppStore } from '../../store';
 import { useBackButtonHandler } from '../../services/nativeBridge';
 import {
+  playGentleSilenceBell,
   triggerSilenceEndSignal,
   unlockSilenceAudio,
 } from '../../utils/silenceSignal';
@@ -82,7 +83,7 @@ function ThanksgivingSilenceTimer({
   onComplete?: () => void;
 }) {
   const { state, dispatch } = useAppStore();
-  const { silenceBellEnabled, dndDuringPrayer } = state.preferences;
+  const { silenceBellEnabled } = state.preferences;
 
   const isOpening = variant === 'opening';
   const initialSec = isOpening ? 60 : 30;
@@ -103,7 +104,6 @@ function ThanksgivingSilenceTimer({
             hasVibratedRef.current = true;
             void triggerSilenceEndSignal({
               soundEnabled: silenceBellEnabled,
-              mutedByDnd: dndDuringPrayer,
             });
           }
           return 0;
@@ -113,7 +113,7 @@ function ThanksgivingSilenceTimer({
     }, 1000);
 
     return () => window.clearInterval(timer);
-  }, [isRunning, remainingSec, silenceBellEnabled, dndDuringPrayer]);
+  }, [isRunning, remainingSec, silenceBellEnabled]);
 
   const handleSelectDuration = (next: number) => {
     hasVibratedRef.current = false;
@@ -129,7 +129,7 @@ function ThanksgivingSilenceTimer({
   };
 
   const finished = remainingSec === 0;
-  const bellActive = silenceBellEnabled && !dndDuringPrayer;
+  const bellActive = silenceBellEnabled;
   const choices = isOpening ? OPENING_SILENCE_CHOICES : CLOSING_SILENCE_CHOICES;
 
   return (
@@ -138,11 +138,15 @@ function ThanksgivingSilenceTimer({
         <button
           type="button"
           onClick={() => {
+            const nextEnabled = !silenceBellEnabled;
             unlockSilenceAudio();
             dispatch({
               type: 'UPDATE_PREFERENCES',
-              patch: { silenceBellEnabled: !silenceBellEnabled },
+              patch: { silenceBellEnabled: nextEnabled },
             });
+            if (nextEnabled) {
+              void playGentleSilenceBell();
+            }
           }}
           aria-pressed={silenceBellEnabled}
           aria-label={
@@ -170,8 +174,8 @@ function ThanksgivingSilenceTimer({
           </RubricLabel>
           <p className="font-serif text-base leading-relaxed text-[var(--text-primary)]">
             {isOpening
-              ? 'Не торопись возвращаться в суету. Побудь минуту в тишине — Христос сейчас рядом.'
-              : 'Сохрани этот тихий мир в сегодняшнем дне — Господь идёт рядом с тобой.'}
+              ? 'Не торопитесь возвращаться в суету. Побудьте минуту в тишине — Христос сейчас рядом.'
+              : 'Сохраните этот тихий мир в сегодняшнем дне — Господь идёт рядом с вами.'}
           </p>
         </div>
 
@@ -345,20 +349,32 @@ export function CommunionThanksgivingFlowView({
           />
         );
 
-      case 'prayers':
+      case 'prayers': {
+        const numberedIds = prayers
+          .filter(
+            (item) =>
+              item.id !== 'thanks-0-intro' && item.id !== 'thanks-6-closing',
+          )
+          .map((item) => item.id);
+
         return (
           <div className="space-y-6">
             {prayers.map((prayer, idx) => {
               const isFav = state.favoritePrayerIds.includes(prayer.id);
+              const prayerNum = numberedIds.indexOf(prayer.id);
+              const rubricLabel =
+                prayer.id === 'thanks-0-intro'
+                  ? 'Начало чина'
+                  : prayer.id === 'thanks-6-closing'
+                    ? 'Завершение чина'
+                    : `Благодарственная молитва ${prayerNum + 1} из ${numberedIds.length}`;
               return (
                 <div key={prayer.id} className="space-y-5">
                   {idx > 0 && <StoneDivider variant="triad" />}
                   <article className="space-y-4 px-1">
                     <header className="flex items-start justify-between gap-3">
                       <div className="min-w-0 space-y-1">
-                        <RubricLabel>
-                          Благодарственная молитва {idx + 1} из {prayers.length}
-                        </RubricLabel>
+                        <RubricLabel>{rubricLabel}</RubricLabel>
                         <h2 className="font-serif text-xl font-semibold leading-snug text-[var(--text-primary)]">
                           {prayer.title.ru}
                         </h2>
@@ -409,6 +425,7 @@ export function CommunionThanksgivingFlowView({
             })}
           </div>
         );
+      }
 
       case 'after_chalice':
         return (
@@ -473,7 +490,7 @@ export function CommunionThanksgivingFlowView({
         onOpenSettings={() => setIsReadingSettingsOpen(true)}
       />
 
-      <main className="flex-1 space-y-5 px-4 pb-28 pt-4">
+      <main className="flex-1 space-y-5 px-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-4">
         {viewMode === 'steps' ? (
           <div>{renderStep(currentStep)}</div>
         ) : (

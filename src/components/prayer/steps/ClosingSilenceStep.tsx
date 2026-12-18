@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { DailySlot, PrayerMode, SilenceDurationSec } from '../../../types';
 import { useAppStore } from '../../../store';
 import {
+  playGentleSilenceBell,
   triggerSilenceEndSignal,
   unlockSilenceAudio,
 } from '../../../utils/silenceSignal';
@@ -29,7 +30,7 @@ const CLOSING_DURATIONS: { value: 30 | 60; label: string }[] = [
 
 function getPeacefulGreeting(slot: DailySlot, mode: PrayerMode): string {
   if (mode === 'hard_times' || mode === 'no_strength') {
-    return 'Хорошо, что ты побыл(а) перед Богом';
+    return 'Хорошо, что вы побыли перед Богом';
   }
   if (slot === 'evening') {
     return 'Мирной ночи';
@@ -44,7 +45,7 @@ export function ClosingSilenceStep({
   onComplete,
 }: ClosingSilenceStepProps) {
   const { state, dispatch } = useAppStore();
-  const { silenceBellEnabled, dndDuringPrayer } = state.preferences;
+  const { silenceBellEnabled } = state.preferences;
 
   const initialSec: 30 | 60 = defaultDurationSec >= 60 ? 60 : 30;
   const [durationSec, setDurationSec] = useState<30 | 60>(initialSec);
@@ -63,7 +64,6 @@ export function ClosingSilenceStep({
             hasSignaledRef.current = true;
             void triggerSilenceEndSignal({
               soundEnabled: silenceBellEnabled,
-              mutedByDnd: dndDuringPrayer,
             });
           }
           return 0;
@@ -73,7 +73,7 @@ export function ClosingSilenceStep({
     }, 1000);
 
     return () => window.clearInterval(timer);
-  }, [isRunning, remainingSec, silenceBellEnabled, dndDuringPrayer]);
+  }, [isRunning, remainingSec, silenceBellEnabled]);
 
   const handleSelectDuration = (next: 30 | 60) => {
     hasSignaledRef.current = false;
@@ -96,7 +96,7 @@ export function ClosingSilenceStep({
 
   const peacefulMessage = getPeacefulGreeting(slot, mode);
   const finished = remainingSec === 0;
-  const bellActive = silenceBellEnabled && !dndDuringPrayer;
+  const bellActive = silenceBellEnabled;
 
   return (
     <Card tone="ochre" padding="lg">
@@ -104,11 +104,15 @@ export function ClosingSilenceStep({
         <button
           type="button"
           onClick={() => {
+            const nextEnabled = !silenceBellEnabled;
             unlockSilenceAudio();
             dispatch({
               type: 'UPDATE_PREFERENCES',
-              patch: { silenceBellEnabled: !silenceBellEnabled },
+              patch: { silenceBellEnabled: nextEnabled },
             });
+            if (nextEnabled) {
+              void playGentleSilenceBell();
+            }
           }}
           aria-pressed={silenceBellEnabled}
           aria-label={
@@ -140,7 +144,7 @@ export function ClosingSilenceStep({
             Завершающая тишина
           </p>
           <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-            Не торопись сразу возвращаться в поток дел. Побудь немного в покое —
+            Не торопитесь сразу возвращаться в поток дел. Побудьте немного в покое —
             по окончании прозвучит мягкий сигнал.
           </p>
         </div>

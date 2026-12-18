@@ -81,7 +81,7 @@ export function ModeSelectorSheet({
       open={open}
       onClose={onClose}
       title="Выбор меры и ритма"
-      subtitle="Выбирай по сегодняшним силам и состоянию"
+      subtitle="Выбирайте по сегодняшним силам и состоянию"
     >
       <div className="space-y-5">
         <Card tone="subtle" padding="sm">

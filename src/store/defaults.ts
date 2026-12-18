@@ -118,6 +118,7 @@ export const DEFAULT_APP_STATE: AppState = {
     liturgicalContextOverride: 'auto',
     communionPrepLevel: 'quiet_encounter',
     hasCompletedOnboarding: false,
+    guideSeen: false,
     reminders: {
       enabled: false,
       morning: { enabled: true, time: '07:30' },

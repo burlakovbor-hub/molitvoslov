@@ -41,10 +41,18 @@ import {
   SectionGuideTrigger,
 } from '../components/guide/SectionGuideCard';
 import { FullPsalterView } from '../components/soul/FullPsalterView';
+import { FullScriptureView } from '../components/soul/FullScriptureView';
 import { FamilyPrayerSection } from '../components/soul/FamilyPrayerSection';
 import type { FamilyPrayerScenarioId } from '../data/familyPrayer';
 
-type SoulTab = 'psalms' | 'family' | 'akathists' | 'everyday' | 'amvrosy' | 'favorites';
+type SoulTab =
+  | 'psalms'
+  | 'scripture'
+  | 'family'
+  | 'akathists'
+  | 'everyday'
+  | 'amvrosy'
+  | 'favorites';
 type PsalterMode = 'by_state' | 'full_psalter';
 type PsalmFilter = 'all' | 'favorites' | SoulStateTag;
 type AmvrosyFilter = 'all' | AmvrosyTopic;
@@ -83,7 +91,8 @@ export function SoulPage({
   onGoHome,
 }: SoulPageProps) {
   const { state, dispatch } = useAppStore();
-  const { showBreathFormatting, showPastoralRemarks } = state.preferences;
+  const { showBreathFormatting, showPastoralRemarks, fontSize } =
+    state.preferences;
 
   const [activeTab, setActiveTab] = useState<SoulTab>(() => {
     if (entryHint === 'everyday') return 'everyday';
@@ -93,6 +102,7 @@ export function SoulPage({
   });
   const [psalterMode, setPsalterMode] = useState<PsalterMode>('by_state');
   const [isReadingFullPsalter, setIsReadingFullPsalter] = useState(false);
+  const [isReadingFullScripture, setIsReadingFullScripture] = useState(false);
   const [familyScenario, setFamilyScenario] = useState<FamilyPrayerScenarioId>(
     () => (entryHint === 'family_communion' ? 'communion' : 'morning'),
   );
@@ -144,18 +154,14 @@ export function SoulPage({
 
   const soulTabs: { value: SoulTab; label: string; withFlame?: boolean }[] = [
     { value: 'psalms', label: 'Псалтирь' },
+    { value: 'scripture', label: 'Писание' },
     { value: 'family', label: 'С детьми', withFlame: true },
     { value: 'akathists', label: 'Акафисты' },
     { value: 'everyday', label: 'Молитвы' },
-    { value: 'amvrosy', label: 'Амвросий Оптинский' },
-    {
-      value: 'favorites',
-      label:
-        totalFavoritesCount > 0
-          ? `Избранное (${totalFavoritesCount})`
-          : 'Избранное',
-    },
+    { value: 'amvrosy', label: 'Слова старца' },
   ];
+
+  const isReadingFullText = isReadingFullPsalter || isReadingFullScripture;
 
   const filteredPsalms = PSALMS.filter((psalm) => {
     if (psalmFilter === 'all') return true;
@@ -509,18 +515,43 @@ export function SoulPage({
 
   return (
     <div className="space-y-4">
-      {!isReadingFullPsalter && (
+      {!isReadingFullText && (
         <>
           <div className="flex items-center justify-between gap-2">
-            <h1 className="font-serif text-xl font-semibold text-[var(--text-primary)]">
-              Псалтирь, молитвы и слова старца
+            <h1 className="min-w-0 font-serif text-xl font-semibold leading-snug text-[var(--text-primary)]">
+              Псалтирь, Писание и молитвы
             </h1>
-            {activeTab === 'psalms' && (
-              <SectionGuideTrigger
-                id="soul"
-                label="Как читать псалмы по состоянию души"
-              />
-            )}
+            <div className="flex shrink-0 items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() =>
+                  setActiveTab(activeTab === 'favorites' ? 'psalms' : 'favorites')
+                }
+                aria-pressed={activeTab === 'favorites'}
+                className={[
+                  'inline-flex h-8 items-center gap-1 rounded-full border px-2.5 text-xs font-medium transition-colors cursor-pointer',
+                  activeTab === 'favorites'
+                    ? 'border-[var(--accent-ochre)] bg-[var(--accent-ochre-soft)] text-[var(--accent-ochre)]'
+                    : 'border-[var(--border-soft)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+                ].join(' ')}
+              >
+                <HeartIcon
+                  className="h-3.5 w-3.5"
+                  fill={activeTab === 'favorites' ? 'currentColor' : 'none'}
+                />
+                <span>
+                  {totalFavoritesCount > 0
+                    ? `Избранное (${totalFavoritesCount})`
+                    : 'Избранное'}
+                </span>
+              </button>
+              {activeTab === 'psalms' && (
+                <SectionGuideTrigger
+                  id="soul"
+                  label="Как читать псалмы по состоянию души"
+                />
+              )}
+            </div>
           </div>
 
           {activeTab === 'psalms' && (
@@ -534,7 +565,10 @@ export function SoulPage({
           <div
             role="tablist"
             aria-label="Разделы для души"
-            className="flex gap-1.5 overflow-x-auto rounded-2xl bg-[var(--bg-subtle)] p-1.5"
+            className={[
+              'grid gap-1.5 rounded-2xl bg-[var(--bg-subtle)] p-1.5',
+              fontSize === 'xxl' ? 'grid-cols-2' : 'grid-cols-3',
+            ].join(' ')}
           >
             {soulTabs.map((tab) => {
               const active = activeTab === tab.value;
@@ -546,16 +580,16 @@ export function SoulPage({
                   aria-selected={active}
                   onClick={() => setActiveTab(tab.value)}
                   className={[
-                    'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-2 text-xs font-medium transition-all cursor-pointer',
+                    'inline-flex min-w-0 items-center justify-center gap-1 rounded-xl px-2 py-2.5 text-center text-xs font-medium leading-tight transition-all cursor-pointer',
                     active
                       ? 'bg-[var(--bg-card)] text-[var(--text-primary)] shadow-xs'
                       : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
                   ].join(' ')}
                 >
                   {tab.withFlame && (
-                    <FlameIcon className="h-3.5 w-3.5 text-[var(--accent-rubric)]" />
+                    <FlameIcon className="h-3.5 w-3.5 shrink-0 text-[var(--accent-rubric)]" />
                   )}
-                  <span>{tab.label}</span>
+                  <span className="truncate">{tab.label}</span>
                 </button>
               );
             })}
@@ -636,8 +670,8 @@ export function SoulPage({
           {filteredPsalms.length === 0 ? (
             <Card tone="subtle" padding="md">
               <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-                В этом фильтре пока нет псалмов. Выбери другой тег состояния или
-                открой «Все псалмы».
+                В этом фильтре пока нет псалмов. Выберите другой тег состояния или
+                откройте «Все псалмы».
               </p>
             </Card>
           ) : (
@@ -701,6 +735,13 @@ export function SoulPage({
             </div>
           )}
         </div>
+      )}
+
+      {activeTab === 'scripture' && (
+        <FullScriptureView
+          onGoHome={onGoHome}
+          onReadingStateChange={setIsReadingFullScripture}
+        />
       )}
 
       {activeTab === 'family' && (
@@ -960,7 +1001,7 @@ export function SoulPage({
                   В избранном пока пусто
                 </p>
                 <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-                  Нажимай на сердечко рядом с любимыми псалмами и молитвами —
+                  Нажимайте на сердечко рядом с любимыми псалмами и молитвами —
                   внутри правила или здесь — и они всегда будут под рукой.
                 </p>
               </div>

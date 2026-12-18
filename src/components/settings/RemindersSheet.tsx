@@ -129,7 +129,7 @@ export function RemindersSheet({ open, onClose }: RemindersSheetProps) {
       const hour6 = REMINDER_SLOT_META.find((item) => item.id === 'hour6');
       const sent = await sendNativeTestNotification(
         hour6?.notificationTitle ?? 'Молитвенник · Проверка',
-        hour6?.invitationText ?? '6-й час: остановись на пару минут, выдохни',
+        hour6?.invitationText ?? '6-й час: остановитесь на пару минут, выдохните',
       );
       const nextPerm = await checkNativeNotificationPermission();
       setPermission(nextPerm);

@@ -15,7 +15,7 @@ export function ActOfOfferingStep({ prompt }: ActOfOfferingStepProps) {
 
         <p className="font-serif text-lg leading-relaxed text-[var(--text-primary)]">
           Если на душе пусто или сейчас нечего сказать — это нормально. Просто
-          побудь немного в тишине перед Богом.
+          побудьте немного в тишине перед Богом.
         </p>
       </div>
     </Card>

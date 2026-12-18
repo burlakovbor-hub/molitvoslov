@@ -179,13 +179,27 @@ export function OnboardingFlow() {
         )}
 
         {step === 1 && (
-          <div className="my-auto space-y-5">
+          <div className="my-auto space-y-4">
+            <Card tone="default" variant="stone" padding="sm">
+              <div className="space-y-1 px-0.5">
+                <p className="font-serif text-sm font-semibold text-[var(--text-primary)]">
+                  О чём этот Молитвенник
+                </p>
+                <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                  Простоять пять минут перед Богом с живым, нерассеянным сердцем
+                  труднее и глубже, чем прочитать двадцать страниц на автопилоте.
+                  Этот Молитвенник не отменяет обычные молитвословы — он помогает
+                  выйти из механической вычитки и слышать живое слово Писания.
+                </p>
+              </div>
+            </Card>
+
             <div className="space-y-1.5">
               <p className="text-xs font-medium uppercase tracking-wider text-[var(--accent-ochre)]">
                 Шаг 2 · Способ молитвы
               </p>
               <h2 className="font-serif text-2xl font-semibold text-[var(--text-primary)]">
-                Как тебе ближе проходить правило?
+                Как вам ближе проходить правило?
               </h2>
               <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
                 Способ можно в любой момент переключить в настройках чтения.
@@ -234,7 +248,7 @@ export function OnboardingFlow() {
                     <Badge tone="slate">метод свт. Феофана</Badge>
                   </div>
                   <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-                    Отводишь выбранное время (например, 10 минут) и читаешь не спеша,
+                    Отводите выбранное время (например, 10 минут) и читаете не спеша,
                     без тревоги дочитать весь объём.
                   </p>
                 </button>
@@ -276,13 +290,13 @@ export function OnboardingFlow() {
                 Шаг 3 · Мера молитвы
               </p>
               <h2 className="font-serif text-2xl font-semibold text-[var(--text-primary)]">
-                Выбери ритм на сегодня
+                Выберите ритм на сегодня
               </h2>
             </div>
 
             <Card tone="ochre" padding="md">
               <p className="text-xs leading-relaxed text-[var(--text-primary)]">
-                Это не уровни сложности и не игра. Ритм — это мера по твоим
+                Это не уровни сложности и не игра. Ритм — это мера по вашим
                 сегодняшним силам. Перейти с «Глубокого ритма» на «Первые шаги»,
                 «Тяжело» или «Нет сил» в трудный день — не откат назад, а
                 трезвость и забота о душе.
@@ -402,7 +416,7 @@ export function OnboardingFlow() {
 
             <Card tone="default" padding="md">
               <p className="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
-                Твоя отправная настройка
+                Ваша отправная настройка
               </p>
               <dl className="mt-2.5 space-y-2 text-xs sm:text-sm">
                 <div className="flex justify-between gap-3">

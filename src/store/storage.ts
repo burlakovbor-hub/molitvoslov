@@ -198,10 +198,8 @@ export function hydrateAppState(parsed: unknown): AppState {
       VALID_THEMES.has(preferencesRaw.theme as UserPreferences['theme'])
         ? (preferencesRaw.theme as UserPreferences['theme'])
         : defaultPrefs.theme,
-    liturgicalContextOverride:
-      typeof preferencesRaw.liturgicalContextOverride === 'string'
-        ? (preferencesRaw.liturgicalContextOverride as UserPreferences['liturgicalContextOverride'])
-        : defaultPrefs.liturgicalContextOverride,
+    // Церковный календарь всегда работает автоматически (ручной выбор убран в v1.4.6)
+    liturgicalContextOverride: 'auto',
     communionPrepLevel: normalizeCommunionPrepLevel(
       preferencesRaw.communionPrepLevel,
     ),
@@ -209,6 +207,10 @@ export function hydrateAppState(parsed: unknown): AppState {
       typeof preferencesRaw.hasCompletedOnboarding === 'boolean'
         ? preferencesRaw.hasCompletedOnboarding
         : defaultPrefs.hasCompletedOnboarding,
+    guideSeen:
+      typeof preferencesRaw.guideSeen === 'boolean'
+        ? preferencesRaw.guideSeen
+        : defaultPrefs.guideSeen,
     reminders: {
       enabled:
         typeof remindersRaw.enabled === 'boolean'

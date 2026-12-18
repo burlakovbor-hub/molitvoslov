@@ -219,6 +219,13 @@ function AppContent() {
     }
   };
 
+  const handleOpenGuide = () => {
+    if (!state.preferences.guideSeen) {
+      dispatch({ type: 'UPDATE_PREFERENCES', patch: { guideSeen: true } });
+    }
+    setIsGuideOpen(true);
+  };
+
   const handleGuideNavigate = (target: AppGuideActionTarget) => {
     setIsGuideOpen(false);
     switch (target) {
@@ -366,7 +373,7 @@ function AppContent() {
               setSoulEntryHint('amvrosy');
               setActiveTab('soul');
             }}
-            onOpenGuide={() => setIsGuideOpen(true)}
+            onOpenGuide={handleOpenGuide}
             onOpenSchoolTab={handleOpenSchoolTab}
             onMentorAction={handleMentorAction}
           />
@@ -403,7 +410,7 @@ function AppContent() {
         open={isSettingsOpen}
         onClose={() => setIsSettingsOpen(false)}
         onOpenReminders={() => setIsRemindersOpen(true)}
-        onOpenGuide={() => setIsGuideOpen(true)}
+        onOpenGuide={handleOpenGuide}
         onOpenSchool={() => handleOpenSchoolTab('tips')}
         onOpenTimerMode={() => setIsTimerModeOpen(true)}
         onReplayOnboarding={() =>

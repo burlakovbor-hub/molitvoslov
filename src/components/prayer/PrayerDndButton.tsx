@@ -1,5 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useAppStore } from '../../store';
+import { useBackButtonHandler } from '../../services/nativeBridge';
 import {
   checkAndroidDndAccess,
   disableAndroidPrayerDnd,
@@ -8,7 +10,7 @@ import {
   openAndroidDndSettings,
   usePrayerDndSession,
 } from '../../services/prayerDnd';
-import { BellIcon, BellOffIcon, BottomSheet, Button } from '../ui';
+import { BellIcon, BellOffIcon, Button, XIcon } from '../ui';
 
 const WEB_DND_HINT_SEEN_KEY = 'molitvennik.dnd.webHintSeen';
 
@@ -28,13 +30,92 @@ function markWebDndHintSeen(): void {
   }
 }
 
+interface CenteredDndModalProps {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  subtitle?: string;
+  children: React.ReactNode;
+}
+
+function CenteredDndModal({
+  open,
+  onClose,
+  title,
+  subtitle,
+  children,
+}: CenteredDndModalProps) {
+  useBackButtonHandler(open, onClose);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        onClose();
+      }
+    };
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [open, onClose]);
+
+  if (!open || typeof document === 'undefined') return null;
+
+  return createPortal(
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+      className="fixed inset-0 z-50 flex items-center justify-center px-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(1.5rem+env(safe-area-inset-bottom))]"
+    >
+      <div
+        className="fixed inset-0 backdrop-blur-[2px]"
+        style={{ backgroundColor: 'var(--overlay-backdrop)' }}
+        onClick={onClose}
+      />
+
+      <div className="relative z-10 flex max-h-[82dvh] w-full max-w-sm flex-col overflow-hidden rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-card)] shadow-2xl">
+        <div className="flex items-start justify-between gap-3 border-b border-[var(--border-soft)] px-5 pb-3.5 pt-4">
+          <div className="min-w-0">
+            <h2 className="font-serif text-lg font-semibold leading-snug text-[var(--text-primary)]">
+              {title}
+            </h2>
+            {subtitle && (
+              <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                {subtitle}
+              </p>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Закрыть"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--bg-subtle)] text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] cursor-pointer"
+          >
+            <XIcon className="h-4 w-4" />
+          </button>
+        </div>
+
+        <div className="overflow-y-auto px-5 py-4">{children}</div>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
 /**
  * Компактная кнопка колокольчика в шапке экранов чтения:
  * включает режим «Не отвлекать во время молитвы».
  * - На Android (Capacitor): управляет системным «Не беспокоить» и возвращает
  *   прежний режим автоматически после выхода.
- * - В PWA / на iPhone: приглушает внутренние звуки Молитвенника и
- *   показывает короткую честную подсказку о системном «Не беспокоить».
+ * - В PWA / на iPhone: показывает короткую честную подсказку о системном «Не беспокоить».
  */
 export function PrayerDndButton() {
   const { state, dispatch } = useAppStore();
@@ -103,7 +184,7 @@ export function PrayerDndButton() {
         )}
       </button>
 
-      <BottomSheet
+      <CenteredDndModal
         open={isAndroidPermissionModalOpen}
         onClose={() => setIsAndroidPermissionModalOpen(false)}
         title="Не отвлекать во время молитвы"
@@ -117,8 +198,8 @@ export function PrayerDndButton() {
           </p>
           <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
             Как только вы выйдете из молитвы или свернёте приложение, ваш
-            прежний режим звука вернётся автоматически. Будильники при этом
-            продолжат работать.
+            прежний режим звука вернётся автоматически. Будильники и мягкий
+            звон тишины при этом продолжат работать.
           </p>
           <div className="flex flex-col gap-2 pt-1">
             <Button
@@ -146,13 +227,13 @@ export function PrayerDndButton() {
             </Button>
           </div>
         </div>
-      </BottomSheet>
+      </CenteredDndModal>
 
-      <BottomSheet
+      <CenteredDndModal
         open={isWebHintOpen}
         onClose={() => setIsWebHintOpen(false)}
         title="Тишина во время молитвы"
-        subtitle="Внутренние звуки Молитвенника приглушены"
+        subtitle="Подсказка для iPhone и браузера"
       >
         <div className="space-y-4">
           <p className="text-sm leading-relaxed text-[var(--text-primary)]">
@@ -161,8 +242,9 @@ export function PrayerDndButton() {
           </p>
           <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
             Браузер не имеет доступа к системным уведомлениям других приложений,
-            поэтому внутри Молитвенника мы приглушили собственный звон, а
-            системную тишину можно включить одним свайпом.
+            поэтому системную тишину удобно включать одним свайпом. Мягкий звон
+            в конце паузы тишины можно отдельно включать и выключать иконкой
+            динамика.
           </p>
           <Button
             variant="primary"
@@ -173,7 +255,7 @@ export function PrayerDndButton() {
             Понятно
           </Button>
         </div>
-      </BottomSheet>
+      </CenteredDndModal>
     </>
   );
 }

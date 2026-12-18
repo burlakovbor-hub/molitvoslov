@@ -79,7 +79,7 @@ export function TimerBanner({
         <Card tone="ochre" padding="md">
           <div className="flex items-start justify-between gap-2">
             <p className="text-xs leading-relaxed text-[var(--text-primary)]">
-              Время молитвы подошло к концу — ты можешь спокойно дочитать эту
+              Время молитвы подошло к концу — вы можете спокойно дочитать эту
               молитву и перейти к тишине.
             </p>
             <button

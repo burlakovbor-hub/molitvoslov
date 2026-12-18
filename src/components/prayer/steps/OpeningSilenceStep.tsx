@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { SilenceDurationSec } from '../../../types';
 import { useAppStore } from '../../../store';
 import {
+  playGentleSilenceBell,
   triggerSilenceEndSignal,
   unlockSilenceAudio,
 } from '../../../utils/silenceSignal';
@@ -33,7 +34,7 @@ export function OpeningSilenceStep({
   onAdvance,
 }: OpeningSilenceStepProps) {
   const { state, dispatch } = useAppStore();
-  const { silenceBellEnabled, dndDuringPrayer } = state.preferences;
+  const { silenceBellEnabled } = state.preferences;
 
   const initialSec: 30 | 60 | 120 =
     defaultDurationSec === 0 ? 60 : defaultDurationSec;
@@ -53,7 +54,6 @@ export function OpeningSilenceStep({
             hasSignaledRef.current = true;
             void triggerSilenceEndSignal({
               soundEnabled: silenceBellEnabled,
-              mutedByDnd: dndDuringPrayer,
             });
           }
           return 0;
@@ -63,7 +63,7 @@ export function OpeningSilenceStep({
     }, 1000);
 
     return () => window.clearInterval(timer);
-  }, [isRunning, remainingSec, silenceBellEnabled, dndDuringPrayer]);
+  }, [isRunning, remainingSec, silenceBellEnabled]);
 
   const handleSelectDuration = (next: 30 | 60 | 120) => {
     hasSignaledRef.current = false;
@@ -85,7 +85,7 @@ export function OpeningSilenceStep({
   };
 
   const finished = remainingSec === 0;
-  const bellActive = silenceBellEnabled && !dndDuringPrayer;
+  const bellActive = silenceBellEnabled;
 
   return (
     <Card tone="default" padding="lg">
@@ -93,11 +93,15 @@ export function OpeningSilenceStep({
         <button
           type="button"
           onClick={() => {
+            const nextEnabled = !silenceBellEnabled;
             unlockSilenceAudio();
             dispatch({
               type: 'UPDATE_PREFERENCES',
-              patch: { silenceBellEnabled: !silenceBellEnabled },
+              patch: { silenceBellEnabled: nextEnabled },
             });
+            if (nextEnabled) {
+              void playGentleSilenceBell();
+            }
           }}
           aria-pressed={silenceBellEnabled}
           aria-label={
@@ -129,7 +133,7 @@ export function OpeningSilenceStep({
             Тишина на входе
           </p>
           <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-            Опусти плечи, сделай спокойный вдох и выдохни суету. По окончании
+            Опустите плечи, сделайте спокойный вдох и выдохните суету. По окончании
             прозвучит мягкий сигнал — можно закрыть глаза.
           </p>
         </div>

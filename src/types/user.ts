@@ -89,6 +89,7 @@ export interface UserPreferences {
   liturgicalContextOverride: LiturgicalSeason | 'auto';
   communionPrepLevel: CommunionPrepLevel;
   hasCompletedOnboarding: boolean;
+  guideSeen: boolean;
   reminders: ReminderPreferences;
 }
 
