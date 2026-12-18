@@ -18,6 +18,7 @@ import { formatRussianQuote } from '../utils/typography';
 import { APP_META } from '../config/appMeta';
 import { MentorTipCard } from '../components/mentor/MentorTipCard';
 import { ChurchCalendarSheet } from '../components/calendar/ChurchCalendarSheet';
+import { SupportSheet } from '../components/SupportSheet';
 import {
   Badge,
   Button,
@@ -98,6 +99,7 @@ export function TodayPage({
     'hour_3' | 'hour_6' | 'hour_9'
   >(() => getDefaultHourSlot(currentHour));
   const [isCalendarSheetOpen, setIsCalendarSheetOpen] = useState(false);
+  const [isSupportSheetOpen, setIsSupportSheetOpen] = useState(false);
   const [amvrosyIndex, setAmvrosyIndex] = useState<number>(() =>
     getDailyAmvrosyIndex(),
   );
@@ -822,17 +824,21 @@ export function TodayPage({
                 Всегда бесплатно и без рекламы
               </p>
             </div>
-            <a
-              href={APP_META.supportUrl.trim()}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="shrink-0 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-card)] px-3 py-1.5 text-xs font-medium text-[var(--accent-ochre)] transition-colors hover:border-[var(--accent-ochre)]/60 hover:bg-[var(--bg-subtle)]"
+            <button
+              type="button"
+              onClick={() => setIsSupportSheetOpen(true)}
+              className="shrink-0 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-card)] px-3 py-1.5 text-xs font-medium text-[var(--accent-ochre)] transition-colors hover:border-[var(--accent-ochre)]/60 hover:bg-[var(--bg-subtle)] cursor-pointer"
             >
               Поблагодарить →
-            </a>
+            </button>
           </aside>
         )}
       </section>
+
+      <SupportSheet
+        open={isSupportSheetOpen}
+        onClose={() => setIsSupportSheetOpen(false)}
+      />
 
       <ChurchCalendarSheet
         open={isCalendarSheetOpen}

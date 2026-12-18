@@ -27,6 +27,7 @@ import {
   unlockSilenceAudio,
 } from '../../utils/silenceSignal';
 import { APP_META } from '../../config/appMeta';
+import { SupportSheet } from '../SupportSheet';
 import {
   Badge,
   BellIcon,
@@ -141,6 +142,7 @@ export function SettingsSheet({
   const [dndHint, setDndHint] = useState<string | null>(null);
   const [emailCopied, setEmailCopied] = useState(false);
   const [isPrivacyOpen, setIsPrivacyOpen] = useState(false);
+  const [isSupportOpen, setIsSupportOpen] = useState(false);
 
   const handleCheckUpdates = async () => {
     setIsCheckingUpdate(true);
@@ -739,14 +741,13 @@ export function SettingsSheet({
                   оставить добровольную благодарность на развитие проекта.
                 </p>
               </div>
-              <a
-                href={APP_META.supportUrl.trim()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-card)] px-3.5 py-2 text-xs font-medium text-[var(--accent-ochre)] transition-colors hover:border-[var(--accent-ochre)]/60 hover:bg-[var(--bg-subtle)]"
+              <button
+                type="button"
+                onClick={() => setIsSupportOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-card)] px-3.5 py-2 text-xs font-medium text-[var(--accent-ochre)] transition-colors hover:border-[var(--accent-ochre)]/60 hover:bg-[var(--bg-subtle)] cursor-pointer"
               >
                 <span>Поблагодарить →</span>
-              </a>
+              </button>
             </div>
           )}
 
@@ -808,6 +809,11 @@ export function SettingsSheet({
           </p>
         </section>
       </div>
+
+      <SupportSheet
+        open={isSupportOpen}
+        onClose={() => setIsSupportOpen(false)}
+      />
 
       <BottomSheet
         open={isPrivacyOpen}

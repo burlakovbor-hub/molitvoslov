@@ -13,11 +13,11 @@ const config: CapacitorConfig = {
   webDir: 'dist',
   android: {
     allowMixedContent: false,
-    backgroundColor: '#F7F0E1',
+    backgroundColor: '#1C1916',
   },
   plugins: {
     SplashScreen: {
-      backgroundColor: '#F7F0E1',
+      backgroundColor: '#1C1916',
       launchAutoHide: true,
       launchShowDuration: 600,
       showSpinner: false,

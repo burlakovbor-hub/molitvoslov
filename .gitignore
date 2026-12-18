@@ -18,6 +18,7 @@ Thumbs.db
 # Android / signing secrets (never commit keys!)
 android/local.properties
 android/keystore.properties
+keystore.properties
 *.jks
 *.keystore
 
