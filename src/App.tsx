@@ -52,7 +52,7 @@ function AppContent() {
   const { state, dispatch } = useAppStore();
   const [activeTab, setActiveTab] = useState<AppTab>('today');
   const [soulEntryHint, setSoulEntryHint] = useState<
-    'help_now' | 'everyday' | 'amvrosy' | null
+    'help_now' | 'everyday' | 'amvrosy' | 'family_communion' | null
   >(null);
   const [activeSession, setActiveSession] = useState<SessionLaunchRequest | null>(
     null,
@@ -244,6 +244,10 @@ function AppContent() {
       case 'communion':
         setActiveTab('communion');
         break;
+      case 'soul':
+        setSoulEntryHint(null);
+        setActiveTab('soul');
+        break;
     }
   };
 
@@ -381,6 +385,10 @@ function AppContent() {
             onStartCommunionFlow={(req) => setActiveCommunionFlow(req)}
             onStartThanksgivingFlow={() => setIsThanksgivingFlowOpen(true)}
             onOpenLiturgy={(sectionId) => setLiturgyLaunch({ sectionId })}
+            onOpenFamilyCommunion={() => {
+              setSoulEntryHint('family_communion');
+              setActiveTab('soul');
+            }}
           />
         )}
         {activeTab === 'commemoration' && <CommemorationPage />}

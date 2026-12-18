@@ -62,6 +62,7 @@ export default defineConfig(({ mode }) => {
           globPatterns: [
             '**/*.{js,css,html,ico,png,svg,woff2,webmanifest}',
             'data/bible/ru/*.json',
+            'data/psalter/ru.json',
           ],
           globIgnores: ['logo-emblem.png'],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
@@ -75,6 +76,20 @@ export default defineConfig(({ mode }) => {
                 cacheName: 'nt-bible-json-cache',
                 expiration: {
                   maxEntries: 40,
+                  maxAgeSeconds: 60 * 60 * 24 * 365,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
+            {
+              urlPattern: /\/data\/psalter\/.+\.json$/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'psalter-json-cache',
+                expiration: {
+                  maxEntries: 4,
                   maxAgeSeconds: 60 * 60 * 24 * 365,
                 },
                 cacheableResponse: {

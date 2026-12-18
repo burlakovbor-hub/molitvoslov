@@ -34,6 +34,7 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
   CompassIcon,
+  FlameIcon,
   HeartIcon,
   HomeIcon,
   PlayIcon,
@@ -118,6 +119,7 @@ interface CommunionPageProps {
   onStartCommunionFlow?: (request: CommunionFlowLaunchRequest) => void;
   onStartThanksgivingFlow?: () => void;
   onOpenLiturgy?: (sectionId?: string) => void;
+  onOpenFamilyCommunion?: () => void;
 }
 
 export function CommunionPage({
@@ -125,6 +127,7 @@ export function CommunionPage({
   onStartCommunionFlow,
   onStartThanksgivingFlow,
   onOpenLiturgy,
+  onOpenFamilyCommunion,
 }: CommunionPageProps) {
   const { state, dispatch } = useAppStore();
   const { communionPrepLevel, showBreathFormatting, showPastoralRemarks } =
@@ -696,6 +699,30 @@ export function CommunionPage({
               </ol>
             )}
           </Card>
+
+          {/* Тихий заметный переход к детскому правилу ко Причастию */}
+          {onOpenFamilyCommunion && (
+            <button
+              type="button"
+              onClick={onOpenFamilyCommunion}
+              className="flex w-full items-center justify-between gap-3 rounded-2xl border border-[var(--accent-ochre)]/45 bg-[var(--bg-card)] px-4 py-3 text-left transition-colors hover:border-[var(--accent-ochre)] cursor-pointer"
+            >
+              <span className="flex min-w-0 items-center gap-2.5">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-rubric-soft)] text-[var(--accent-rubric)]">
+                  <FlameIcon className="h-4 w-4" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block font-serif text-sm font-semibold text-[var(--text-primary)]">
+                    Ко Причастию с детьми (3–4 мин)
+                  </span>
+                  <span className="block text-xs text-[var(--text-secondary)]">
+                    Евангельская история, 3 вопроса и короткая детская молитва
+                  </span>
+                </span>
+              </span>
+              <ChevronRightIcon className="h-4 w-4 shrink-0 text-[var(--accent-ochre)]" />
+            </button>
+          )}
 
           {/* Уважительная заметка о самостоятельности правила */}
           <aside className="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] px-4 py-3.5">

@@ -25,9 +25,11 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
   FeatherIcon,
+  FlameIcon,
   HeartIcon,
   HomeIcon,
   RubricLabel,
+  SegmentedControl,
 } from '../components/ui';
 import {
   BreathTextRenderer,
@@ -38,13 +40,17 @@ import {
   SectionGuideCard,
   SectionGuideTrigger,
 } from '../components/guide/SectionGuideCard';
+import { FullPsalterView } from '../components/soul/FullPsalterView';
+import { FamilyPrayerSection } from '../components/soul/FamilyPrayerSection';
+import type { FamilyPrayerScenarioId } from '../data/familyPrayer';
 
-type SoulTab = 'psalms' | 'akathists' | 'everyday' | 'amvrosy' | 'favorites';
+type SoulTab = 'psalms' | 'family' | 'akathists' | 'everyday' | 'amvrosy' | 'favorites';
+type PsalterMode = 'by_state' | 'full_psalter';
 type PsalmFilter = 'all' | 'favorites' | SoulStateTag;
 type AmvrosyFilter = 'all' | AmvrosyTopic;
 
 interface SoulPageProps {
-  entryHint?: 'help_now' | 'everyday' | 'amvrosy' | null;
+  entryHint?: 'help_now' | 'everyday' | 'amvrosy' | 'family_communion' | null;
   onOpenSchoolTab?: (tab: SchoolTab) => void;
   onGoHome?: () => void;
 }
@@ -82,8 +88,14 @@ export function SoulPage({
   const [activeTab, setActiveTab] = useState<SoulTab>(() => {
     if (entryHint === 'everyday') return 'everyday';
     if (entryHint === 'amvrosy') return 'amvrosy';
+    if (entryHint === 'family_communion') return 'family';
     return 'psalms';
   });
+  const [psalterMode, setPsalterMode] = useState<PsalterMode>('by_state');
+  const [isReadingFullPsalter, setIsReadingFullPsalter] = useState(false);
+  const [familyScenario, setFamilyScenario] = useState<FamilyPrayerScenarioId>(
+    () => (entryHint === 'family_communion' ? 'communion' : 'morning'),
+  );
   const [psalmFilter, setPsalmFilter] = useState<PsalmFilter>('when_hard');
   const [amvrosyFilter, setAmvrosyFilter] = useState<AmvrosyFilter>('all');
   const [selectedPsalm, setSelectedPsalm] = useState<PsalmEntry | null>(null);
@@ -104,6 +116,7 @@ export function SoulPage({
   useEffect(() => {
     if (entryHint === 'help_now') {
       setActiveTab('psalms');
+      setPsalterMode('by_state');
       setPsalmFilter('when_hard');
       setSelectedPsalm(null);
       setSelectedAkathist(null);
@@ -115,6 +128,11 @@ export function SoulPage({
       setActiveTab('amvrosy');
       setSelectedPsalm(null);
       setSelectedAkathist(null);
+    } else if (entryHint === 'family_communion') {
+      setActiveTab('family');
+      setFamilyScenario('communion');
+      setSelectedPsalm(null);
+      setSelectedAkathist(null);
     }
   }, [entryHint]);
 
@@ -123,8 +141,9 @@ export function SoulPage({
     state.favoritePrayerIds.length +
     state.favoriteEverydayPrayerIds.length;
 
-  const soulTabs: { value: SoulTab; label: string }[] = [
+  const soulTabs: { value: SoulTab; label: string; withFlame?: boolean }[] = [
     { value: 'psalms', label: 'Псалтирь' },
+    { value: 'family', label: 'С детьми', withFlame: true },
     { value: 'akathists', label: 'Акафисты' },
     { value: 'everyday', label: 'Молитвы' },
     { value: 'amvrosy', label: 'Амвросий Оптинский' },
@@ -489,52 +508,79 @@ export function SoulPage({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-2">
-        <h1 className="font-serif text-xl font-semibold text-[var(--text-primary)]">
-          Псалтирь, молитвы и слова старца
-        </h1>
-        <SectionGuideTrigger
-          id="soul"
-          label="Как читать псалмы по состоянию души"
-        />
-      </div>
+      {!isReadingFullPsalter && (
+        <>
+          <div className="flex items-center justify-between gap-2">
+            <h1 className="font-serif text-xl font-semibold text-[var(--text-primary)]">
+              Псалтирь, молитвы и слова старца
+            </h1>
+            <SectionGuideTrigger
+              id="soul"
+              label="Как читать псалмы по состоянию души"
+            />
+          </div>
 
-      <SectionGuideCard
-        id="soul"
-        title="Псалтирь как зеркало души"
-        body="Псалмы лучше читать не «для галочки» подряд, а откликаясь на то, чем сердце живёт прямо сейчас — тревогу, усталость, покаяние или благодарность. Святитель Афанасий Великий называл Псалтирь зеркалом души: в ней человек узнаёт собственные движения сердца и приносит их Богу. Выберите близкое состояние и не бойтесь остановиться на одной строке, которая отозвалась внутри."
-      />
+          <SectionGuideCard
+            id="soul"
+            title="Псалтирь как зеркало души"
+            body="Псалмы лучше читать не «для галочки» подряд, а откликаясь на то, чем сердце живёт прямо сейчас — тревогу, усталость, покаяние или благодарность. Святитель Афанасий Великий называл Псалтирь зеркалом души: в ней человек узнаёт собственные движения сердца и приносит их Богу. Выберите близкое состояние и не бойтесь остановиться на одной строке, которая отозвалась внутри."
+          />
 
-      <div
-        role="tablist"
-        aria-label="Разделы для души"
-        className="flex gap-1.5 overflow-x-auto rounded-2xl bg-[var(--bg-subtle)] p-1.5"
-      >
-        {soulTabs.map((tab) => {
-          const active = activeTab === tab.value;
-          return (
-            <button
-              key={tab.value}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => setActiveTab(tab.value)}
-              className={[
-                'shrink-0 whitespace-nowrap rounded-xl px-3 py-2 text-xs font-medium transition-all cursor-pointer',
-                active
-                  ? 'bg-[var(--bg-card)] text-[var(--text-primary)] shadow-xs'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
-              ].join(' ')}
-            >
-              {tab.label}
-            </button>
-          );
-        })}
-      </div>
+          <div
+            role="tablist"
+            aria-label="Разделы для души"
+            className="flex gap-1.5 overflow-x-auto rounded-2xl bg-[var(--bg-subtle)] p-1.5"
+          >
+            {soulTabs.map((tab) => {
+              const active = activeTab === tab.value;
+              return (
+                <button
+                  key={tab.value}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setActiveTab(tab.value)}
+                  className={[
+                    'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-2 text-xs font-medium transition-all cursor-pointer',
+                    active
+                      ? 'bg-[var(--bg-card)] text-[var(--text-primary)] shadow-xs'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+                  ].join(' ')}
+                >
+                  {tab.withFlame && (
+                    <FlameIcon className="h-3.5 w-3.5 text-[var(--accent-rubric)]" />
+                  )}
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </>
+      )}
 
       {activeTab === 'psalms' && (
         <div className="space-y-4">
-          <div className="flex gap-1.5 overflow-x-auto pb-1">
+          {!isReadingFullPsalter && (
+            <SegmentedControl
+              ariaLabel="Режим Псалтири"
+              size="sm"
+              options={[
+                { value: 'by_state', label: 'По состояниям души' },
+                { value: 'full_psalter', label: 'Вся Псалтирь · 20 кафизм' },
+              ]}
+              value={psalterMode}
+              onChange={setPsalterMode}
+            />
+          )}
+
+          {psalterMode === 'full_psalter' ? (
+            <FullPsalterView
+              onGoHome={onGoHome}
+              onReadingStateChange={setIsReadingFullPsalter}
+            />
+          ) : (
+            <div className="space-y-4">
+              <div className="flex gap-1.5 overflow-x-auto pb-1">
             {SOUL_STATE_ORDER.map((tag) => {
               const active = psalmFilter === tag;
               const isHard = tag === 'when_hard';
@@ -647,7 +693,13 @@ export function SoulPage({
               })}
             </div>
           )}
+            </div>
+          )}
         </div>
+      )}
+
+      {activeTab === 'family' && (
+        <FamilyPrayerSection initialScenario={familyScenario} />
       )}
 
       {activeTab === 'akathists' && (

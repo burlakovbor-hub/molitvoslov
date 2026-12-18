@@ -358,6 +358,24 @@ export function RefreshCwIcon(props: IconProps) {
   );
 }
 
+export function SearchIcon(props: IconProps) {
+  return (
+    <svg {...baseProps} {...props}>
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.5-3.5" />
+    </svg>
+  );
+}
+
+export function FlameIcon(props: IconProps) {
+  return (
+    <svg {...baseProps} {...props}>
+      <path d="M12 3.2c1.8 2.4 4.8 4.9 4.8 8.7a4.8 4.8 0 1 1-9.6 0c0-2.1 1.1-3.9 2.3-5.3.1 1.4.8 2.3 1.7 2.8-.4-2.1.1-4.3.8-6.2Z" />
+      <path d="M9.5 20.5h5" />
+    </svg>
+  );
+}
+
 export function CalendarIcon(props: IconProps) {
   return (
     <svg {...baseProps} {...props}>
