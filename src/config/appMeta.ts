@@ -10,7 +10,7 @@ export interface AppMeta {
  */
 export const APP_META: AppMeta = {
   developerEmail: 'burlakovbor@gmail.com',
-  supportUrl: '',
-  showSupportSection: false,
+  supportUrl: 'https://pay.cloudtips.ru/p/b34dd57f',
+  showSupportSection: true,
   appVersion: '1.4.5',
 };

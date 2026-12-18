@@ -148,7 +148,6 @@ export function SettingsSheet({
   const [isCheckingUpdate, setIsCheckingUpdate] = useState(false);
   const [dndHint, setDndHint] = useState<string | null>(null);
   const [emailCopied, setEmailCopied] = useState(false);
-  const [showSupportNotice, setShowSupportNotice] = useState(false);
   const [isPrivacyOpen, setIsPrivacyOpen] = useState(false);
 
   const handleCheckUpdates = async () => {
@@ -218,15 +217,6 @@ export function SettingsSheet({
       } finally {
         document.body.removeChild(input);
       }
-    }
-  };
-
-  const handleSupportClick = () => {
-    const url = APP_META.supportUrl.trim();
-    if (url) {
-      window.open(url, '_blank', 'noopener,noreferrer');
-    } else {
-      setShowSupportNotice((prev) => !prev);
     }
   };
 
@@ -771,30 +761,26 @@ export function SettingsSheet({
           </div>
 
           {/* 2. Добровольная поддержка проекта */}
-          {APP_META.showSupportSection && (
-            <div className="space-y-2 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-subtle)]/65 p-3.5">
-              <button
-                type="button"
-                onClick={handleSupportClick}
-                className="flex w-full items-start justify-between gap-3 text-left cursor-pointer"
-              >
-                <div className="space-y-1">
-                  <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)]">
-                    <HeartIcon className="h-3.5 w-3.5 text-[var(--accent-rubric)]" />
-                    <span>Поддержать проект</span>
-                  </p>
-                  <p className="text-[11px] leading-relaxed text-[var(--text-secondary)]">
-                    Молитвенник бесплатен и без рекламы. Если он помогает вам в
-                    молитве, можно добровольно поддержать развитие.
-                  </p>
-                </div>
-              </button>
-              {showSupportNotice && !APP_META.supportUrl.trim() && (
-                <p className="rounded-xl border border-[var(--border-soft)] bg-[var(--bg-card)] px-3 py-2 text-[11px] leading-relaxed text-[var(--text-secondary)]">
-                  Реквизиты поддержки появятся в ближайшем обновлении. Спасибо за
-                  тёплое участие!
+          {APP_META.showSupportSection && APP_META.supportUrl.trim() && (
+            <div className="space-y-2.5 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-subtle)]/65 p-3.5">
+              <div className="space-y-1">
+                <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)]">
+                  <HeartIcon className="h-3.5 w-3.5 text-[var(--accent-rubric)]" />
+                  <span>Поддержать «Молитвенник»</span>
                 </p>
-              )}
+                <p className="text-[11px] leading-relaxed text-[var(--text-secondary)]">
+                  Приложение всегда бесплатно и без рекламы. При желании можно
+                  оставить добровольную благодарность на развитие проекта.
+                </p>
+              </div>
+              <a
+                href={APP_META.supportUrl.trim()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-card)] px-3.5 py-2 text-xs font-medium text-[var(--accent-ochre)] transition-colors hover:border-[var(--accent-ochre)]/60 hover:bg-[var(--bg-subtle)]"
+              >
+                <span>Поблагодарить →</span>
+              </a>
             </div>
           )}
 
