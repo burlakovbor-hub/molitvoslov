@@ -5,10 +5,21 @@ import sharp from 'sharp';
 
 const ASSETS_DIR = path.join(process.cwd(), 'assets');
 const PUBLIC_EMBLEM = path.join(process.cwd(), 'public', 'logo-emblem.png');
+const ANDROID_RES_DIR = path.join(process.cwd(), 'android', 'app', 'src', 'main', 'res');
 
-const BG_STONE = '#1C1916'; // Глубокий тёплый камень (контраст со светлой мозаикой)
+const ICON_BG_LIGHT = '#FAF6EE'; // Тёплый светлый фон подложки иконки (без чёрной каймы)
+const SPLASH_BG_STONE = '#1C1916'; // Глубокий тёплый камень — строго для загрузочного экрана
 const BORDER_GOLD = '#C49B66';
 const INNER_STONE = '#353029';
+
+const MIPMAP_DENSITIES = [
+  { name: 'ldpi', legacy: 36, adaptive: 81 },
+  { name: 'mdpi', legacy: 48, adaptive: 108 },
+  { name: 'hdpi', legacy: 72, adaptive: 162 },
+  { name: 'xhdpi', legacy: 96, adaptive: 216 },
+  { name: 'xxhdpi', legacy: 144, adaptive: 324 },
+  { name: 'xxxhdpi', legacy: 192, adaptive: 432 },
+];
 
 function resolveSourceEmblem() {
   if (fs.existsSync(ASSETS_DIR)) {
@@ -20,6 +31,42 @@ function resolveSourceEmblem() {
     }
   }
   return PUBLIC_EMBLEM;
+}
+
+async function buildFullBleedSquare(sourcePath, size) {
+  return sharp(sourcePath)
+    .resize(size, size, { fit: 'cover', kernel: sharp.kernel.lanczos3 })
+    .png({ compressionLevel: 9 })
+    .toBuffer();
+}
+
+async function buildCircleIcon(sourcePath, size) {
+  const r = size / 2;
+  const mask = Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}">
+      <circle cx="${r}" cy="${r}" r="${r}" fill="#ffffff" />
+    </svg>`,
+  );
+
+  return sharp(sourcePath)
+    .resize(size, size, { fit: 'cover', kernel: sharp.kernel.lanczos3 })
+    .ensureAlpha()
+    .composite([{ input: mask, blend: 'dest-in' }])
+    .png({ compressionLevel: 9 })
+    .toBuffer();
+}
+
+async function buildSolidSquare(size, hex) {
+  return sharp({
+    create: {
+      width: size,
+      height: size,
+      channels: 4,
+      background: hex,
+    },
+  })
+    .png({ compressionLevel: 9 })
+    .toBuffer();
 }
 
 async function buildRoundedEmblem(sourcePath, size, radius) {
@@ -55,73 +102,50 @@ function buildMedallionRingSvg(canvasSize, boxSize, radius, strokeWidth = 6) {
 }
 
 async function main() {
+  const iconsOnly = process.argv.includes('--icons-only');
   const sourcePath = resolveSourceEmblem();
-  console.log(`Generating Android assets from: ${sourcePath}`);
+  console.log(`Generating Android assets from: ${sourcePath} (iconsOnly=${iconsOnly})`);
   await fsp.mkdir(ASSETS_DIR, { recursive: true });
 
-  // 1. icon-background.png (1024x1024 глубокий тёплый камень #1C1916)
-  const iconBackground = await sharp({
-    create: {
-      width: 1024,
-      height: 1024,
-      channels: 4,
-      background: BG_STONE,
-    },
-  })
-    .png({ compressionLevel: 9 })
-    .toBuffer();
-  await fsp.writeFile(path.join(ASSETS_DIR, 'icon-background.png'), iconBackground);
-  console.log(`Generated assets/icon-background.png (1024x1024, ${iconBackground.length} bytes)`);
+  // 1. Иконки в assets/ — Кораблик во всю площадь в край, без чёрной рамки,
+  //    подложка — тёплый светлый #FAF6EE.
+  const iconFullBleed1024 = await buildFullBleedSquare(sourcePath, 1024);
+  const iconBg1024 = await buildSolidSquare(1024, ICON_BG_LIGHT);
 
-  // 2. icon-foreground.png (1024x1024 прозрачный холст с безопасным отступом под Android 12+):
-  // Мозаичный Корабль 520x520 (rx=84) целиком помещается в круглую и скруглённую маску 72dp
-  // с аккуратным каменным полем по краям — византийская кайма не обрезается ни на одном лаунчере.
-  const fgEmblemSize = 520;
-  const fgRadius = 84;
-  const fgEmblem = await buildRoundedEmblem(sourcePath, fgEmblemSize, fgRadius);
-  const fgRing = buildMedallionRingSvg(1024, fgEmblemSize, fgRadius, 4);
-  const iconForeground = await sharp({
-    create: {
-      width: 1024,
-      height: 1024,
-      channels: 4,
-      background: { r: 0, g: 0, b: 0, alpha: 0 },
-    },
-  })
-    .composite([
-      { input: fgRing, gravity: 'center' },
-      { input: fgEmblem, gravity: 'center' },
-    ])
-    .png({ compressionLevel: 9 })
-    .toBuffer();
-  await fsp.writeFile(path.join(ASSETS_DIR, 'icon-foreground.png'), iconForeground);
-  console.log(`Generated assets/icon-foreground.png (1024x1024, ${iconForeground.length} bytes)`);
+  await fsp.writeFile(path.join(ASSETS_DIR, 'icon-only.png'), iconFullBleed1024);
+  await fsp.writeFile(path.join(ASSETS_DIR, 'icon-foreground.png'), iconFullBleed1024);
+  await fsp.writeFile(path.join(ASSETS_DIR, 'icon-background.png'), iconBg1024);
+  console.log('Updated assets/icon-only.png, icon-foreground.png (full-bleed), icon-background.png (#FAF6EE)');
 
-  // 3. icon-only.png (1024x1024 для legacy ic_launcher / ic_launcher_round / splash_icon):
-  // Мозаичный Корабль 748x748 (rx=110) на тёплом камне #1C1916 — целиком вписывается в круг.
-  const onlyEmblemSize = 748;
-  const onlyRadius = 110;
-  const onlyEmblem = await buildRoundedEmblem(sourcePath, onlyEmblemSize, onlyRadius);
-  const onlyRing = buildMedallionRingSvg(1024, onlyEmblemSize, onlyRadius, 5);
-  const iconOnly = await sharp({
-    create: {
-      width: 1024,
-      height: 1024,
-      channels: 4,
-      background: BG_STONE,
-    },
-  })
-    .composite([
-      { input: onlyRing, gravity: 'center' },
-      { input: onlyEmblem, gravity: 'center' },
-    ])
-    .png({ compressionLevel: 9 })
-    .toBuffer();
-  await fsp.writeFile(path.join(ASSETS_DIR, 'icon-only.png'), iconOnly);
-  console.log(`Generated assets/icon-only.png (1024x1024, ${iconOnly.length} bytes)`);
+  // 2. Прямая генерация всех Android mipmap-* плотностей (не затрагивая drawable*/splash.png!)
+  for (const d of MIPMAP_DENSITIES) {
+    const dir = path.join(ANDROID_RES_DIR, `mipmap-${d.name}`);
+    await fsp.mkdir(dir, { recursive: true });
 
-  // 4. splash.png & splash-dark.png (2732x2732):
-  // Чёткий контрастный медальон (1080x1080, rx=132) на глубоком тёплом камне #1C1916.
+    const [legacySq, legacyRound, adaptiveFg, adaptiveBg] = await Promise.all([
+      buildFullBleedSquare(sourcePath, d.legacy),
+      buildCircleIcon(sourcePath, d.legacy),
+      buildFullBleedSquare(sourcePath, d.adaptive),
+      buildSolidSquare(d.adaptive, ICON_BG_LIGHT),
+    ]);
+
+    await Promise.all([
+      fsp.writeFile(path.join(dir, 'ic_launcher.png'), legacySq),
+      fsp.writeFile(path.join(dir, 'ic_launcher_round.png'), legacyRound),
+      fsp.writeFile(path.join(dir, 'ic_launcher_foreground.png'), adaptiveFg),
+      fsp.writeFile(path.join(dir, 'ic_launcher_background.png'), adaptiveBg),
+    ]);
+    console.log(
+      `Updated mipmap-${d.name}: legacy ${d.legacy}x${d.legacy}, adaptive ${d.adaptive}x${d.adaptive}`,
+    );
+  }
+
+  if (iconsOnly) {
+    console.log('Splash assets untouched (--icons-only).');
+    return;
+  }
+
+  // 3. splash.png & splash-dark.png (2732x2732) на контрастном камне #1C1916
   const splashEmblemSize = 1080;
   const splashRadius = 132;
   const splashEmblem = await buildRoundedEmblem(
@@ -136,7 +160,7 @@ async function main() {
       width: 2732,
       height: 2732,
       channels: 4,
-      background: BG_STONE,
+      background: SPLASH_BG_STONE,
     },
   })
     .composite([
@@ -148,7 +172,7 @@ async function main() {
 
   await fsp.writeFile(path.join(ASSETS_DIR, 'splash.png'), splashBuffer);
   await fsp.writeFile(path.join(ASSETS_DIR, 'splash-dark.png'), splashBuffer);
-  console.log(`Generated assets/splash.png & assets/splash-dark.png (2732x2732, ${splashBuffer.length} bytes)`);
+  console.log(`Generated assets/splash.png & assets/splash-dark.png (2732x2732)`);
 }
 
 main().catch((err) => {

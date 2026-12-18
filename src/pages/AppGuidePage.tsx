@@ -301,7 +301,7 @@ export function AppGuidePage({ onBack, onNavigate }: AppGuidePageProps) {
             <BellOffIcon className="mt-0.5 h-5 w-5 shrink-0 text-[var(--accent-slate)]" />
             <p className="text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
               Все ваши списки Помянника, черновик к исповеди и настройки
-              хранятся только на вашем устройстве — без регистрации и рекламы.
+              хранятся только на вашем устройстве и никуда не передаются.
             </p>
           </div>
         </Card>

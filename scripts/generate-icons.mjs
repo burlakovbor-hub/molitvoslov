@@ -6,7 +6,7 @@ import sharp from 'sharp';
 const PUBLIC_DIR = path.join(process.cwd(), 'public');
 const ICONS_DIR = path.join(PUBLIC_DIR, 'icons');
 const ASSETS_DIR = path.join(process.cwd(), 'assets');
-const BG_STONE = '#1C1916';
+const BG_LIGHT = '#FAF6EE';
 
 function resolveSourceEmblem() {
   if (fs.existsSync(ASSETS_DIR)) {
@@ -91,11 +91,10 @@ async function main() {
     );
   }
 
-  // 3. Maskable 512x512 icon on #1C1916 stone with safe padding
-  const maskable = await renderMaskableIcon(sourcePath, 512);
-  await fsp.writeFile(path.join(ICONS_DIR, 'icon-512-maskable.png'), maskable);
+  // 3. Maskable 512x512 full-bleed mosaic icon (no dark rim on launcher)
+  await fsp.writeFile(path.join(ICONS_DIR, 'icon-512-maskable.png'), logo512);
   console.log(
-    `Generated public/icons/icon-512-maskable.png (512x512, ${maskable.length} bytes)`,
+    `Generated public/icons/icon-512-maskable.png (512x512 full-bleed, ${logo512.length} bytes)`,
   );
 }
 

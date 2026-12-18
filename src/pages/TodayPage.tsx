@@ -813,21 +813,21 @@ export function TodayPage({
         {APP_META.showSupportSection && APP_META.supportUrl.trim() && (
           <aside
             aria-label="Поддержать проект"
-            className="mt-2 flex items-center justify-between gap-3 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-subtle)]/55 px-4 py-3"
+            className="mt-4 mb-2 flex items-center justify-between gap-4 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-subtle)]/55 px-5 py-4"
           >
-            <div className="min-w-0 space-y-0.5">
+            <div className="min-w-0 space-y-1">
               <p className="inline-flex items-center gap-1.5 font-serif text-sm font-semibold text-[var(--text-primary)]">
                 <HeartIcon className="h-3.5 w-3.5 shrink-0 text-[var(--accent-rubric)]" />
                 <span>Поддержать «Молитвенник»</span>
               </p>
-              <p className="text-xs text-[var(--text-secondary)]">
+              <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
                 Всегда бесплатно и без рекламы
               </p>
             </div>
             <button
               type="button"
               onClick={() => setIsSupportSheetOpen(true)}
-              className="shrink-0 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-card)] px-3 py-1.5 text-xs font-medium text-[var(--accent-ochre)] transition-colors hover:border-[var(--accent-ochre)]/60 hover:bg-[var(--bg-subtle)] cursor-pointer"
+              className="shrink-0 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-card)] px-3.5 py-2 text-xs font-medium text-[var(--accent-ochre)] transition-colors hover:border-[var(--accent-ochre)]/60 hover:bg-[var(--bg-subtle)] cursor-pointer"
             >
               Поблагодарить →
             </button>
