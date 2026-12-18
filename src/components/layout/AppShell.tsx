@@ -45,15 +45,15 @@ export function AppShell({
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col bg-[var(--bg-canvas)] sm:border-x sm:border-[var(--border-soft)]">
       <header className="sticky top-0 z-30 pt-safe border-b border-[var(--border-soft)] bg-[var(--bg-canvas)]/94 backdrop-blur-md">
-        <div className="flex items-center justify-between gap-3 px-4 py-2.5">
-          <div className="flex min-w-0 items-center gap-3">
+        <div className="flex items-center justify-between gap-2.5 px-[16px] py-2.5">
+          <div className="flex min-w-0 items-center gap-2.5">
             {activeTab === 'today' && <EmblemMedallion size="sm" />}
             <div className="min-w-0">
-              <p className="truncate font-serif text-lg font-semibold leading-tight text-[var(--text-primary)]">
+              <p className="truncate font-serif text-[clamp(17px,1.125rem,19.5px)] font-semibold leading-tight text-[var(--text-primary)]">
                 {headerTitle}
               </p>
               {activeTab === 'today' && (
-                <p className="mt-0.5 truncate text-[0.65rem] font-medium uppercase tracking-[0.14em] text-[var(--accent-rubric)]">
+                <p className="mt-0.5 truncate text-[clamp(10px,0.65rem,11px)] font-medium uppercase tracking-[0.12em] text-[var(--accent-rubric)]">
                   Тихий ритм молитвы
                 </p>
               )}
