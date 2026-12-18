@@ -802,7 +802,7 @@ export function TodayPage({
             onClick={onOpenGuide}
             className="flex w-full items-center justify-between gap-3 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] px-4 py-3 text-left transition-colors hover:border-[var(--border-strong)] cursor-pointer"
           >
-            <span className="flex items-center gap-2.5 text-xs font-medium text-[var(--text-secondary)]">
+            <span className="flex items-center gap-2.5 text-xs font-medium text-[var(--text-primary)]">
               <HelpCircleIcon className="h-4 w-4 text-[var(--accent-ochre)]" />
               Путеводитель · Как здесь всё устроено
             </span>
