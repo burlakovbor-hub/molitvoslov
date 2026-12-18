@@ -12,5 +12,5 @@ export const APP_META: AppMeta = {
   developerEmail: 'burlakovbor@gmail.com',
   supportUrl: '',
   showSupportSection: false,
-  appVersion: '1.3.0',
+  appVersion: '1.4.0',
 };

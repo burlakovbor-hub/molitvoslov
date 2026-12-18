@@ -14,6 +14,7 @@ async function main() {
     { name: 'icon-192.png', size: 192 },
     { name: 'logo-emblem-256.png', size: 256 },
     { name: 'icon-512.png', size: 512 },
+    { name: 'icon-512-maskable.png', size: 512 },
   ];
 
   for (const target of targets) {

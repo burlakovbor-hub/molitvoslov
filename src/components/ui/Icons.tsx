@@ -85,9 +85,13 @@ export function UsersIcon(props: IconProps) {
 
 export function ChaliceIcon(props: IconProps) {
   return (
-    <svg {...baseProps} {...props}>
-      <path d="M7 4h10v4a5 5 0 0 1-10 0V4Z" />
-      <path d="M12 13v6M8 20h8" />
+    <svg {...baseProps} strokeWidth={1.75} {...props}>
+      <path d="M4.8 4.2h14.4" />
+      <path d="M5.6 4.2v2.4c0 3.3 2.85 5.4 6.4 5.4s6.4-2.1 6.4-5.4V4.2" />
+      <path d="M12 12v1.65M12 16.85v2.05" />
+      <circle cx="12" cy="15.25" r="1.55" />
+      <path d="M8.2 20.8c.75-1.3 2.15-1.9 3.8-1.9s3.05.6 3.8 1.9" />
+      <path d="M6.8 20.8h10.4" />
     </svg>
   );
 }
@@ -293,6 +297,63 @@ export function BellIcon(props: IconProps) {
     <svg {...baseProps} {...props}>
       <path d="M6 8a6 6 0 0 1 12 0c0 5 2 7 2 7H4s2-2 2-7Z" />
       <path d="M10.3 20a1.9 1.9 0 0 0 3.4 0" />
+    </svg>
+  );
+}
+
+export function BellOffIcon(props: IconProps) {
+  return (
+    <svg {...baseProps} {...props}>
+      <path d="M8.7 4.2A6 6 0 0 1 18 9c0 2.5.6 4.3 1.1 5.4" />
+      <path d="M6.3 6.3A6 6 0 0 0 6 9c0 4.5-2 6-2 6h11" />
+      <path d="M10.3 20a1.9 1.9 0 0 0 3.4 0" />
+      <path d="M3 3l18 18" />
+    </svg>
+  );
+}
+
+export function VolumeIcon(props: IconProps) {
+  return (
+    <svg {...baseProps} {...props}>
+      <path d="M11 5 6 9H3v6h3l5 4V5Z" />
+      <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+      <path d="M18.4 6a8.5 8.5 0 0 1 0 12" />
+    </svg>
+  );
+}
+
+export function VolumeOffIcon(props: IconProps) {
+  return (
+    <svg {...baseProps} {...props}>
+      <path d="M11 5 6 9H3v6h3l5 4V5Z" />
+      <path d="m16 9 5 6M21 9l-5 6" />
+    </svg>
+  );
+}
+
+export function DownloadIcon(props: IconProps) {
+  return (
+    <svg {...baseProps} {...props}>
+      <path d="M12 3v12M7.5 10.5 12 15l4.5-4.5" />
+      <path d="M4 17.5V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1.5" />
+    </svg>
+  );
+}
+
+export function UploadIcon(props: IconProps) {
+  return (
+    <svg {...baseProps} {...props}>
+      <path d="M12 15V3M7.5 7.5 12 3l4.5 4.5" />
+      <path d="M4 17.5V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1.5" />
+    </svg>
+  );
+}
+
+export function RefreshCwIcon(props: IconProps) {
+  return (
+    <svg {...baseProps} {...props}>
+      <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8" />
+      <path d="M21 3v5h-5" />
     </svg>
   );
 }

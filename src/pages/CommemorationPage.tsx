@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState, type ChangeEvent, type KeyboardEvent } from 'react';
 import type {
   CommemorationCard,
   CommemorationCategory,
@@ -19,6 +19,7 @@ import {
   Button,
   Card,
   CheckIcon,
+  DownloadIcon,
   EditIcon,
   PinIcon,
   PlusIcon,
@@ -26,7 +27,9 @@ import {
   SegmentedControl,
   SparklesIcon,
   TrashIcon,
+  UploadIcon,
 } from '../components/ui';
+import { hydrateAppState } from '../store';
 import {
   SectionGuideCard,
   SectionGuideTrigger,
@@ -65,6 +68,14 @@ export function CommemorationPage() {
   const [nameInput, setNameInput] = useState('');
   const [noteInput, setNoteInput] = useState('');
   const [pinnedInput, setPinnedInput] = useState(false);
+  const [sessionAddedNames, setSessionAddedNames] = useState<string[]>([]);
+  const [fileFeedback, setFileFeedback] = useState<{
+    tone: 'ok' | 'error';
+    text: string;
+  } | null>(null);
+
+  const nameInputRef = useRef<HTMLTextAreaElement | null>(null);
+  const importFileRef = useRef<HTMLInputElement | null>(null);
 
   const [gratitudeCard, setGratitudeCard] = useState<CommemorationCard | null>(
     null,
@@ -75,6 +86,12 @@ export function CommemorationPage() {
   const archivedCards = commemorations.filter((c) => c.isArchived);
   const { living: livingCards, departed: departedCards } =
     partitionCommemorations(activeCards);
+
+  const parseNamesList = (raw: string): string[] =>
+    raw
+      .split(/[,;\n\r]+/)
+      .map((part) => part.trim())
+      .filter((part) => part.length > 0);
 
   const openAddForm = (presetGroup?: CommemorationGroup) => {
     const initialGroup: CommemorationGroup =
@@ -89,7 +106,9 @@ export function CommemorationPage() {
     setNameInput('');
     setNoteInput('');
     setPinnedInput(false);
+    setSessionAddedNames([]);
     setIsFormOpen(true);
+    window.setTimeout(() => nameInputRef.current?.focus(), 80);
   };
 
   const openEditForm = (card: CommemorationCard) => {
@@ -102,18 +121,57 @@ export function CommemorationPage() {
     setNameInput(card.name);
     setNoteInput(card.note ?? '');
     setPinnedInput(Boolean(card.pinned));
+    setSessionAddedNames([]);
     setIsFormOpen(true);
+  };
+
+  const commitNewNames = (keepOpen: boolean) => {
+    const names = parseNamesList(nameInput);
+    if (names.length === 0) {
+      if (!keepOpen) {
+        setIsFormOpen(false);
+      }
+      return;
+    }
+
+    const resolvedCategory: CommemorationCategory =
+      groupInput === 'departed' ? 'departed' : livingCategoryInput;
+    const trimmedNote = noteInput.trim() || undefined;
+    const baseStamp = Date.now();
+
+    names.forEach((personName, idx) => {
+      dispatch({
+        type: 'ADD_COMMEMORATION',
+        card: {
+          id: `comm-${baseStamp}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
+          name: personName,
+          category: resolvedCategory,
+          note: trimmedNote,
+          pinned: pinnedInput,
+        },
+      });
+    });
+
+    setActiveTab(groupInput === 'departed' ? 'departed' : 'living');
+
+    if (keepOpen) {
+      setSessionAddedNames((prev) => [...prev, ...names]);
+      setNameInput('');
+      setNoteInput('');
+      window.requestAnimationFrame(() => nameInputRef.current?.focus());
+    } else {
+      setIsFormOpen(false);
+    }
   };
 
   const handleSubmitForm = (event: React.FormEvent) => {
     event.preventDefault();
     const trimmedName = nameInput.trim();
-    if (!trimmedName) return;
-
-    const resolvedCategory: CommemorationCategory =
-      groupInput === 'departed' ? 'departed' : livingCategoryInput;
 
     if (editingCard) {
+      if (!trimmedName) return;
+      const resolvedCategory: CommemorationCategory =
+        groupInput === 'departed' ? 'departed' : livingCategoryInput;
       dispatch({
         type: 'UPDATE_COMMEMORATION',
         id: editingCard.id,
@@ -124,21 +182,110 @@ export function CommemorationPage() {
           pinned: pinnedInput,
         },
       });
-    } else {
-      dispatch({
-        type: 'ADD_COMMEMORATION',
-        card: {
-          id: `comm-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-          name: trimmedName,
-          category: resolvedCategory,
-          note: noteInput.trim() || undefined,
-          pinned: pinnedInput,
-        },
-      });
-      setActiveTab(groupInput === 'departed' ? 'departed' : 'living');
+      setIsFormOpen(false);
+      return;
     }
 
-    setIsFormOpen(false);
+    commitNewNames(true);
+  };
+
+  const handleNameKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault();
+      if (editingCard) {
+        const form = event.currentTarget.form;
+        form?.requestSubmit();
+      } else {
+        commitNewNames(true);
+      }
+    }
+  };
+
+  const handleExportCommemorations = () => {
+    if (typeof document === 'undefined' || typeof URL === 'undefined') return;
+    const now = new Date();
+    const dateStamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const filename = `molitvennik-pomyannik-${dateStamp}.json`;
+    const payload = {
+      app: 'molitvennik',
+      kind: 'commemorations',
+      exportedAt: now.toISOString(),
+      commemorations,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+      type: 'application/json;charset=utf-8',
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setFileFeedback({
+      tone: 'ok',
+      text: `Список сохранён в файл ${filename} (имён: ${commemorations.length}).`,
+    });
+  };
+
+  const handleImportCommemorationsFile = async (
+    e: ChangeEvent<HTMLInputElement>,
+  ) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    try {
+      const raw = await file.text();
+      const parsed: unknown = JSON.parse(raw);
+      if (typeof parsed !== 'object' || parsed === null) {
+        setFileFeedback({
+          tone: 'error',
+          text: 'Файл не содержит списка Помянника.',
+        });
+        return;
+      }
+
+      const record = parsed as Record<string, unknown>;
+      const candidateList = Array.isArray(record.commemorations)
+        ? record.commemorations
+        : typeof record.state === 'object' &&
+            record.state !== null &&
+            Array.isArray((record.state as Record<string, unknown>).commemorations)
+          ? (record.state as Record<string, unknown>).commemorations
+          : Array.isArray(parsed)
+            ? parsed
+            : null;
+
+      if (!candidateList) {
+        setFileFeedback({
+          tone: 'error',
+          text: 'В выбранном файле не найден список имён Помянника.',
+        });
+        return;
+      }
+
+      const hydrated = hydrateAppState({ commemorations: candidateList });
+      if (hydrated.commemorations.length === 0) {
+        setFileFeedback({
+          tone: 'error',
+          text: 'В файле не оказалось ни одного имени.',
+        });
+        return;
+      }
+
+      dispatch({ type: 'IMPORT_COMMEMORATIONS', cards: hydrated.commemorations });
+      setFileFeedback({
+        tone: 'ok',
+        text: `Список восстановлен (обработано имён: ${hydrated.commemorations.length}).`,
+      });
+    } catch {
+      setFileFeedback({
+        tone: 'error',
+        text: 'Не удалось прочитать файл — проверьте, что это сохранённый .json.',
+      });
+    }
   };
 
   const toggleEnabledCategory = (category: CommemorationCategory) => {
@@ -576,6 +723,53 @@ export function CommemorationPage() {
         </div>
       )}
 
+      {/* Тихое сохранение и восстановление списка Помянника */}
+      <section className="space-y-2.5 border-t border-[var(--border-soft)] pt-4">
+        <p className="text-xs leading-relaxed text-[var(--text-muted)]">
+          Страховка для веб-версии и переноса на новый телефон: список имён можно
+          сохранить в файл и восстановить в любой момент.
+        </p>
+        <div className="grid gap-2 sm:grid-cols-2">
+          <Button
+            variant="secondary"
+            size="sm"
+            fullWidth
+            onClick={handleExportCommemorations}
+          >
+            <DownloadIcon className="h-4 w-4 text-[var(--accent-ochre)]" />
+            Сохранить список в файл
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            fullWidth
+            onClick={() => importFileRef.current?.click()}
+          >
+            <UploadIcon className="h-4 w-4 text-[var(--accent-ochre)]" />
+            Восстановить из файла
+          </Button>
+        </div>
+        <input
+          ref={importFileRef}
+          type="file"
+          accept="application/json,.json"
+          onChange={handleImportCommemorationsFile}
+          className="hidden"
+        />
+        {fileFeedback && (
+          <p
+            className={[
+              'text-xs leading-relaxed',
+              fileFeedback.tone === 'error'
+                ? 'text-[var(--accent-crisis)]'
+                : 'text-[var(--accent-ochre)]',
+            ].join(' ')}
+          >
+            {fileFeedback.text}
+          </p>
+        )}
+      </section>
+
       {/* Форма добавления / редактирования с первичным выбором «О здравии» / «О упокоении» */}
       <BottomSheet
         open={isFormOpen}
@@ -634,21 +828,33 @@ export function CommemorationPage() {
               htmlFor="comm-name-input"
               className="block text-xs font-medium text-[var(--text-secondary)]"
             >
-              Имя (или о ком прошение)
+              {editingCard
+                ? 'Имя (или о ком прошение)'
+                : 'Имя или несколько имён (через запятую или с новой строки)'}
             </label>
-            <input
+            <textarea
+              ref={nameInputRef}
               id="comm-name-input"
-              type="text"
-              required
+              rows={editingCard ? 1 : 2}
               value={nameInput}
               onChange={(e) => setNameInput(e.target.value)}
+              onKeyDown={handleNameKeyDown}
               placeholder={
                 groupInput === 'departed'
                   ? 'Например: р. Б. Николай, бабушка Мария'
-                  : 'Например: Анна, о. Сергий, мама Елена'
+                  : 'Например: Ольга, Сергей, Мария'
               }
-              className="w-full rounded-xl border border-[var(--border-soft)] bg-[var(--bg-subtle)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent-ochre)]"
+              className="w-full resize-none rounded-xl border border-[var(--border-soft)] bg-[var(--bg-subtle)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent-ochre)]"
             />
+            {!editingCard && sessionAddedNames.length > 0 && (
+              <p className="rounded-xl border border-[var(--accent-ochre)]/40 bg-[var(--accent-ochre-soft)] px-3 py-1.5 text-xs leading-relaxed text-[var(--text-primary)]">
+                <span className="font-semibold text-[var(--accent-ochre)]">
+                  Добавлено ({sessionAddedNames.length}):
+                </span>{' '}
+                {sessionAddedNames.slice(-8).join(', ')}
+                {sessionAddedNames.length > 8 ? '…' : ''}
+              </p>
+            )}
           </div>
 
           {groupInput === 'living' && (
@@ -713,9 +919,33 @@ export function CommemorationPage() {
             />
           </label>
 
-          <Button type="submit" variant="ochre" fullWidth size="lg">
-            {editingCard ? 'Сохранить изменения' : 'Добавить в помянник'}
-          </Button>
+          {editingCard ? (
+            <Button type="submit" variant="ochre" fullWidth size="lg">
+              Сохранить изменения
+            </Button>
+          ) : (
+            <div className="flex flex-col gap-2">
+              <Button
+                type="submit"
+                variant="ochre"
+                fullWidth
+                size="lg"
+                disabled={parseNamesList(nameInput).length === 0}
+              >
+                <PlusIcon className="h-4 w-4" />
+                Добавить и продолжить
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                fullWidth
+                size="md"
+                onClick={() => commitNewNames(false)}
+              >
+                Готово
+              </Button>
+            </div>
+          )}
         </form>
       </BottomSheet>
 

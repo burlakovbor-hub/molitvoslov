@@ -219,7 +219,7 @@ export function TodayPage({
           <div className="space-y-2.5 p-1">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                <p className="text-[0.65rem] font-medium uppercase tracking-wider text-[var(--text-muted)]">
                   Сегодняшняя мера
                 </p>
                 <div className="mt-0.5 flex flex-wrap items-baseline gap-2">
@@ -300,7 +300,7 @@ export function TodayPage({
                 <ChaliceIcon className="h-3.5 w-3.5 text-[var(--accent-rubric)]" />
                 <span>В храме · Литургия</span>
               </span>
-              <span className="inline-flex items-center gap-1 text-[11px] text-[var(--text-muted)]">
+              <span className="inline-flex items-center gap-1 text-[0.7rem] text-[var(--text-muted)]">
                 <span>ЦСЯ · Рус · Столбиками</span>
                 <ChevronRightIcon className="h-3.5 w-3.5" />
               </span>
@@ -308,6 +308,27 @@ export function TodayPage({
           </div>
         </Card>
       </section>
+
+      <button
+        type="button"
+        onClick={onOpenGuide}
+        className="flex w-full items-center justify-between gap-3 rounded-2xl border border-[var(--accent-ochre)]/45 bg-[var(--bg-card)] px-4 py-3 text-left shadow-[0_1px_2px_rgba(38,32,25,0.04)] transition-colors hover:border-[var(--accent-ochre)] cursor-pointer"
+      >
+        <span className="flex min-w-0 items-center gap-2.5">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-ochre-soft)] text-[var(--accent-ochre)]">
+            <HelpCircleIcon className="h-4 w-4" />
+          </span>
+          <span className="min-w-0">
+            <span className="block font-serif text-sm font-semibold leading-snug text-[var(--text-primary)]">
+              Путеводитель · Как здесь всё устроено
+            </span>
+            <span className="block text-xs text-[var(--text-secondary)]">
+              Меры, таймер, Помянник, Литургия и настройки шрифта
+            </span>
+          </span>
+        </span>
+        <ChevronRightIcon className="h-4 w-4 shrink-0 text-[var(--accent-ochre)]" />
+      </button>
 
       <section aria-label="Суточный ритм" className="space-y-3">
         {prayerMode === 'no_strength' && (
@@ -769,7 +790,7 @@ export function TodayPage({
         >
           <span className="flex items-center gap-2.5 text-xs font-medium text-[var(--text-secondary)]">
             <HelpCircleIcon className="h-4 w-4 text-[var(--accent-ochre)]" />
-            Как пользоваться Молитвенником и выбирать ритм
+            Путеводитель · Как здесь всё устроено
           </span>
           <ChevronRightIcon className="h-4 w-4 text-[var(--text-muted)]" />
         </button>

@@ -30,6 +30,10 @@ export type AppAction =
       };
     }
   | {
+      type: 'IMPORT_COMMEMORATIONS';
+      cards: AppState['commemorations'];
+    }
+  | {
       type: 'UPDATE_COMMEMORATION';
       id: string;
       patch: Partial<{
@@ -135,6 +139,24 @@ export function appReducer(state: AppState, action: AppAction): AppState {
           },
         ],
       };
+
+    case 'IMPORT_COMMEMORATIONS': {
+      const existingKeys = new Set(
+        state.commemorations.map(
+          (c) => `${c.name.trim().toLowerCase()}::${c.category}`,
+        ),
+      );
+      const uniqueIncoming = action.cards.filter((card) => {
+        const key = `${card.name.trim().toLowerCase()}::${card.category}`;
+        if (existingKeys.has(key)) return false;
+        existingKeys.add(key);
+        return true;
+      });
+      return {
+        ...state,
+        commemorations: [...state.commemorations, ...uniqueIncoming],
+      };
+    }
 
     case 'UPDATE_COMMEMORATION':
       return {

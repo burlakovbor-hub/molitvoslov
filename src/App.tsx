@@ -11,11 +11,15 @@ import {
   useReminderScheduler,
 } from './utils/reminders';
 import { AppShell, type AppTab } from './components/layout/AppShell';
+import { PwaUpdateBanner } from './components/layout/PwaUpdateBanner';
 import { OnboardingFlow } from './components/onboarding/OnboardingFlow';
 import { SettingsSheet } from './components/settings/SettingsSheet';
 import { RemindersSheet } from './components/settings/RemindersSheet';
 import { ModeSelectorSheet } from './components/mode/ModeSelectorSheet';
-import { HowToUseModal } from './components/guide/HowToUseModal';
+import {
+  AppGuidePage,
+  type AppGuideActionTarget,
+} from './pages/AppGuidePage';
 import { TodayPage, type SessionLaunchRequest } from './pages/TodayPage';
 import { PrayerFlowPage } from './pages/PrayerFlowPage';
 import { TimerPrayerPage } from './pages/TimerPrayerPage';
@@ -215,8 +219,53 @@ function AppContent() {
     }
   };
 
+  const handleGuideNavigate = (target: AppGuideActionTarget) => {
+    setIsGuideOpen(false);
+    switch (target) {
+      case 'mode_selector':
+        setActiveTab('today');
+        setIsModeSheetOpen(true);
+        break;
+      case 'timer':
+        setIsTimerModeOpen(true);
+        break;
+      case 'today':
+        setActiveTab('today');
+        break;
+      case 'settings':
+        setIsSettingsOpen(true);
+        break;
+      case 'commemoration':
+        setActiveTab('commemoration');
+        break;
+      case 'liturgy':
+        setLiturgyLaunch({});
+        break;
+      case 'communion':
+        setActiveTab('communion');
+        break;
+    }
+  };
+
   if (!state.preferences.hasCompletedOnboarding) {
-    return <OnboardingFlow />;
+    return (
+      <>
+        <PwaUpdateBanner />
+        <OnboardingFlow />
+      </>
+    );
+  }
+
+  if (isGuideOpen) {
+    return (
+      <>
+        <PwaUpdateBanner />
+        <AppGuidePage
+          onBack={() => setIsGuideOpen(false)}
+          onNavigate={handleGuideNavigate}
+        />
+      </>
+    );
   }
 
   if (isTimerModeOpen) {
@@ -289,6 +338,7 @@ function AppContent() {
 
   return (
     <>
+      <PwaUpdateBanner />
       <AppShell
         activeTab={activeTab}
         onTabChange={handleTabChange}
@@ -360,8 +410,6 @@ function AppContent() {
         open={isRemindersOpen}
         onClose={() => setIsRemindersOpen(false)}
       />
-
-      <HowToUseModal open={isGuideOpen} onClose={() => setIsGuideOpen(false)} />
     </>
   );
 }

@@ -5,7 +5,7 @@ import type {
   PrayerModeMeta,
 } from '../types';
 
-export const APP_STATE_VERSION = 4;
+export const APP_STATE_VERSION = 5;
 export const STORAGE_KEY = 'molitvoslov_app_state_v1';
 
 export const PRAYER_MODE_META: Record<PrayerMode, PrayerModeMeta> = {
@@ -100,6 +100,7 @@ export const DEFAULT_APP_STATE: AppState = {
   preferences: {
     prayerMode: 'first_steps',
     readingStyle: 'by_rule',
+    prayerViewMode: 'steps',
     timerConfig: {
       targetMinutes: 10,
       gentleBellOnEnd: true,
@@ -108,6 +109,8 @@ export const DEFAULT_APP_STATE: AppState = {
     },
     openingSilenceSec: 60,
     closingSilenceSec: 30,
+    silenceBellEnabled: true,
+    dndDuringPrayer: false,
     showPastoralRemarks: true,
     showBreathFormatting: true,
     fontSize: 'md',

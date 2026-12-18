@@ -5,7 +5,7 @@ import { resolveReadingsForDateAsync } from '../services/bibleLoader';
 import { useBackButtonHandler } from '../services/nativeBridge';
 import { PRAYER_MODE_META, useAppStore } from '../store';
 import { DAILY_SLOT_LABELS } from '../utils/dayContext';
-import { triggerTimerDoneHaptic } from '../utils/haptics';
+import { triggerSilenceEndSignal } from '../utils/silenceSignal';
 import type { SessionLaunchRequest } from './TodayPage';
 import {
   Button,
@@ -50,9 +50,12 @@ export function PrayerFlowPage({ session, onBack }: PrayerFlowPageProps) {
   const { state, dispatch } = useAppStore();
   const {
     readingStyle,
+    prayerViewMode,
     timerConfig,
     openingSilenceSec,
     closingSilenceSec,
+    silenceBellEnabled,
+    dndDuringPrayer,
     showBreathFormatting,
     showPastoralRemarks,
   } = state.preferences;
@@ -61,7 +64,13 @@ export function PrayerFlowPage({ session, onBack }: PrayerFlowPageProps) {
   const modeMeta = PRAYER_MODE_META[session.mode];
   const sessionTitle = `${modeMeta.label} · ${DAILY_SLOT_LABELS[session.slot]}`;
 
-  const [viewMode, setViewMode] = useState<PrayerViewMode>('steps');
+  const viewMode: PrayerViewMode = prayerViewMode;
+  const setViewMode = (nextMode: PrayerViewMode) => {
+    dispatch({
+      type: 'UPDATE_PREFERENCES',
+      patch: { prayerViewMode: nextMode },
+    });
+  };
   const [stepIndex, setStepIndex] = useState(0);
   const [isReadingSettingsOpen, setIsReadingSettingsOpen] = useState(false);
   const [isExitConfirmOpen, setIsExitConfirmOpen] = useState(false);
@@ -128,7 +137,10 @@ export function PrayerFlowPage({ session, onBack }: PrayerFlowPageProps) {
         if (prev <= 1) {
           if (!timerVibratedRef.current) {
             timerVibratedRef.current = true;
-            void triggerTimerDoneHaptic();
+            void triggerSilenceEndSignal({
+              soundEnabled: silenceBellEnabled,
+              mutedByDnd: dndDuringPrayer,
+            });
           }
           return 0;
         }
@@ -137,7 +149,7 @@ export function PrayerFlowPage({ session, onBack }: PrayerFlowPageProps) {
     }, 1000);
 
     return () => window.clearInterval(interval);
-  }, [readingStyle, isTimerPaused, remainingTimerSec]);
+  }, [readingStyle, isTimerPaused, remainingTimerSec, silenceBellEnabled, dndDuringPrayer]);
 
   const currentStep = resolved.steps[stepIndex] ?? resolved.steps[0];
   const isFirstStep = stepIndex === 0;

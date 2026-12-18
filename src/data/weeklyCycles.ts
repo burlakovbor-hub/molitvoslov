@@ -110,7 +110,7 @@ const NO_STRENGTH_CYCLE: Record<
     evening: [p('prayer-crisis-exhaustion'), ps('psalm-130')],
   },
   wed: {
-    morning: [p('prayer-publican'), p('prayer-ephraim-syrian')],
+    morning: [p('prayer-publican'), p('prayer-macarius-short')],
     evening: [p('prayer-lord-have-mercy'), p('prayer-crisis-commendation')],
   },
   thu: {
@@ -267,7 +267,7 @@ const LIVING_RHYTHM_CYCLE: Record<
       p('prayer-heavenly-king'),
       ps('psalm-50'),
       p('bib-beatitudes'),
-      p('prayer-ephraim-syrian'),
+      p('prayer-publican'),
       p('prayer-macarius-short'),
       p('prayer-our-father'),
     ],
@@ -306,7 +306,7 @@ const LIVING_RHYTHM_CYCLE: Record<
       ps('psalm-21'),
       p('bib-habakkuk'),
       p('prayer-philaret-moscow'),
-      p('prayer-ephraim-syrian'),
+      p('prayer-macarius-short'),
       p('prayer-our-father'),
     ],
     evening: [
@@ -421,7 +421,7 @@ const DEEP_RHYTHM_CYCLE: Record<
       ps('psalm-31'),
       p('bib-beatitudes'),
       p('prayer-creed'),
-      p('prayer-ephraim-syrian'),
+      p('prayer-publican'),
       p('prayer-macarius-short'),
       p('prayer-philaret-moscow'),
       p('prayer-our-father'),
@@ -431,7 +431,7 @@ const DEEP_RHYTHM_CYCLE: Record<
       ps('psalm-50'),
       ps('psalm-6'),
       p('bib-manasseh'),
-      p('prayer-ephraim-syrian'),
+      p('prayer-philaret-moscow'),
       p('prayer-chrysostom-short'),
       p('prayer-evening-jesus-forgive'),
       p('prayer-our-father'),
@@ -469,7 +469,7 @@ const DEEP_RHYTHM_CYCLE: Record<
       p('bib-habakkuk'),
       p('prayer-creed'),
       p('prayer-philaret-moscow'),
-      p('prayer-ephraim-syrian'),
+      p('prayer-macarius-short'),
       p('prayer-crisis-nikon-optina'),
       p('prayer-our-father'),
     ],
@@ -535,49 +535,94 @@ const DEEP_RHYTHM_CYCLE: Record<
   },
 };
 
+const GREAT_LENT_WEEKDAYS = new Set<DayOfWeek>([
+  'mon',
+  'tue',
+  'wed',
+  'thu',
+  'fri',
+]);
+
+/**
+ * Молитва прп. Ефрема Сирина добавляется в суточное правило строго только
+ * в будние дни (пн–пт) Великого поста (season === 'great_lent').
+ */
+function withLentenEphraimPrayer(
+  refs: SessionTextRef[],
+  dayOfWeek: DayOfWeek,
+  season: LiturgicalSeason,
+): SessionTextRef[] {
+  if (season !== 'great_lent' || !GREAT_LENT_WEEKDAYS.has(dayOfWeek)) {
+    return refs;
+  }
+  const alreadyHas = refs.some(
+    (ref) => ref.kind === 'prayer' && ref.prayerId === 'prayer-ephraim-syrian',
+  );
+  if (alreadyHas) return refs;
+
+  const ourFatherIdx = refs.findIndex(
+    (ref) => ref.kind === 'prayer' && ref.prayerId === 'prayer-our-father',
+  );
+  if (ourFatherIdx >= 0) {
+    return [
+      ...refs.slice(0, ourFatherIdx),
+      p('prayer-ephraim-syrian'),
+      ...refs.slice(ourFatherIdx),
+    ];
+  }
+  return [...refs, p('prayer-ephraim-syrian')];
+}
+
 function getSessionRefs(
   mode: PrayerMode,
   slot: DailySlot,
   dayOfWeek: DayOfWeek,
+  season: LiturgicalSeason,
 ): SessionTextRef[] {
+  let baseRefs: SessionTextRef[];
+
   if (mode === 'no_strength') {
     const dayPlan = NO_STRENGTH_CYCLE[dayOfWeek];
-    return slot === 'evening' ? dayPlan.evening : dayPlan.morning;
-  }
-
-  if (slot === 'hour_3') {
-    return mode === 'deep_rhythm'
-      ? [p('prayer-our-father'), ps('psalm-26'), p('prayer-hour-3')]
-      : [p('prayer-hour-3'), p('prayer-our-father')];
-  }
-
-  if (slot === 'hour_6') {
+    baseRefs = slot === 'evening' ? dayPlan.evening : dayPlan.morning;
+  } else if (slot === 'hour_3') {
+    baseRefs =
+      mode === 'deep_rhythm'
+        ? [p('prayer-our-father'), ps('psalm-26'), p('prayer-hour-3')]
+        : [p('prayer-hour-3'), p('prayer-our-father')];
+  } else if (slot === 'hour_6') {
     if (mode === 'hard_times') {
-      return HARD_TIMES_CYCLE[dayOfWeek].hour_6;
+      baseRefs = HARD_TIMES_CYCLE[dayOfWeek].hour_6;
+    } else {
+      baseRefs =
+        mode === 'deep_rhythm'
+          ? [p('prayer-our-father'), ps('psalm-90'), p('prayer-hour-6')]
+          : [p('prayer-hour-6'), p('prayer-our-father')];
     }
-    return mode === 'deep_rhythm'
-      ? [p('prayer-our-father'), ps('psalm-90'), p('prayer-hour-6')]
-      : [p('prayer-hour-6'), p('prayer-our-father')];
+  } else if (slot === 'hour_9') {
+    baseRefs =
+      mode === 'deep_rhythm'
+        ? [p('prayer-our-father'), ps('psalm-142'), p('prayer-hour-9')]
+        : [p('prayer-hour-9'), p('prayer-glory-to-god')];
+  } else {
+    const normalizedSlot = slot === 'evening' ? 'evening' : 'morning';
+
+    switch (mode) {
+      case 'hard_times':
+        baseRefs = HARD_TIMES_CYCLE[dayOfWeek][normalizedSlot];
+        break;
+      case 'first_steps':
+        baseRefs = FIRST_STEPS_CYCLE[dayOfWeek][normalizedSlot];
+        break;
+      case 'living_rhythm':
+        baseRefs = LIVING_RHYTHM_CYCLE[dayOfWeek][normalizedSlot];
+        break;
+      case 'deep_rhythm':
+        baseRefs = DEEP_RHYTHM_CYCLE[dayOfWeek][normalizedSlot];
+        break;
+    }
   }
 
-  if (slot === 'hour_9') {
-    return mode === 'deep_rhythm'
-      ? [p('prayer-our-father'), ps('psalm-142'), p('prayer-hour-9')]
-      : [p('prayer-hour-9'), p('prayer-glory-to-god')];
-  }
-
-  const normalizedSlot = slot === 'evening' ? 'evening' : 'morning';
-
-  switch (mode) {
-    case 'hard_times':
-      return HARD_TIMES_CYCLE[dayOfWeek][normalizedSlot];
-    case 'first_steps':
-      return FIRST_STEPS_CYCLE[dayOfWeek][normalizedSlot];
-    case 'living_rhythm':
-      return LIVING_RHYTHM_CYCLE[dayOfWeek][normalizedSlot];
-    case 'deep_rhythm':
-      return DEEP_RHYTHM_CYCLE[dayOfWeek][normalizedSlot];
-  }
+  return withLentenEphraimPrayer(baseRefs, dayOfWeek, season);
 }
 
 const DAY_ORDER: DayOfWeek[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
@@ -649,7 +694,7 @@ export function resolveWeeklySession(
 
   const quote: PatristicQuote = selectQuoteForSession(mode, slot, dayOfWeek);
   const offeringPrompt = selectOfferingPrompt(mode, slot);
-  const refs = getSessionRefs(mode, slot, dayOfWeek);
+  const refs = getSessionRefs(mode, slot, dayOfWeek, season);
   const resolvedItems = resolveRefs(refs);
   const { scripture, secondaryScripture } = getScripturesForSession(
     mode,

@@ -53,7 +53,7 @@ export function AppShell({
                 {headerTitle}
               </p>
               {activeTab === 'today' && (
-                <p className="mt-0.5 truncate text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--accent-rubric)]">
+                <p className="mt-0.5 truncate text-[0.65rem] font-medium uppercase tracking-[0.14em] text-[var(--accent-rubric)]">
                   Тихий ритм молитвы
                 </p>
               )}
@@ -114,7 +114,7 @@ export function AppShell({
                 ].join(' ')}
               >
                 <Icon className="h-5 w-5" />
-                <span className="text-[11px] font-medium leading-none">{label}</span>
+                <span className="text-[0.6875rem] font-medium leading-none">{label}</span>
               </button>
             );
           })}

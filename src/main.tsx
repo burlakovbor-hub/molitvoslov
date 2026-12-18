@@ -1,17 +1,10 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { registerSW } from 'virtual:pwa-register';
-import { isNativePlatform } from './services/nativeBridge';
+import { initPwaUpdates } from './services/pwaUpdates';
 import App from './App.tsx';
 import './index.css';
 
-if (
-  !isNativePlatform() &&
-  typeof window !== 'undefined' &&
-  'serviceWorker' in navigator
-) {
-  registerSW({ immediate: true });
-}
+initPwaUpdates();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

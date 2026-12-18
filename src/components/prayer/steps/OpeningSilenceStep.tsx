@@ -1,7 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 import type { SilenceDurationSec } from '../../../types';
-import { triggerTimerDoneHaptic } from '../../../utils/haptics';
-import { Button, Card, PauseIcon, PlayIcon, RotateCcwIcon } from '../../ui';
+import { useAppStore } from '../../../store';
+import {
+  triggerSilenceEndSignal,
+  unlockSilenceAudio,
+} from '../../../utils/silenceSignal';
+import {
+  Button,
+  Card,
+  PauseIcon,
+  PlayIcon,
+  RotateCcwIcon,
+  VolumeIcon,
+  VolumeOffIcon,
+} from '../../ui';
 
 interface OpeningSilenceStepProps {
   defaultDurationSec: SilenceDurationSec;
@@ -20,12 +32,15 @@ export function OpeningSilenceStep({
   isStepView,
   onAdvance,
 }: OpeningSilenceStepProps) {
+  const { state, dispatch } = useAppStore();
+  const { silenceBellEnabled, dndDuringPrayer } = state.preferences;
+
   const initialSec: 30 | 60 | 120 =
     defaultDurationSec === 0 ? 60 : defaultDurationSec;
   const [durationSec, setDurationSec] = useState<30 | 60 | 120>(initialSec);
   const [remainingSec, setRemainingSec] = useState<number>(initialSec);
   const [isRunning, setIsRunning] = useState(false);
-  const hasVibratedRef = useRef(false);
+  const hasSignaledRef = useRef(false);
 
   useEffect(() => {
     if (!isRunning || remainingSec <= 0) return;
@@ -34,9 +49,12 @@ export function OpeningSilenceStep({
       setRemainingSec((prev) => {
         if (prev <= 1) {
           setIsRunning(false);
-          if (!hasVibratedRef.current) {
-            hasVibratedRef.current = true;
-            void triggerTimerDoneHaptic();
+          if (!hasSignaledRef.current) {
+            hasSignaledRef.current = true;
+            void triggerSilenceEndSignal({
+              soundEnabled: silenceBellEnabled,
+              mutedByDnd: dndDuringPrayer,
+            });
           }
           return 0;
         }
@@ -45,17 +63,17 @@ export function OpeningSilenceStep({
     }, 1000);
 
     return () => window.clearInterval(timer);
-  }, [isRunning, remainingSec]);
+  }, [isRunning, remainingSec, silenceBellEnabled, dndDuringPrayer]);
 
   const handleSelectDuration = (next: 30 | 60 | 120) => {
-    hasVibratedRef.current = false;
+    hasSignaledRef.current = false;
     setIsRunning(false);
     setDurationSec(next);
     setRemainingSec(next);
   };
 
   const handleReset = () => {
-    hasVibratedRef.current = false;
+    hasSignaledRef.current = false;
     setIsRunning(false);
     setRemainingSec(durationSec);
   };
@@ -67,36 +85,72 @@ export function OpeningSilenceStep({
   };
 
   const finished = remainingSec === 0;
+  const bellActive = silenceBellEnabled && !dndDuringPrayer;
 
   return (
     <Card tone="default" padding="lg">
-      <div className="flex flex-col items-center space-y-5 text-center">
-        <div className="space-y-1">
+      <div className="relative flex flex-col items-center space-y-5 text-center">
+        <button
+          type="button"
+          onClick={() => {
+            unlockSilenceAudio();
+            dispatch({
+              type: 'UPDATE_PREFERENCES',
+              patch: { silenceBellEnabled: !silenceBellEnabled },
+            });
+          }}
+          aria-pressed={silenceBellEnabled}
+          aria-label={
+            silenceBellEnabled
+              ? 'Выключить мягкий звон в конце тишины'
+              : 'Включить мягкий звон в конце тишины'
+          }
+          title={
+            silenceBellEnabled
+              ? 'Мягкий звон в конце тишины: вкл'
+              : 'Мягкий звон в конце тишины: выкл'
+          }
+          className={[
+            'absolute right-0 top-0 flex h-8 w-8 items-center justify-center rounded-full border transition-colors cursor-pointer',
+            bellActive
+              ? 'border-[var(--accent-ochre)]/50 bg-[var(--accent-ochre-soft)] text-[var(--accent-ochre)]'
+              : 'border-[var(--border-soft)] bg-[var(--bg-subtle)] text-[var(--text-muted)]',
+          ].join(' ')}
+        >
+          {bellActive ? (
+            <VolumeIcon className="h-4 w-4" />
+          ) : (
+            <VolumeOffIcon className="h-4 w-4" />
+          )}
+        </button>
+
+        <div className="space-y-1 px-8">
           <p className="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
             Тишина на входе
           </p>
           <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
             Опусти плечи, сделай спокойный вдох и выдохни суету. По окончании
-            телефон мягко завибрирует.
+            прозвучит мягкий сигнал — можно закрыть глаза.
           </p>
         </div>
 
         <div className="relative flex h-40 w-40 items-center justify-center">
           <div
             className={[
-              'absolute inset-0 rounded-full border-2 border-[var(--accent-ochre)]/45 bg-[var(--accent-ochre-soft)]/55',
+              'absolute inset-0 rounded-full border-2 border-[var(--accent-ochre)]/45 bg-[var(--accent-ochre-soft)]/55 transition-colors',
               isRunning ? 'animate-breathe-ring' : '',
+              finished ? 'border-[var(--accent-ochre)] animate-silence-done-pulse' : '',
             ].join(' ')}
           />
           <div className="relative z-10 flex flex-col items-center">
             <span className="font-serif text-3xl font-semibold text-[var(--text-primary)] tabular-nums">
               {finished ? 'Тишина' : formatTimer(remainingSec)}
             </span>
-            <span className="mt-1 text-[11px] text-[var(--text-muted)]">
+            <span className="mt-1 text-[0.7rem] text-[var(--text-muted)]">
               {finished
                 ? 'можно начинать'
                 : isRunning
-                  ? 'идёт тишина…'
+                  ? 'идёт тишина'
                   : 'можно закрыть глаза'}
             </span>
           </div>
@@ -130,14 +184,17 @@ export function OpeningSilenceStep({
               size="lg"
               fullWidth
               onClick={() => {
-                hasVibratedRef.current = false;
+                if (!isRunning) {
+                  unlockSilenceAudio();
+                }
+                hasSignaledRef.current = false;
                 setIsRunning((prev) => !prev);
               }}
             >
               {isRunning ? (
                 <>
                   <PauseIcon className="h-4 w-4" />
-                  Идёт тишина… (пауза)
+                  Идёт тишина (пауза)
                 </>
               ) : (
                 <>
@@ -146,17 +203,15 @@ export function OpeningSilenceStep({
                 </>
               )}
             </Button>
+          ) : isStepView && onAdvance ? (
+            <Button variant="ochre" size="lg" fullWidth onClick={onAdvance}>
+              Начать молитву
+            </Button>
           ) : (
-            isStepView && onAdvance ? (
-              <Button variant="ochre" size="lg" fullWidth onClick={onAdvance}>
-                Начать молитву
-              </Button>
-            ) : (
-              <Button variant="secondary" size="lg" fullWidth onClick={handleReset}>
-                <RotateCcwIcon className="h-4 w-4" />
-                Повторить тишину
-              </Button>
-            )
+            <Button variant="secondary" size="lg" fullWidth onClick={handleReset}>
+              <RotateCcwIcon className="h-4 w-4" />
+              Повторить тишину
+            </Button>
           )}
 
           {!finished && isStepView && onAdvance && (

@@ -48,9 +48,13 @@ export interface CommemorationRotationSettings {
   enabledCategories: CommemorationCategory[];
 }
 
-export type FontSizePreference = 'sm' | 'md' | 'lg' | 'xl';
+export type FontSizePreference = 'sm' | 'md' | 'lg' | 'xl' | 'xxl';
 
-export type ThemePreference = 'warm_light' | 'sepia' | 'night';
+export type ResolvedTheme = 'warm_light' | 'sepia' | 'night';
+
+export type ThemePreference = 'auto' | ResolvedTheme;
+
+export type PrayerViewModePreference = 'steps' | 'scroll';
 
 export type ReminderSlotId = 'morning' | 'hour3' | 'hour6' | 'hour9' | 'evening';
 
@@ -72,9 +76,12 @@ export interface ReminderPreferences {
 export interface UserPreferences {
   prayerMode: PrayerMode;
   readingStyle: ReadingStyle;
+  prayerViewMode: PrayerViewModePreference;
   timerConfig: TimerPrayerConfig;
   openingSilenceSec: SilenceDurationSec;
   closingSilenceSec: SilenceDurationSec;
+  silenceBellEnabled: boolean;
+  dndDuringPrayer: boolean;
   showPastoralRemarks: boolean;
   showBreathFormatting: boolean;
   fontSize: FontSizePreference;

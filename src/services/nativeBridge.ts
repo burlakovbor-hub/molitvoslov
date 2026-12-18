@@ -6,7 +6,7 @@ import { StatusBar, Style } from '@capacitor/status-bar';
 import type {
   ReminderPreferences,
   ReminderSlotId,
-  ThemePreference,
+  ResolvedTheme,
 } from '../types';
 
 export type UnifiedNotificationPermission =
@@ -40,7 +40,7 @@ const NATIVE_TEST_NOTIFICATION_ID = 1099;
 const NATIVE_REMINDER_CHANNEL_ID = 'molitvoslov_anchors';
 
 const STATUS_BAR_THEME_CONFIG: Record<
-  ThemePreference,
+  ResolvedTheme,
   { color: string; style: Style }
 > = {
   // В @capacitor/status-bar:
@@ -97,7 +97,7 @@ function parseTimeHHMM(
  * Синхронизирует цвет фона и стиль иконок строки состояния Android с выбранной темой.
  */
 export async function syncNativeStatusBar(
-  theme: ThemePreference,
+  theme: ResolvedTheme,
 ): Promise<void> {
   if (!isNativePlatform()) return;
   const cfg = STATUS_BAR_THEME_CONFIG[theme];

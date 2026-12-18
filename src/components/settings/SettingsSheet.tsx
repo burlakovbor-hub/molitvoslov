@@ -13,20 +13,34 @@ import {
 } from '../../store';
 import { countEnabledReminderSlots } from '../../utils/reminders';
 import { useOfflineReadyStatus } from '../../utils/pwaStatus';
+import {
+  applyPwaUpdate,
+  checkForPwaUpdates,
+  usePwaUpdates,
+} from '../../services/pwaUpdates';
+import {
+  checkAndroidDndAccess,
+  isAndroidDndSupported,
+  openAndroidDndSettings,
+} from '../../services/prayerDnd';
+import { unlockSilenceAudio } from '../../utils/silenceSignal';
 import { APP_META } from '../../config/appMeta';
 import {
   Badge,
   BellIcon,
+  BellOffIcon,
   BottomSheet,
   Button,
   CheckIcon,
   FeatherIcon,
   HeartIcon,
   HelpCircleIcon,
+  RefreshCwIcon,
   RubricLabel,
   SegmentedControl,
   SparklesIcon,
   StoneDivider,
+  VolumeIcon,
 } from '../ui';
 
 interface SettingsSheetProps {
@@ -45,7 +59,16 @@ const THEME_OPTIONS: {
   previewBg: string;
   previewInk: string;
   previewBorder: string;
+  isAuto?: boolean;
 }[] = [
+  {
+    id: 'auto',
+    label: 'Авто (по времени суток)',
+    previewBg: '#F7F0E1',
+    previewInk: '#262019',
+    previewBorder: '#A67C46',
+    isAuto: true,
+  },
   {
     id: 'warm_light',
     label: 'Древний папирус',
@@ -74,6 +97,7 @@ const FONT_SIZE_OPTIONS: { value: FontSizePreference; label: string }[] = [
   { value: 'md', label: 'Обычный' },
   { value: 'lg', label: 'Крупный' },
   { value: 'xl', label: 'Крупнее' },
+  { value: 'xxl', label: 'Очень крупный' },
 ];
 
 const READING_STYLE_OPTIONS: { value: ReadingStyle; label: string }[] = [
@@ -113,14 +137,68 @@ export function SettingsSheet({
   const { preferences } = state;
   const enabledRemindersCount = countEnabledReminderSlots(preferences.reminders);
   const { isOfflineReady, isOnline } = useOfflineReadyStatus();
+  const { needRefresh, isUpdating } = usePwaUpdates();
+  const androidDnd = isAndroidDndSupported();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [backupFeedback, setBackupFeedback] = useState<{
     tone: 'ok' | 'error';
     text: string;
   } | null>(null);
+  const [updateCheckStatus, setUpdateCheckStatus] = useState<string | null>(null);
+  const [isCheckingUpdate, setIsCheckingUpdate] = useState(false);
+  const [dndHint, setDndHint] = useState<string | null>(null);
   const [emailCopied, setEmailCopied] = useState(false);
   const [showSupportNotice, setShowSupportNotice] = useState(false);
   const [isPrivacyOpen, setIsPrivacyOpen] = useState(false);
+
+  const handleCheckUpdates = async () => {
+    setIsCheckingUpdate(true);
+    setUpdateCheckStatus(null);
+    const result = await checkForPwaUpdates();
+    setIsCheckingUpdate(false);
+
+    switch (result) {
+      case 'update_available':
+        setUpdateCheckStatus('Найдена новая версия — нажмите «Обновить сейчас».');
+        break;
+      case 'up_to_date':
+        setUpdateCheckStatus('У вас установлена актуальная версия Молитвенника.');
+        break;
+      case 'offline':
+        setUpdateCheckStatus('Нет подключения к интернету. Проверьте позже.');
+        break;
+      case 'native':
+        setUpdateCheckStatus(
+          'Обновления Android-приложения приходят через магазин приложений (RuStore / APK).',
+        );
+        break;
+      default:
+        setUpdateCheckStatus('Автообновление веб-приложения недоступно в этом браузере.');
+        break;
+    }
+  };
+
+  const handleToggleDndSetting = async (next: boolean) => {
+    setDndHint(null);
+    if (!next) {
+      dispatch({ type: 'UPDATE_PREFERENCES', patch: { dndDuringPrayer: false } });
+      return;
+    }
+    if (androidDnd) {
+      const granted = await checkAndroidDndAccess();
+      dispatch({ type: 'UPDATE_PREFERENCES', patch: { dndDuringPrayer: true } });
+      if (!granted) {
+        setDndHint(
+          'Чтобы Android приглушал чужие уведомления во время молитвы, выдайте доступ к «Не беспокоить».',
+        );
+      }
+      return;
+    }
+    dispatch({ type: 'UPDATE_PREFERENCES', patch: { dndDuringPrayer: true } });
+    setDndHint(
+      'Внутренние звуки Молитвенника будут приглушены. На iPhone/в браузере системный режим «Не беспокоить» включается через верхнюю шторку телефона.',
+    );
+  };
 
   const handleCopyEmail = async () => {
     try {
@@ -208,7 +286,7 @@ export function SettingsSheet({
           <p className="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
             Тема оформления
           </p>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-2 gap-2">
             {THEME_OPTIONS.map((theme) => {
               const active = preferences.theme === theme.id;
               return (
@@ -230,37 +308,93 @@ export function SettingsSheet({
                 >
                   <div
                     className="flex h-8 w-full items-center justify-between rounded-lg border px-2"
-                    style={{
-                      backgroundColor: theme.previewBg,
-                      color: theme.previewInk,
-                      borderColor: theme.previewBorder,
-                    }}
+                    style={
+                      theme.isAuto
+                        ? {
+                            background:
+                              'linear-gradient(110deg, #F7F0E1 52%, #171512 52%)',
+                            color: '#262019',
+                            borderColor: theme.previewBorder,
+                          }
+                        : {
+                            backgroundColor: theme.previewBg,
+                            color: theme.previewInk,
+                            borderColor: theme.previewBorder,
+                          }
+                    }
                   >
-                    <span className="font-serif text-xs font-medium">Аа</span>
-                    {active && <CheckIcon className="h-3.5 w-3.5" />}
+                    <span
+                      className={[
+                        'font-serif text-xs font-medium',
+                        theme.isAuto
+                          ? 'rounded bg-[#F7F0E1]/90 px-1 text-[#262019]'
+                          : '',
+                      ].join(' ')}
+                    >
+                      {theme.isAuto ? '7–20' : 'Аа'}
+                    </span>
+                    {active && (
+                      <CheckIcon
+                        className={[
+                          'h-3.5 w-3.5',
+                          theme.isAuto ? 'text-[#E7DFD2]' : '',
+                        ].join(' ')}
+                      />
+                    )}
                   </div>
-                  <span className="text-[11px] font-medium leading-tight text-[var(--text-primary)]">
+                  <span className="text-xs font-medium leading-tight text-[var(--text-primary)]">
                     {theme.label}
                   </span>
                 </button>
               );
             })}
           </div>
+          {preferences.theme === 'auto' && (
+            <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+              С 07:00 до 20:00 включается светлый «Древний папирус», с 20:00 до
+              07:00 — ночной «Камень при лампаде».
+            </p>
+          )}
         </section>
 
         <section className="space-y-2">
           <p className="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
             Размер шрифта
           </p>
-          <SegmentedControl
-            ariaLabel="Размер шрифта"
-            size="sm"
-            options={FONT_SIZE_OPTIONS}
-            value={preferences.fontSize}
-            onChange={(fontSize) =>
-              dispatch({ type: 'UPDATE_PREFERENCES', patch: { fontSize } })
-            }
-          />
+          <div
+            role="radiogroup"
+            aria-label="Размер шрифта"
+            className="flex flex-wrap gap-1.5"
+          >
+            {FONT_SIZE_OPTIONS.map((option) => {
+              const active = preferences.fontSize === option.value;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() =>
+                    dispatch({
+                      type: 'UPDATE_PREFERENCES',
+                      patch: { fontSize: option.value },
+                    })
+                  }
+                  className={[
+                    'rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer',
+                    active
+                      ? 'border-[var(--accent-ochre)] bg-[var(--accent-ochre-soft)] text-[var(--text-primary)] ring-1 ring-[var(--accent-ochre)]'
+                      : 'border-[var(--border-soft)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+                  ].join(' ')}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
+          <p className="text-xs text-[var(--text-muted)]">
+            Масштабирует весь Молитвенник: молитвы, меню, кнопки и Литургию.
+          </p>
         </section>
 
         <section className="space-y-2.5">
@@ -385,6 +519,65 @@ export function SettingsSheet({
           </div>
         </section>
 
+        <section className="space-y-2.5 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-subtle)] p-3.5">
+          <label className="flex items-center justify-between gap-3 text-xs font-medium text-[var(--text-primary)] cursor-pointer">
+            <span className="inline-flex items-center gap-2">
+              <VolumeIcon className="h-4 w-4 shrink-0 text-[var(--accent-ochre)]" />
+              <span>Мягкий звон в конце тишины</span>
+            </span>
+            <input
+              type="checkbox"
+              checked={preferences.silenceBellEnabled}
+              onChange={(e) => {
+                if (e.target.checked) unlockSilenceAudio();
+                dispatch({
+                  type: 'UPDATE_PREFERENCES',
+                  patch: { silenceBellEnabled: e.target.checked },
+                });
+              }}
+              className="h-4 w-4 shrink-0 accent-[var(--accent-ochre)]"
+            />
+          </label>
+          <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+            Деликатный тёплый обертон в конце паузы тишины (работает на iPhone и
+            в браузере, на Android дополняет вибрацию).
+          </p>
+
+          <div className="border-t border-[var(--border-soft)] pt-2.5 space-y-2">
+            <label className="flex items-center justify-between gap-3 text-xs font-medium text-[var(--text-primary)] cursor-pointer">
+              <span className="inline-flex items-center gap-2">
+                <BellOffIcon className="h-4 w-4 shrink-0 text-[var(--accent-rubric)]" />
+                <span>Не отвлекать во время молитвы</span>
+              </span>
+              <input
+                type="checkbox"
+                checked={preferences.dndDuringPrayer}
+                onChange={(e) => void handleToggleDndSetting(e.target.checked)}
+                className="h-4 w-4 shrink-0 accent-[var(--accent-ochre)]"
+              />
+            </label>
+            <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+              {androidDnd
+                ? 'На Android временно включает системный режим «Не беспокоить» на экранах молитвы и возвращает прежний режим при выходе.'
+                : 'Отключает внутренние звуки Молитвенника во время чтения. Также можно переключать колокольчиком в шапке молитвы.'}
+            </p>
+            {dndHint && (
+              <p className="text-xs leading-relaxed text-[var(--accent-ochre)]">
+                {dndHint}
+              </p>
+            )}
+            {androidDnd && preferences.dndDuringPrayer && (
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => void openAndroidDndSettings()}
+              >
+                Проверить доступ Android к «Не беспокоить»
+              </Button>
+            )}
+          </div>
+        </section>
+
         <section className="space-y-2">
           <label
             htmlFor="liturgical-context-select"
@@ -461,7 +654,7 @@ export function SettingsSheet({
               }}
             >
               <HelpCircleIcon className="h-4 w-4 text-[var(--accent-ochre)]" />
-              Как пользоваться и как выбирать ритм
+              Путеводитель · Как здесь всё устроено
             </Button>
             <Button
               variant="ghost"
@@ -605,7 +798,49 @@ export function SettingsSheet({
             </div>
           )}
 
-          {/* 3. Политика конфиденциальности */}
+          {/* 3. Проверка обновлений (PWA) */}
+          <div className="space-y-2 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-subtle)]/65 p-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-[var(--text-primary)]">
+                Обновление приложения
+              </span>
+              {needRefresh ? (
+                <Button
+                  variant="ochre"
+                  size="sm"
+                  onClick={() => void applyPwaUpdate()}
+                  disabled={isUpdating}
+                >
+                  <RefreshCwIcon
+                    className={['h-3.5 w-3.5', isUpdating ? 'animate-spin' : ''].join(' ')}
+                  />
+                  Обновить сейчас
+                </Button>
+              ) : (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => void handleCheckUpdates()}
+                  disabled={isCheckingUpdate}
+                >
+                  <RefreshCwIcon
+                    className={[
+                      'h-3.5 w-3.5 text-[var(--accent-ochre)]',
+                      isCheckingUpdate ? 'animate-spin' : '',
+                    ].join(' ')}
+                  />
+                  Проверить обновления
+                </Button>
+              )}
+            </div>
+            {updateCheckStatus && (
+              <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                {updateCheckStatus}
+              </p>
+            )}
+          </div>
+
+          {/* 4. Политика конфиденциальности */}
           <button
             type="button"
             onClick={() => setIsPrivacyOpen(true)}

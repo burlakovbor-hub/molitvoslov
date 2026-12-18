@@ -1,11 +1,12 @@
 interface EmblemMedallionProps {
-  size?: 'sm' | 'lg';
+  size?: 'sm' | 'md' | 'lg';
   className?: string;
 }
 
 const MEDALLION_SIZE_CLASSES = {
   sm: 'h-[46px] w-[46px] p-[2.5px]',
-  lg: 'h-[108px] w-[108px] p-[4px]',
+  md: 'h-[82px] w-[82px] p-[3.5px]',
+  lg: 'h-[104px] w-[104px] p-[4px]',
 };
 
 /**

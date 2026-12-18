@@ -29,14 +29,15 @@ async function buildRoundedEmblem(size, radius) {
 
 function buildMedallionRingSvg(canvasSize, boxSize, radius, outerColor, innerColor) {
   const offset = Math.round((canvasSize - boxSize) / 2);
-  const pad = 18;
+  const pad = Math.round(boxSize * 0.026);
   const outerOffset = offset - pad;
   const outerSize = boxSize + pad * 2;
   const outerRadius = radius + pad;
+  const innerPad = Math.max(6, Math.round(boxSize * 0.01));
   return Buffer.from(
     `<svg xmlns="http://www.w3.org/2000/svg" width="${canvasSize}" height="${canvasSize}" fill="none">
-      <rect x="${outerOffset}" y="${outerOffset}" width="${outerSize}" height="${outerSize}" rx="${outerRadius}" stroke="${outerColor}" stroke-width="5" stroke-opacity="0.72" />
-      <rect x="${offset - 6}" y="${offset - 6}" width="${boxSize + 12}" height="${boxSize + 12}" rx="${radius + 6}" stroke="${innerColor}" stroke-width="3" stroke-opacity="0.9" />
+      <rect x="${outerOffset}" y="${outerOffset}" width="${outerSize}" height="${outerSize}" rx="${outerRadius}" stroke="${outerColor}" stroke-width="7" stroke-opacity="0.72" />
+      <rect x="${offset - innerPad}" y="${offset - innerPad}" width="${boxSize + innerPad * 2}" height="${boxSize + innerPad * 2}" rx="${radius + innerPad}" stroke="${innerColor}" stroke-width="4" stroke-opacity="0.9" />
     </svg>`,
   );
 }
@@ -52,26 +53,13 @@ async function main() {
   await fs.writeFile(path.join(ASSETS_DIR, 'icon-only.png'), iconOnly);
   console.log(`Generated assets/icon-only.png (1024x1024, ${iconOnly.length} bytes)`);
 
-  // 2. icon-foreground.png (1024x1024 transparent with centered mosaic ship inside adaptive safe zone)
-  const fgEmblem = await buildRoundedEmblem(680, 96);
-  const fgRing = buildMedallionRingSvg(1024, 680, 96, BORDER_LIGHT, INNER_LIGHT);
-  const iconForeground = await sharp({
-    create: {
-      width: 1024,
-      height: 1024,
-      channels: 4,
-      background: { r: 0, g: 0, b: 0, alpha: 0 },
-    },
-  })
-    .composite([
-      { input: fgRing, gravity: 'center' },
-      { input: fgEmblem, gravity: 'center' },
-    ])
-    .png({ compressionLevel: 9 })
-    .toBuffer();
-  await fs.writeFile(path.join(ASSETS_DIR, 'icon-foreground.png'), iconForeground);
+  // 2. icon-foreground.png (1024x1024 crisp full-bleed mosaic ship):
+  // Paired with a 12% inset in mipmap-anydpi-v26/ic_launcher.xml so the mosaic
+  // completely fills the 72dp adaptive mask edge-to-edge (82dp total with parallax bleed)
+  // while keeping the entire ship inside the 66dp safe circle with zero empty margins.
+  await fs.writeFile(path.join(ASSETS_DIR, 'icon-foreground.png'), iconOnly);
   console.log(
-    `Generated assets/icon-foreground.png (1024x1024, ${iconForeground.length} bytes)`,
+    `Generated assets/icon-foreground.png (1024x1024, ${iconOnly.length} bytes)`,
   );
 
   // 3. icon-background.png (1024x1024 warm papyrus)
@@ -90,10 +78,26 @@ async function main() {
     `Generated assets/icon-background.png (1024x1024, ${iconBackground.length} bytes)`,
   );
 
-  // 4. splash.png & splash-dark.png (2732x2732)
-  const splashEmblem = await buildRoundedEmblem(680, 96);
-  const splashLightRing = buildMedallionRingSvg(2732, 680, 96, BORDER_LIGHT, INNER_LIGHT);
-  const splashDarkRing = buildMedallionRingSvg(2732, 680, 96, BORDER_DARK, INNER_DARK);
+  // 4. splash.png & splash-dark.png (2732x2732):
+  // Prominent, well-proportioned medallion (~1040px on 2732px canvas) centered cleanly
+  // on warm papyrus (#F7F0E1) and night stone (#171512) without distortion or tiny shrinkage.
+  const splashEmblemSize = 1040;
+  const splashRadius = 156;
+  const splashEmblem = await buildRoundedEmblem(splashEmblemSize, splashRadius);
+  const splashLightRing = buildMedallionRingSvg(
+    2732,
+    splashEmblemSize,
+    splashRadius,
+    BORDER_LIGHT,
+    INNER_LIGHT,
+  );
+  const splashDarkRing = buildMedallionRingSvg(
+    2732,
+    splashEmblemSize,
+    splashRadius,
+    BORDER_DARK,
+    INNER_DARK,
+  );
 
   const splashLight = await sharp({
     create: {

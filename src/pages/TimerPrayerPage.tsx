@@ -4,7 +4,10 @@ import { DAILY_PRAYERS } from '../data/dailyPrayers';
 import { PSALMS_BY_ID } from '../data/psalms';
 import { useAppStore } from '../store';
 import { useBackButtonHandler } from '../services/nativeBridge';
-import { triggerTimerDoneHaptic } from '../utils/haptics';
+import {
+  triggerSilenceEndSignal,
+  unlockSilenceAudio,
+} from '../utils/silenceSignal';
 import {
   Badge,
   Button,
@@ -16,9 +19,12 @@ import {
   RotateCcwIcon,
   RubricLabel,
   TimerIcon,
+  VolumeIcon,
+  VolumeOffIcon,
 } from '../components/ui';
 import { BreathTextRenderer } from '../components/prayer/BreathTextRenderer';
 import { HistoricalContextBox } from '../components/prayer/HistoricalContextBox';
+import { PrayerDndButton } from '../components/prayer/PrayerDndButton';
 
 interface TimerPrayerPageProps {
   onBack: () => void;
@@ -45,8 +51,13 @@ function formatTimer(sec: number): string {
 
 export function TimerPrayerPage({ onBack }: TimerPrayerPageProps) {
   const { state, dispatch } = useAppStore();
-  const { timerConfig, showBreathFormatting, showPastoralRemarks } =
-    state.preferences;
+  const {
+    timerConfig,
+    silenceBellEnabled,
+    dndDuringPrayer,
+    showBreathFormatting,
+    showPastoralRemarks,
+  } = state.preferences;
 
   const initialMinutes = TIMER_PRESETS.includes(timerConfig.targetMinutes)
     ? timerConfig.targetMinutes
@@ -90,7 +101,10 @@ export function TimerPrayerPage({ onBack }: TimerPrayerPageProps) {
           setHasEnded(true);
           if (!hasVibratedRef.current) {
             hasVibratedRef.current = true;
-            void triggerTimerDoneHaptic();
+            void triggerSilenceEndSignal({
+              soundEnabled: silenceBellEnabled,
+              mutedByDnd: dndDuringPrayer,
+            });
           }
           return 0;
         }
@@ -99,7 +113,7 @@ export function TimerPrayerPage({ onBack }: TimerPrayerPageProps) {
     }, 1000);
 
     return () => window.clearInterval(interval);
-  }, [isRunning, remainingSec]);
+  }, [isRunning, remainingSec, silenceBellEnabled, dndDuringPrayer]);
 
   const handleSelectMinutes = (minutes: number) => {
     hasVibratedRef.current = false;
@@ -112,11 +126,15 @@ export function TimerPrayerPage({ onBack }: TimerPrayerPageProps) {
 
   const handleToggleRun = () => {
     if (hasEnded) {
+      unlockSilenceAudio();
       hasVibratedRef.current = false;
       setHasEnded(false);
       setRemainingSec(targetMinutes * 60);
       setIsRunning(true);
       return;
+    }
+    if (!isRunning) {
+      unlockSilenceAudio();
     }
     hasVibratedRef.current = false;
     setIsRunning((prev) => !prev);
@@ -277,17 +295,49 @@ export function TimerPrayerPage({ onBack }: TimerPrayerPageProps) {
             <span>Меню</span>
           </button>
 
-          <Badge tone="slate">
-            <TimerIcon className="h-3 w-3" />
-            По таймеру
-          </Badge>
+          <div className="flex items-center gap-2">
+            <Badge tone="slate">
+              <TimerIcon className="h-3 w-3" />
+              По таймеру
+            </Badge>
+            <PrayerDndButton />
+          </div>
         </div>
       </header>
 
       <main className="flex-1 space-y-5 px-4 pb-10 pt-4">
         <Card tone={hasEnded ? 'ochre' : 'default'} padding="lg">
-          <div className="flex flex-col items-center space-y-5 text-center">
-            <div className="space-y-1">
+          <div className="relative flex flex-col items-center space-y-5 text-center">
+            <button
+              type="button"
+              onClick={() => {
+                unlockSilenceAudio();
+                dispatch({
+                  type: 'UPDATE_PREFERENCES',
+                  patch: { silenceBellEnabled: !silenceBellEnabled },
+                });
+              }}
+              aria-pressed={silenceBellEnabled}
+              aria-label={
+                silenceBellEnabled
+                  ? 'Выключить мягкий звон в конце таймера'
+                  : 'Включить мягкий звон в конце таймера'
+              }
+              className={[
+                'absolute right-0 top-0 flex h-8 w-8 items-center justify-center rounded-full border transition-colors cursor-pointer',
+                silenceBellEnabled && !dndDuringPrayer
+                  ? 'border-[var(--accent-ochre)]/50 bg-[var(--accent-ochre-soft)] text-[var(--accent-ochre)]'
+                  : 'border-[var(--border-soft)] bg-[var(--bg-subtle)] text-[var(--text-muted)]',
+              ].join(' ')}
+            >
+              {silenceBellEnabled && !dndDuringPrayer ? (
+                <VolumeIcon className="h-4 w-4" />
+              ) : (
+                <VolumeOffIcon className="h-4 w-4" />
+              )}
+            </button>
+
+            <div className="space-y-1 px-8">
               <p className="text-xs font-medium uppercase tracking-wider text-[var(--accent-slate)]">
                 Метод свт. Феофана Затворника
               </p>
@@ -296,15 +346,16 @@ export function TimerPrayerPage({ onBack }: TimerPrayerPageProps) {
               </h1>
               <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
                 Читай медленно и останавливайся там, где откликается сердце. По
-                окончании телефон мягко завибрирует.
+                окончании прозвучит мягкий сигнал.
               </p>
             </div>
 
             <div className="relative flex h-40 w-40 items-center justify-center">
               <div
                 className={[
-                  'absolute inset-0 rounded-full border-2 border-[var(--accent-slate)]/45 bg-[var(--accent-slate-soft)]/55',
+                  'absolute inset-0 rounded-full border-2 border-[var(--accent-slate)]/45 bg-[var(--accent-slate-soft)]/55 transition-colors',
                   isRunning ? 'animate-breathe-ring' : '',
+                  hasEnded ? 'border-[var(--accent-ochre)] animate-silence-done-pulse' : '',
                 ].join(' ')}
               />
               <div className="relative z-10 flex flex-col items-center">

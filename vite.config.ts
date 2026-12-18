@@ -14,13 +14,14 @@ export default defineConfig(({ mode }) => {
       react(),
       tailwindcss(),
       VitePWA({
-        registerType: 'autoUpdate',
+        registerType: 'prompt',
         injectRegister: false,
         manifestFilename: 'manifest.webmanifest',
         includeAssets: [
           'icons/favicon-64.png',
           'icons/icon-192.png',
           'icons/icon-512.png',
+          'icons/icon-512-maskable.png',
           'icons/logo-emblem-256.png',
           'icons/apple-touch-icon.png',
         ],
@@ -47,7 +48,13 @@ export default defineConfig(({ mode }) => {
               src: `${basePath}icons/icon-512.png`,
               sizes: '512x512',
               type: 'image/png',
-              purpose: 'any maskable',
+              purpose: 'any',
+            },
+            {
+              src: `${basePath}icons/icon-512-maskable.png`,
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'maskable',
             },
           ],
         },
@@ -60,7 +67,6 @@ export default defineConfig(({ mode }) => {
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           cleanupOutdatedCaches: true,
           clientsClaim: true,
-          skipWaiting: true,
           runtimeCaching: [
             {
               urlPattern: /\/data\/bible\/.+\.json$/i,

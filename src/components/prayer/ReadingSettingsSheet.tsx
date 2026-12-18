@@ -11,7 +11,14 @@ interface ReadingSettingsSheetProps {
   onClose: () => void;
 }
 
-const THEME_OPTIONS: { id: ThemePreference; label: string; bg: string; ink: string }[] = [
+const THEME_OPTIONS: {
+  id: ThemePreference;
+  label: string;
+  bg: string;
+  ink: string;
+  isAuto?: boolean;
+}[] = [
+  { id: 'auto', label: 'Авто', bg: '#F7F0E1', ink: '#262019', isAuto: true },
   { id: 'warm_light', label: 'Папирус', bg: '#F7F0E1', ink: '#262019' },
   { id: 'sepia', label: 'Пергамент', bg: '#EFE5D1', ink: '#2A221A' },
   { id: 'night', label: 'Камень', bg: '#171512', ink: '#E7DFD2' },
@@ -22,6 +29,7 @@ const FONT_SIZE_OPTIONS: { value: FontSizePreference; label: string }[] = [
   { value: 'md', label: 'Обычный' },
   { value: 'lg', label: 'Крупный' },
   { value: 'xl', label: 'Крупнее' },
+  { value: 'xxl', label: 'Очень крупный' },
 ];
 
 const READING_STYLE_OPTIONS: { value: ReadingStyle; label: string }[] = [
@@ -50,22 +58,44 @@ export function ReadingSettingsSheet({
           <p className="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
             Размер шрифта
           </p>
-          <SegmentedControl
-            ariaLabel="Размер шрифта"
-            size="sm"
-            options={FONT_SIZE_OPTIONS}
-            value={preferences.fontSize}
-            onChange={(fontSize) =>
-              dispatch({ type: 'UPDATE_PREFERENCES', patch: { fontSize } })
-            }
-          />
+          <div
+            role="radiogroup"
+            aria-label="Размер шрифта"
+            className="flex flex-wrap gap-1.5"
+          >
+            {FONT_SIZE_OPTIONS.map((option) => {
+              const active = preferences.fontSize === option.value;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() =>
+                    dispatch({
+                      type: 'UPDATE_PREFERENCES',
+                      patch: { fontSize: option.value },
+                    })
+                  }
+                  className={[
+                    'rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer',
+                    active
+                      ? 'border-[var(--accent-ochre)] bg-[var(--accent-ochre-soft)] text-[var(--text-primary)] ring-1 ring-[var(--accent-ochre)]'
+                      : 'border-[var(--border-soft)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+                  ].join(' ')}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
         </section>
 
         <section className="space-y-2">
           <p className="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
             Тема экрана
           </p>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-2 gap-2">
             {THEME_OPTIONS.map((theme) => {
               const active = preferences.theme === theme.id;
               return (
@@ -84,14 +114,42 @@ export function ReadingSettingsSheet({
                       ? 'border-[var(--accent-ochre)] ring-1 ring-[var(--accent-ochre)]'
                       : 'border-[var(--border-soft)]',
                   ].join(' ')}
-                  style={{ backgroundColor: theme.bg, color: theme.ink }}
+                  style={
+                    theme.isAuto
+                      ? {
+                          background:
+                            'linear-gradient(110deg, #F7F0E1 52%, #171512 52%)',
+                          color: '#262019',
+                        }
+                      : { backgroundColor: theme.bg, color: theme.ink }
+                  }
                 >
-                  <span>{theme.label}</span>
-                  {active && <CheckIcon className="h-3.5 w-3.5" />}
+                  <span
+                    className={
+                      theme.isAuto
+                        ? 'rounded-md bg-[#F7F0E1]/90 px-1.5 py-0.5 text-[#262019]'
+                        : ''
+                    }
+                  >
+                    {theme.label}
+                  </span>
+                  {active && (
+                    <CheckIcon
+                      className={[
+                        'h-3.5 w-3.5',
+                        theme.isAuto ? 'text-[#E7DFD2]' : '',
+                      ].join(' ')}
+                    />
+                  )}
                 </button>
               );
             })}
           </div>
+          {preferences.theme === 'auto' && (
+            <p className="text-xs text-[var(--text-muted)]">
+              Днём (07:00–20:00) — «Древний папирус», ночью (20:00–07:00) — «Камень при лампаде».
+            </p>
+          )}
         </section>
 
         <section className="space-y-2.5 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-subtle)] p-3.5">
@@ -119,6 +177,21 @@ export function ReadingSettingsSheet({
                 dispatch({
                   type: 'UPDATE_PREFERENCES',
                   patch: { showPastoralRemarks: e.target.checked },
+                })
+              }
+              className="h-4 w-4 accent-[var(--accent-ochre)]"
+            />
+          </label>
+
+          <label className="flex items-center justify-between gap-3 text-xs font-medium text-[var(--text-primary)] cursor-pointer">
+            <span>Мягкий звон в конце тишины</span>
+            <input
+              type="checkbox"
+              checked={preferences.silenceBellEnabled}
+              onChange={(e) =>
+                dispatch({
+                  type: 'UPDATE_PREFERENCES',
+                  patch: { silenceBellEnabled: e.target.checked },
                 })
               }
               className="h-4 w-4 accent-[var(--accent-ochre)]"

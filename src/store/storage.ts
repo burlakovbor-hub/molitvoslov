@@ -20,6 +20,21 @@ function normalizeCommemorationMode(raw: unknown): CommemorationMode {
   return raw === 'all' || raw === 'focused' ? raw : 'focused';
 }
 
+const VALID_FONT_SIZES = new Set<UserPreferences['fontSize']>([
+  'sm',
+  'md',
+  'lg',
+  'xl',
+  'xxl',
+]);
+
+const VALID_THEMES = new Set<UserPreferences['theme']>([
+  'auto',
+  'warm_light',
+  'sepia',
+  'night',
+]);
+
 function migrateCommemorations(raw: unknown): CommemorationCard[] {
   if (!Array.isArray(raw)) {
     return DEFAULT_APP_STATE.commemorations;
@@ -146,12 +161,25 @@ export function hydrateAppState(parsed: unknown): AppState {
       preferencesRaw.readingStyle === 'by_timer'
         ? preferencesRaw.readingStyle
         : defaultPrefs.readingStyle,
+    prayerViewMode:
+      preferencesRaw.prayerViewMode === 'steps' ||
+      preferencesRaw.prayerViewMode === 'scroll'
+        ? preferencesRaw.prayerViewMode
+        : defaultPrefs.prayerViewMode,
     timerConfig: {
       ...defaultPrefs.timerConfig,
       ...timerRaw,
     },
     openingSilenceSec: migratedOpeningSilence as UserPreferences['openingSilenceSec'],
     closingSilenceSec: migratedClosingSilence as UserPreferences['closingSilenceSec'],
+    silenceBellEnabled:
+      typeof preferencesRaw.silenceBellEnabled === 'boolean'
+        ? preferencesRaw.silenceBellEnabled
+        : defaultPrefs.silenceBellEnabled,
+    dndDuringPrayer:
+      typeof preferencesRaw.dndDuringPrayer === 'boolean'
+        ? preferencesRaw.dndDuringPrayer
+        : defaultPrefs.dndDuringPrayer,
     showPastoralRemarks:
       typeof preferencesRaw.showPastoralRemarks === 'boolean'
         ? preferencesRaw.showPastoralRemarks
@@ -161,11 +189,13 @@ export function hydrateAppState(parsed: unknown): AppState {
         ? preferencesRaw.showBreathFormatting
         : defaultPrefs.showBreathFormatting,
     fontSize:
-      typeof preferencesRaw.fontSize === 'string'
+      typeof preferencesRaw.fontSize === 'string' &&
+      VALID_FONT_SIZES.has(preferencesRaw.fontSize as UserPreferences['fontSize'])
         ? (preferencesRaw.fontSize as UserPreferences['fontSize'])
         : defaultPrefs.fontSize,
     theme:
-      typeof preferencesRaw.theme === 'string'
+      typeof preferencesRaw.theme === 'string' &&
+      VALID_THEMES.has(preferencesRaw.theme as UserPreferences['theme'])
         ? (preferencesRaw.theme as UserPreferences['theme'])
         : defaultPrefs.theme,
     liturgicalContextOverride:

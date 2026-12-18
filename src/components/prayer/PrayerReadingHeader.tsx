@@ -4,6 +4,7 @@ import {
   ScrollTextIcon,
   TypeIcon,
 } from '../ui';
+import { PrayerDndButton } from './PrayerDndButton';
 
 export type PrayerViewMode = 'steps' | 'scroll';
 
@@ -82,11 +83,13 @@ export function PrayerReadingHeader({
             </button>
           </div>
 
+          <PrayerDndButton />
+
           <button
             type="button"
             onClick={onOpenSettings}
             aria-label="Настройки чтения"
-            className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-soft)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--border-soft)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
           >
             <TypeIcon className="h-3.5 w-3.5" />
           </button>

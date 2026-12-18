@@ -16,7 +16,10 @@ import {
 import { PSALMS_BY_ID } from '../../data/psalms';
 import { useAppStore } from '../../store';
 import { useBackButtonHandler } from '../../services/nativeBridge';
-import { triggerTimerDoneHaptic } from '../../utils/haptics';
+import {
+  triggerSilenceEndSignal,
+  unlockSilenceAudio,
+} from '../../utils/silenceSignal';
 import {
   Badge,
   BookOpenIcon,
@@ -30,6 +33,8 @@ import {
   RotateCcwIcon,
   RubricLabel,
   StoneDivider,
+  VolumeIcon,
+  VolumeOffIcon,
 } from '../ui';
 import {
   BreathTextRenderer,
@@ -109,6 +114,9 @@ function CommunionSilenceTimer({
   onAdvance?: () => void;
   onComplete?: () => void;
 }) {
+  const { state, dispatch } = useAppStore();
+  const { silenceBellEnabled, dndDuringPrayer } = state.preferences;
+
   const isOpening = variant === 'opening';
   const initialSec = isOpening
     ? defaultDurationSec === 0
@@ -132,7 +140,10 @@ function CommunionSilenceTimer({
           setIsRunning(false);
           if (!hasVibratedRef.current) {
             hasVibratedRef.current = true;
-            void triggerTimerDoneHaptic();
+            void triggerSilenceEndSignal({
+              soundEnabled: silenceBellEnabled,
+              mutedByDnd: dndDuringPrayer,
+            });
           }
           return 0;
         }
@@ -141,7 +152,7 @@ function CommunionSilenceTimer({
     }, 1000);
 
     return () => window.clearInterval(timer);
-  }, [isRunning, remainingSec]);
+  }, [isRunning, remainingSec, silenceBellEnabled, dndDuringPrayer]);
 
   const handleSelectDuration = (next: number) => {
     hasVibratedRef.current = false;
@@ -157,12 +168,42 @@ function CommunionSilenceTimer({
   };
 
   const finished = remainingSec === 0;
+  const bellActive = silenceBellEnabled && !dndDuringPrayer;
   const choices = isOpening ? OPENING_SILENCE_CHOICES : CLOSING_SILENCE_CHOICES;
 
   return (
     <Card tone={isOpening ? 'default' : 'ochre'} variant="stone" padding="lg">
-      <div className="flex flex-col items-center space-y-5 text-center">
-        <div className="space-y-1.5">
+      <div className="relative flex flex-col items-center space-y-5 text-center">
+        <button
+          type="button"
+          onClick={() => {
+            unlockSilenceAudio();
+            dispatch({
+              type: 'UPDATE_PREFERENCES',
+              patch: { silenceBellEnabled: !silenceBellEnabled },
+            });
+          }}
+          aria-pressed={silenceBellEnabled}
+          aria-label={
+            silenceBellEnabled
+              ? 'Выключить мягкий звон в конце тишины'
+              : 'Включить мягкий звон в конце тишины'
+          }
+          className={[
+            'absolute right-0 top-0 flex h-8 w-8 items-center justify-center rounded-full border transition-colors cursor-pointer',
+            bellActive
+              ? 'border-[var(--accent-ochre)]/50 bg-[var(--accent-ochre-soft)] text-[var(--accent-ochre)]'
+              : 'border-[var(--border-soft)] bg-[var(--bg-subtle)] text-[var(--text-muted)]',
+          ].join(' ')}
+        >
+          {bellActive ? (
+            <VolumeIcon className="h-4 w-4" />
+          ) : (
+            <VolumeOffIcon className="h-4 w-4" />
+          )}
+        </button>
+
+        <div className="space-y-1.5 px-8">
           <RubricLabel>
             {isOpening ? 'Тихая пауза перед правилом' : 'Завершающая тишина'}
           </RubricLabel>
@@ -176,8 +217,9 @@ function CommunionSilenceTimer({
         <div className="relative flex h-36 w-36 items-center justify-center">
           <div
             className={[
-              'absolute inset-0 rounded-full border-2 border-[var(--accent-slate)]/45 bg-[var(--accent-slate-soft)]/50',
+              'absolute inset-0 rounded-full border-2 border-[var(--accent-slate)]/45 bg-[var(--accent-slate-soft)]/50 transition-colors',
               isRunning ? 'animate-breathe-ring' : '',
+              finished ? 'border-[var(--accent-ochre)] animate-silence-done-pulse' : '',
             ].join(' ')}
           />
           <div className="relative z-10 flex flex-col items-center">
@@ -228,6 +270,9 @@ function CommunionSilenceTimer({
               size="lg"
               fullWidth
               onClick={() => {
+                if (!isRunning) {
+                  unlockSilenceAudio();
+                }
                 hasVibratedRef.current = false;
                 setIsRunning((prev) => !prev);
               }}
@@ -285,6 +330,7 @@ export function CommunionFlowView({
 }: CommunionFlowViewProps) {
   const { state, dispatch } = useAppStore();
   const {
+    prayerViewMode,
     openingSilenceSec,
     closingSilenceSec,
     showBreathFormatting,
@@ -302,7 +348,13 @@ export function CommunionFlowView({
     .map((id) => COMMUNION_PRAYERS[id])
     .filter((item): item is PrayerItem => Boolean(item));
 
-  const [viewMode, setViewMode] = useState<PrayerViewMode>('steps');
+  const viewMode: PrayerViewMode = prayerViewMode;
+  const setViewMode = (nextMode: PrayerViewMode) => {
+    dispatch({
+      type: 'UPDATE_PREFERENCES',
+      patch: { prayerViewMode: nextMode },
+    });
+  };
   const [stepIndex, setStepIndex] = useState(0);
   const [gospelIndex, setGospelIndex] = useState<number>(request.gospelIndex);
   const [isReadingSettingsOpen, setIsReadingSettingsOpen] = useState(false);

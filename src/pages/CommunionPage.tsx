@@ -141,6 +141,7 @@ export function CommunionPage({
       COMMUNION_ENCOUNTER_GOSPELS.length,
   );
   const [isTocOpen, setIsTocOpen] = useState(false);
+  const [isThreeThingsOpen, setIsThreeThingsOpen] = useState(false);
   const [isThanksTocOpen, setIsThanksTocOpen] = useState(false);
   const [readingTarget, setReadingTarget] = useState<ReadingTarget | null>(null);
   const [confessionCategory, setConfessionCategory] =
@@ -382,9 +383,12 @@ export function CommunionPage({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-2">
-        <h1 className="font-serif text-xl font-semibold text-[var(--text-primary)]">
-          Ко Святому Причащению
-        </h1>
+        <div className="flex items-center gap-2">
+          <ChaliceIcon className="h-5 w-5 shrink-0 text-[var(--accent-rubric)]" />
+          <h1 className="font-serif text-xl font-semibold text-[var(--text-primary)]">
+            Ко Святому Причащению
+          </h1>
+        </div>
         <SectionGuideTrigger
           id="communion"
           label="О подготовке ко Причастию"
@@ -394,7 +398,7 @@ export function CommunionPage({
       <SectionGuideCard
         id="communion"
         title="Тихая подготовка ко Встрече, а не экзамен"
-        body="Молитвы перед Причастием — это не «билет на вход» и не экзамен на вычитанность, а тихая настройка сердца перед Встречей со Христом. Лучше неспешно и с пониманием прожить Евангелие, светлый псалом и несколько молитв, чем в тревоге пробежать глазами длинный текст. А если душа просит привычного полного последования и канонов — их всегда можно взять в любом храмовом молитвослове."
+        body="Молитвы перед Причастием — это не «билет на вход» и не экзамен на вычитанность, а тихая настройка сердца перед Встречей со Христом. Это самостоятельная, достаточная подготовка сердца — её не нужно дополнять канонами. Если же вам привычнее и ближе полное правило с канонами, его всегда можно взять вместо этого в любом храмовом молитвослове."
       />
 
       <SegmentedControl
@@ -619,13 +623,87 @@ export function CommunionPage({
             )}
           </Card>
 
-          {/* Уважительная заметка о храмовом молитвослове */}
+          {/* Компактная сворачиваемая памятка «Три главные вещи перед Чашей» */}
+          <Card tone="default" variant="stone" padding="none" className="overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setIsThreeThingsOpen((prev) => !prev)}
+              aria-expanded={isThreeThingsOpen}
+              className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left cursor-pointer"
+            >
+              <div className="min-w-0">
+                <p className="font-serif text-sm font-semibold text-[var(--text-primary)]">
+                  Три главные вещи перед Чашей
+                </p>
+                <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+                  Примирение, честная исповедь и трезвый пост
+                </p>
+              </div>
+              <ChevronDownIcon
+                className={[
+                  'h-4 w-4 shrink-0 text-[var(--accent-ochre)] transition-transform duration-150',
+                  isThreeThingsOpen ? 'rotate-180' : '',
+                ].join(' ')}
+              />
+            </button>
+
+            {isThreeThingsOpen && (
+              <ol className="space-y-3 border-t border-[var(--border-soft)] px-4 py-3.5">
+                <li className="flex items-start gap-2.5">
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--accent-rubric-soft)] font-serif text-xs font-semibold text-[var(--accent-rubric)]">
+                    1
+                  </span>
+                  <div className="space-y-0.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+                    <p className="font-semibold text-[var(--text-primary)]">
+                      Примирение с ближними
+                    </p>
+                    <p>
+                      Попросить прощения у тех, кого обидел, и отпустить в сердце
+                      обиду на тех, кто ранил тебя.
+                    </p>
+                  </div>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--accent-rubric-soft)] font-serif text-xs font-semibold text-[var(--accent-rubric)]">
+                    2
+                  </span>
+                  <div className="space-y-0.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+                    <p className="font-semibold text-[var(--text-primary)]">
+                      Честная исповедь в том, что тяготит совесть
+                    </p>
+                    <p>
+                      Назвать перед Богом и священником главное — без
+                      самооправдания и без выдуманных длинных списков.
+                    </p>
+                  </div>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--accent-rubric-soft)] font-serif text-xs font-semibold text-[var(--accent-rubric)]">
+                    3
+                  </span>
+                  <div className="space-y-0.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+                    <p className="font-semibold text-[var(--text-primary)]">
+                      Евхаристический пост как трезвое внимание
+                    </p>
+                    <p>
+                      Воздержание от пищи и питья с полуночи перед Литургией,
+                      чтобы прийти собранным ко Встрече. Для детей, беременных,
+                      болящих и при приёме необходимых лекарств мера поста мягко
+                      ослабляется по силам и совету священника.
+                    </p>
+                  </div>
+                </li>
+              </ol>
+            )}
+          </Card>
+
+          {/* Уважительная заметка о самостоятельности правила */}
           <aside className="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] px-4 py-3.5">
             <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-              Если ваша душа просит традиционного полного Последования и канонов
-              ко Святому Причащению — они всегда есть в любом храмовом
-              молитвослове. Этот раздел не отменяет их, а помогает подготовиться
-              сердцем к живой Встрече.
+              Это самостоятельная, достаточная подготовка сердца ко Встрече — её
+              не нужно дополнять канонами. Если же вам привычнее и ближе полное
+              правило с канонами, его всегда можно взять вместо этого в любом
+              храмовом молитвослове.
             </p>
           </aside>
         </div>
