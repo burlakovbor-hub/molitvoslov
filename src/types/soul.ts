@@ -36,8 +36,8 @@ export interface PsalmEntry {
   recommendedModes?: PrayerMode[];
 }
 
-/** Два избранных акафиста раздела «Для души». */
-export type AkathistId = 'glory_to_god_for_all' | 'savior_not_made_by_hands';
+/** Избранный акафист раздела «Для души». */
+export type AkathistId = 'glory_to_god_for_all';
 
 export type AkathistSectionKind = 'kontakion' | 'ikos' | 'closing_prayer';
 

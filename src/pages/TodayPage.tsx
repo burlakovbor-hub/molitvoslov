@@ -29,6 +29,7 @@ import {
   ClockIcon,
   CompassIcon,
   FeatherIcon,
+  FlameIcon,
   HeartIcon,
   HelpCircleIcon,
   MoonIcon,
@@ -56,6 +57,7 @@ interface TodayPageProps {
   onOpenLiturgy: () => void;
   onGoToSoulHelp: () => void;
   onOpenAmvrosySayings: () => void;
+  onOpenFamilyPrayer: () => void;
   onOpenGuide: () => void;
   onOpenSchoolTab: (tab: SchoolTab) => void;
   onMentorAction: (action: MentorTipAction) => void;
@@ -83,6 +85,7 @@ export function TodayPage({
   onOpenLiturgy,
   onGoToSoulHelp,
   onOpenAmvrosySayings,
+  onOpenFamilyPrayer,
   onOpenGuide,
   onOpenSchoolTab,
   onMentorAction,
@@ -269,6 +272,15 @@ export function TodayPage({
               >
                 <TimerIcon className="h-3 w-3 text-[var(--accent-slate)]" />
                 <span>По таймеру</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={onOpenFamilyPrayer}
+                className="inline-flex items-center gap-1 rounded-full border border-[var(--accent-ochre)]/40 bg-[var(--accent-ochre-soft)] px-3 py-1 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-ochre)] cursor-pointer"
+              >
+                <FlameIcon className="h-3 w-3 text-[var(--accent-ochre)]" />
+                <span>С детьми</span>
               </button>
 
               {isSpecialMode && (

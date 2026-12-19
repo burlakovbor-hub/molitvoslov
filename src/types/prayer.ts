@@ -100,7 +100,6 @@ export type LiturgicalSeason =
 
 /** Шаги внутреннего порядка молитвенного потока (Prayer Flow). */
 export type PrayerFlowStepType =
-  | 'opening_quote'
   | 'opening_silence'
   | 'act_of_offering'
   | 'prayers_and_psalms'
@@ -149,17 +148,6 @@ export interface PrayerItem {
   sourceNote?: string;
 }
 
-/** Входная цитата-камертон святого отца. */
-export interface PatristicQuote {
-  id: string;
-  text: string;
-  author: string;
-  source?: string;
-  modes: PrayerMode[];
-  slots?: DailySlot[];
-  tags?: string[];
-}
-
 /**
  * Подсказка для честного «акта предложения» своего состояния перед Богом
  * (по Ф. Василюку и митр. Антонию Сурожскому).
@@ -178,12 +166,12 @@ export type ScriptureTestament = 'gospel' | 'apostle';
 export type CommentaryFocus = 'moral' | 'historical' | 'both';
 
 export interface PatristicCommentary {
-  author: string;
+  author?: string;
   focus: CommentaryFocus;
   text: string;
 }
 
-/** Ежедневное чтение Писания по церковным зачалам с контекстом и толкованиями. */
+/** Ежедневное чтение Писания по церковным зачалам с контекстом и откликом. */
 export interface DailyScripture {
   id: string;
   testament: ScriptureTestament;
@@ -219,7 +207,6 @@ export interface DailySessionPlan {
   slot: DailySlot;
   dayOfWeek: DayOfWeek | 'any';
   seasonOverride?: LiturgicalSeason;
-  openingQuoteId: string;
   offeringPromptId?: string;
   items: SessionTextRef[];
   scriptureReadingId?: string;

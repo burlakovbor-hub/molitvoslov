@@ -52,7 +52,7 @@ function AppContent() {
   const { state, dispatch } = useAppStore();
   const [activeTab, setActiveTab] = useState<AppTab>('today');
   const [soulEntryHint, setSoulEntryHint] = useState<
-    'help_now' | 'everyday' | 'amvrosy' | 'family_communion' | null
+    'help_now' | 'everyday' | 'amvrosy' | 'family' | 'family_communion' | null
   >(null);
   const [activeSession, setActiveSession] = useState<SessionLaunchRequest | null>(
     null,
@@ -372,6 +372,11 @@ function AppContent() {
             onOpenAmvrosySayings={() => {
               setSoulEntryHint('amvrosy');
               setActiveTab('soul');
+            }}
+            onOpenFamilyPrayer={() => {
+              setSoulEntryHint('family');
+              setActiveTab('soul');
+              window.scrollTo({ top: 0 });
             }}
             onOpenGuide={handleOpenGuide}
             onOpenSchoolTab={handleOpenSchoolTab}

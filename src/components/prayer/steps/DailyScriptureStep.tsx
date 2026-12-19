@@ -178,14 +178,12 @@ export function DailyScriptureStep({
                 <div className="space-y-3 border-t border-[var(--border-soft)] px-4 py-3">
                   {activeScripture.patristicCommentaries.map(
                     (commentary, index) => (
-                      <div key={index} className="space-y-1.5">
-                        <p className="text-[13px] leading-relaxed text-[var(--text-secondary)]">
-                          {commentary.text}
-                        </p>
-                        <p className="text-right font-serif text-xs italic text-[var(--accent-ochre)]">
-                          — {commentary.author}
-                        </p>
-                      </div>
+                      <p
+                        key={index}
+                        className="text-[13px] leading-relaxed text-[var(--text-secondary)]"
+                      >
+                        {commentary.text}
+                      </p>
                     ),
                   )}
                 </div>

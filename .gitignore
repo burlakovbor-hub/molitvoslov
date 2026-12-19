@@ -1,4 +1,4 @@
-# Dependencies & build output
+﻿# Dependencies & build output
 node_modules/
 dist/
 *.tsbuildinfo
@@ -9,6 +9,7 @@ audit_screenshots_v1_4/
 audit_screenshots_v1_4_5/
 audit_screenshots_v1_4_6/
 audit_screenshots_liturgy/
+rustore_screenshots/
 
 # Logs & OS files
 npm-debug.log*
@@ -28,3 +29,4 @@ keystore.properties
 
 # Temporary working lectionary coverage plan
 docs/lectionary-plan.json
+

@@ -2,7 +2,6 @@ import type {
   DailyScripture,
   DailySessionPlan,
   OfferingPrompt,
-  PatristicQuote,
   PrayerFlowStepType,
   PrayerItem,
   PsalmEntry,
@@ -16,7 +15,6 @@ export type ResolvedSessionItem =
 
 export interface ResolvedPrayerSession {
   plan: DailySessionPlan;
-  quote: PatristicQuote;
   offeringPrompt: OfferingPrompt;
   resolvedItems: ResolvedSessionItem[];
   scripture?: DailyScripture;

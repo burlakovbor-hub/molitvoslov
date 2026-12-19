@@ -5,7 +5,6 @@ import type {
   DayOfWeek,
   LiturgicalSeason,
   OfferingPrompt,
-  PatristicQuote,
   PrayerFlowStepType,
   PrayerItem,
   PrayerMode,
@@ -16,7 +15,7 @@ import type { SessionLaunchRequest } from '../pages/TodayPage';
 import { BIBLICAL_PRAYERS } from './biblicalPrayers';
 import { DAILY_PRAYERS } from './dailyPrayers';
 import { PSALMS_BY_ID } from './psalms';
-import { OFFERING_PROMPTS, selectQuoteForSession } from './quotes';
+import { OFFERING_PROMPTS } from './offeringPrompts';
 import { CRISIS_SCRIPTURE_IDS, SCRIPTURE_BY_ID } from './scripture';
 import { resolveReadingsForDateSync } from '../services/bibleLoader';
 import type { ResolvedPrayerSession, ResolvedSessionItem } from './prayerFlowDemo';
@@ -49,7 +48,6 @@ const p = (prayerId: string): SessionTextRef => ({ kind: 'prayer', prayerId });
 const ps = (psalmId: string): SessionTextRef => ({ kind: 'psalm', psalmId });
 
 const FULL_FLOW_STEPS: PrayerFlowStepType[] = [
-  'opening_quote',
   'opening_silence',
   'act_of_offering',
   'prayers_and_psalms',
@@ -60,7 +58,6 @@ const FULL_FLOW_STEPS: PrayerFlowStepType[] = [
 ];
 
 const FIRST_STEPS_FLOW: PrayerFlowStepType[] = [
-  'opening_quote',
   'opening_silence',
   'act_of_offering',
   'prayers_and_psalms',
@@ -70,7 +67,6 @@ const FIRST_STEPS_FLOW: PrayerFlowStepType[] = [
 ];
 
 const NO_STRENGTH_STEPS: PrayerFlowStepType[] = [
-  'opening_quote',
   'opening_silence',
   'act_of_offering',
   'prayers_and_psalms',
@@ -79,14 +75,12 @@ const NO_STRENGTH_STEPS: PrayerFlowStepType[] = [
 ];
 
 const HOUR_STEPS: PrayerFlowStepType[] = [
-  'opening_quote',
   'opening_silence',
   'prayers_and_psalms',
   'closing_silence',
 ];
 
 const CRISIS_DAY_STEPS: PrayerFlowStepType[] = [
-  'opening_quote',
   'opening_silence',
   'act_of_offering',
   'prayers_and_psalms',
@@ -692,7 +686,6 @@ export function resolveWeeklySession(
     steps = FULL_FLOW_STEPS;
   }
 
-  const quote: PatristicQuote = selectQuoteForSession(mode, slot, dayOfWeek);
   const offeringPrompt = selectOfferingPrompt(mode, slot);
   const refs = getSessionRefs(mode, slot, dayOfWeek, season);
   const resolvedItems = resolveRefs(refs);
@@ -709,7 +702,6 @@ export function resolveWeeklySession(
     slot,
     dayOfWeek,
     seasonOverride: season as LiturgicalSeason,
-    openingQuoteId: quote.id,
     offeringPromptId: offeringPrompt.id,
     items: refs,
     scriptureReadingId: scripture?.id,
@@ -718,7 +710,6 @@ export function resolveWeeklySession(
 
   return {
     plan,
-    quote,
     offeringPrompt,
     resolvedItems,
     scripture,

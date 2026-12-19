@@ -104,14 +104,22 @@ export function MentorTipCard({
 
         {!isCollapsed && (
           <div className="space-y-3">
-            <blockquote className="rounded-xl bg-[var(--accent-ochre-soft)] px-3.5 py-2.5">
-              <p className="font-serif text-[13px] italic leading-relaxed text-[var(--text-primary)]">
-                {formatRussianQuote(tip.quote.text)}
-              </p>
-              <footer className="mt-1 text-[11px] font-medium text-[var(--text-secondary)]">
-                — {tip.quote.author}
-              </footer>
-            </blockquote>
+            {tip.quote.author ? (
+              <blockquote className="rounded-xl bg-[var(--accent-ochre-soft)] px-3.5 py-2.5">
+                <p className="font-serif text-[13px] italic leading-relaxed text-[var(--text-primary)]">
+                  {formatRussianQuote(tip.quote.text)}
+                </p>
+                <footer className="mt-1 text-[11px] font-medium text-[var(--text-secondary)]">
+                  — {tip.quote.author}
+                </footer>
+              </blockquote>
+            ) : (
+              <div className="rounded-xl bg-[var(--accent-ochre-soft)] px-3.5 py-2.5">
+                <p className="font-serif text-[13px] leading-relaxed text-[var(--text-primary)]">
+                  {tip.quote.text}
+                </p>
+              </div>
+            )}
 
             <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
               {tip.advice}

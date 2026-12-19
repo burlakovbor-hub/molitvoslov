@@ -6,6 +6,7 @@ import type {
   PsalterBookmark,
 } from '../../types';
 import { PSALM_HISTORICAL_CONTEXTS } from '../../data/psalmContexts';
+import { PSALMS_BY_ID } from '../../data/psalms';
 import { useBackButtonHandler } from '../../services/nativeBridge';
 import {
   findKathismaByNumber,
@@ -259,7 +260,9 @@ export function FullPsalterView({
   if (readerTarget?.kind === 'psalm' && data) {
     const psalm = findPsalmByLxx(data, readerTarget.psalmNumber);
     if (!psalm) return null;
-    const historicalContext = PSALM_HISTORICAL_CONTEXTS[`psalm-${psalm.numberLxx}`];
+    const psalmKey = `psalm-${psalm.numberLxx}`;
+    const historicalContext = PSALM_HISTORICAL_CONTEXTS[psalmKey];
+    const psalmSummary = PSALMS_BY_ID[psalmKey]?.athanasiusNote;
     const hasPrev = psalm.numberLxx > 1;
     const hasNext = psalm.numberLxx < 150;
 
@@ -319,9 +322,11 @@ export function FullPsalterView({
 
           <PsalmBookText psalm={psalm} />
 
-          {historicalContext && (
+          {(psalmSummary || historicalContext) && (
             <div className="pt-1">
               <HistoricalContextBox
+                label="О чём этот псалом · контекст"
+                summary={psalmSummary}
                 text={historicalContext}
                 defaultOpen={false}
               />
@@ -424,8 +429,9 @@ export function FullPsalterView({
               {slava.psalms.map((pNum, pIdx) => {
                 const psalm = findPsalmByLxx(data, pNum);
                 if (!psalm) return null;
-                const historicalContext =
-                  PSALM_HISTORICAL_CONTEXTS[`psalm-${psalm.numberLxx}`];
+                const psalmKey = `psalm-${psalm.numberLxx}`;
+                const historicalContext = PSALM_HISTORICAL_CONTEXTS[psalmKey];
+                const psalmSummary = PSALMS_BY_ID[psalmKey]?.athanasiusNote;
 
                 return (
                   <div key={`${slava.number}-${pNum}`} className="space-y-3.5">
@@ -455,12 +461,15 @@ export function FullPsalterView({
                       showDropCap={!slava.verseRange || slava.number === 1}
                     />
 
-                    {historicalContext && (!slava.verseRange || slava.number === 3) && (
-                      <HistoricalContextBox
-                        text={historicalContext}
-                        defaultOpen={false}
-                      />
-                    )}
+                    {(psalmSummary || historicalContext) &&
+                      (!slava.verseRange || slava.number === 3) && (
+                        <HistoricalContextBox
+                          label="О чём этот псалом · контекст"
+                          summary={psalmSummary}
+                          text={historicalContext}
+                          defaultOpen={false}
+                        />
+                      )}
                   </div>
                 );
               })}

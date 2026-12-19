@@ -24,7 +24,6 @@ import {
   ClosingSilenceStep,
   DailyScriptureStep,
   IntercessionStep,
-  OpeningQuoteStep,
   OpeningSilenceStep,
   OwnWordsStep,
   PrayersAndPsalmsStep,
@@ -36,7 +35,6 @@ interface PrayerFlowPageProps {
 }
 
 const STEP_LABELS: Record<PrayerFlowStepType, string> = {
-  opening_quote: 'Слово',
   opening_silence: 'Тишина',
   act_of_offering: 'Настрой',
   prayers_and_psalms: 'Молитвы',
@@ -185,9 +183,6 @@ export function PrayerFlowPage({ session, onBack }: PrayerFlowPageProps) {
 
   const renderStep = (step: PrayerFlowStepType) => {
     switch (step) {
-      case 'opening_quote':
-        return <OpeningQuoteStep quote={resolved.quote} />;
-
       case 'opening_silence':
         return (
           <OpeningSilenceStep

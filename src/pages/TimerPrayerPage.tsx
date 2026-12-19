@@ -231,8 +231,13 @@ export function TimerPrayerPage({ onBack }: TimerPrayerPageProps) {
             showPastoralRemarks={showPastoralRemarks}
             dropCap
           />
-          {psalm.historicalContext && (
-            <HistoricalContextBox text={psalm.historicalContext} defaultOpen={false} />
+          {(psalm.athanasiusNote || psalm.historicalContext) && (
+            <HistoricalContextBox
+              label="О чём этот псалом · контекст"
+              summary={psalm.athanasiusNote}
+              text={psalm.historicalContext}
+              defaultOpen={false}
+            />
           )}
         </div>
       );

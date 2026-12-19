@@ -15,7 +15,7 @@ import { WINTER_SCRIPTURE_CONTEXTS } from './scriptureContextWinter';
 export { normalizeScriptureRef };
 
 export interface PatristicReflectionItem {
-  author: string;
+  author?: string;
   focus?: CommentaryFocus;
   text: string;
 }
@@ -46,7 +46,6 @@ function toPatristicCommentaries(
     for (const item of seed.patristicCommentaries) {
       if (item && item.text.trim()) {
         list.push({
-          author: item.author,
           focus: item.focus ?? 'moral',
           text: item.text.trim(),
         });
@@ -61,12 +60,10 @@ function toPatristicCommentaries(
     for (const item of rawItems) {
       if (item && item.text.trim()) {
         const exists = list.some(
-          (existing) =>
-            existing.author === item.author && existing.text === item.text.trim(),
+          (existing) => existing.text === item.text.trim(),
         );
         if (!exists) {
           list.push({
-            author: item.author,
             focus: item.focus ?? 'moral',
             text: item.text.trim(),
           });
@@ -97,7 +94,7 @@ function registerBatch(
     if (existing) {
       const mergedCommentaries = [...existing.patristicCommentaries];
       for (const c of commentaries) {
-        if (!mergedCommentaries.some((m) => m.author === c.author && m.text === c.text)) {
+        if (!mergedCommentaries.some((m) => m.text === c.text)) {
           mergedCommentaries.push(c);
         }
       }
@@ -174,7 +171,7 @@ export const SCRIPTURE_CONTEXT_BY_REF: ReadonlyMap<string, ResolvedScriptureCont
   buildContextRegistry();
 
 /**
- * Ищет исторический контекст и отклик святых отцов строго по нормализованному ключу ссылки (`ref`).
+ * Ищет исторический контекст и отклик в жизнь строго по нормализованному ключу ссылки (`ref`).
  * Возвращает `undefined`, если контекст для этого отрывка ещё не добавлен.
  */
 export function getScriptureContextByRef(

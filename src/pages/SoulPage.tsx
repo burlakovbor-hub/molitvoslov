@@ -5,8 +5,6 @@ import { AKATHISTS } from '../data/akathists';
 import {
   AMVROSY_SAYINGS,
   AMVROSY_TOPIC_LABELS,
-  AMVROSY_TOPIC_ORDER,
-  type AmvrosyTopic,
 } from '../data/amvrosySayings';
 import { BIBLICAL_PRAYER_LIST, BIBLICAL_PRAYERS } from '../data/biblicalPrayers';
 import { COMMUNION_PRAYERS, THANKSGIVING_PRAYERS } from '../data/communionPrayers';
@@ -55,10 +53,15 @@ type SoulTab =
   | 'favorites';
 type PsalterMode = 'by_state' | 'full_psalter';
 type PsalmFilter = 'all' | 'favorites' | SoulStateTag;
-type AmvrosyFilter = 'all' | AmvrosyTopic;
 
 interface SoulPageProps {
-  entryHint?: 'help_now' | 'everyday' | 'amvrosy' | 'family_communion' | null;
+  entryHint?:
+    | 'help_now'
+    | 'everyday'
+    | 'amvrosy'
+    | 'family'
+    | 'family_communion'
+    | null;
   onOpenSchoolTab?: (tab: SchoolTab) => void;
   onGoHome?: () => void;
 }
@@ -97,7 +100,7 @@ export function SoulPage({
   const [activeTab, setActiveTab] = useState<SoulTab>(() => {
     if (entryHint === 'everyday') return 'everyday';
     if (entryHint === 'amvrosy') return 'amvrosy';
-    if (entryHint === 'family_communion') return 'family';
+    if (entryHint === 'family' || entryHint === 'family_communion') return 'family';
     return 'psalms';
   });
   const [psalterMode, setPsalterMode] = useState<PsalterMode>('by_state');
@@ -107,7 +110,6 @@ export function SoulPage({
     () => (entryHint === 'family_communion' ? 'communion' : 'morning'),
   );
   const [psalmFilter, setPsalmFilter] = useState<PsalmFilter>('when_hard');
-  const [amvrosyFilter, setAmvrosyFilter] = useState<AmvrosyFilter>('all');
   const [selectedPsalm, setSelectedPsalm] = useState<PsalmEntry | null>(null);
   const [selectedAkathist, setSelectedAkathist] = useState<Akathist | null>(null);
   const [expandedPrayerId, setExpandedPrayerId] = useState<string | null>(null);
@@ -138,6 +140,11 @@ export function SoulPage({
       setActiveTab('amvrosy');
       setSelectedPsalm(null);
       setSelectedAkathist(null);
+    } else if (entryHint === 'family') {
+      setActiveTab('family');
+      setSelectedPsalm(null);
+      setSelectedAkathist(null);
+      window.scrollTo({ top: 0 });
     } else if (entryHint === 'family_communion') {
       setActiveTab('family');
       setFamilyScenario('communion');
@@ -156,7 +163,7 @@ export function SoulPage({
     { value: 'psalms', label: 'Псалтирь' },
     { value: 'scripture', label: 'Писание' },
     { value: 'family', label: 'С детьми', withFlame: true },
-    { value: 'akathists', label: 'Акафисты' },
+    { value: 'akathists', label: 'Акафист' },
     { value: 'everyday', label: 'Молитвы' },
     { value: 'amvrosy', label: 'Слова старца' },
   ];
@@ -177,11 +184,6 @@ export function SoulPage({
   const dailySanctification = EVERYDAY_PRAYERS.filter(
     (i) => i.group === 'daily_sanctification',
   );
-
-  const filteredAmvrosy =
-    amvrosyFilter === 'all'
-      ? AMVROSY_SAYINGS
-      : AMVROSY_SAYINGS.filter((item) => item.topic === amvrosyFilter);
 
   const favoritePsalms = PSALMS.filter((p) =>
     state.favoritePsalmIds.includes(p.id),
@@ -270,16 +272,6 @@ export function SoulPage({
               )}
             </header>
 
-            {selectedPsalm.athanasiusNote && (
-              <aside className="rounded-xl border border-[var(--border-soft)] bg-[var(--bg-card)]/75 px-3.5 py-2.5 text-xs leading-relaxed text-[var(--text-secondary)]">
-                {selectedPsalm.athanasiusNote}
-              </aside>
-            )}
-
-            {showPastoralRemarks && selectedPsalm.introRemark && (
-              <PastoralRemarkCallout remark={selectedPsalm.introRemark} />
-            )}
-
             <BreathTextRenderer
               stanzas={selectedPsalm.stanzas}
               showBreathFormatting={showBreathFormatting}
@@ -287,8 +279,13 @@ export function SoulPage({
               dropCap
             />
 
-            {selectedPsalm.historicalContext && (
-              <HistoricalContextBox text={selectedPsalm.historicalContext} />
+            {(selectedPsalm.athanasiusNote || selectedPsalm.historicalContext) && (
+              <HistoricalContextBox
+                label="О чём этот псалом · контекст"
+                summary={selectedPsalm.athanasiusNote}
+                text={selectedPsalm.historicalContext}
+                defaultOpen={false}
+              />
             )}
           </div>
         </div>
@@ -324,7 +321,7 @@ export function SoulPage({
             className="-ml-2"
           >
             <ChevronLeftIcon className="h-4 w-4" />
-            К акафистам
+            Назад
           </Button>
           <div className="flex items-center gap-1.5">
             <Badge tone="ochre">
@@ -942,41 +939,8 @@ export function SoulPage({
             </div>
           </Card>
 
-          <div className="flex gap-1.5 overflow-x-auto pb-1">
-            <button
-              type="button"
-              onClick={() => setAmvrosyFilter('all')}
-              className={[
-                'shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer',
-                amvrosyFilter === 'all'
-                  ? 'border-[var(--accent-ochre)] bg-[var(--accent-ochre)] text-white'
-                  : 'border-[var(--border-soft)] bg-[var(--bg-card)] text-[var(--text-secondary)]',
-              ].join(' ')}
-            >
-              Все ({AMVROSY_SAYINGS.length})
-            </button>
-            {AMVROSY_TOPIC_ORDER.map((topic) => {
-              const active = amvrosyFilter === topic;
-              return (
-                <button
-                  key={topic}
-                  type="button"
-                  onClick={() => setAmvrosyFilter(topic)}
-                  className={[
-                    'shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer',
-                    active
-                      ? 'border-[var(--accent-ochre)] bg-[var(--accent-ochre)] text-white'
-                      : 'border-[var(--border-soft)] bg-[var(--bg-card)] text-[var(--text-secondary)]',
-                  ].join(' ')}
-                >
-                  {AMVROSY_TOPIC_LABELS[topic]}
-                </button>
-              );
-            })}
-          </div>
-
           <div className="space-y-2.5">
-            {filteredAmvrosy.map((saying) => (
+            {AMVROSY_SAYINGS.map((saying) => (
               <Card key={saying.id} tone="default" padding="md">
                 <div className="space-y-2">
                   <Badge tone="ochre">

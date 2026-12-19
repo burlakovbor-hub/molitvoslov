@@ -11,7 +11,7 @@ export interface SchoolArticleSection {
   paragraphs: string[];
   quote?: {
     text: string;
-    author: string;
+    author?: string;
   };
 }
 
@@ -50,7 +50,7 @@ export interface MentorTip {
   situationTag: string;
   quote: {
     text: string;
-    author: string;
+    author?: string;
   };
   advice: string;
   action?: MentorTipAction;

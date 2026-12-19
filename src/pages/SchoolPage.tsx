@@ -123,14 +123,22 @@ export function SchoolPage({
                   </div>
 
                   {section.quote && (
-                    <blockquote className="mt-2 rounded-2xl bg-[var(--accent-ochre-soft)] p-3.5">
-                      <p className="font-serif text-sm italic leading-relaxed text-[var(--text-primary)]">
-                        {formatRussianQuote(section.quote.text)}
-                      </p>
-                      <footer className="mt-1.5 text-xs font-medium text-[var(--text-secondary)]">
-                        — {section.quote.author}
-                      </footer>
-                    </blockquote>
+                    section.quote.author ? (
+                      <blockquote className="mt-2 rounded-2xl bg-[var(--accent-ochre-soft)] p-3.5">
+                        <p className="font-serif text-sm italic leading-relaxed text-[var(--text-primary)]">
+                          {formatRussianQuote(section.quote.text)}
+                        </p>
+                        <footer className="mt-1.5 text-xs font-medium text-[var(--text-secondary)]">
+                          — {section.quote.author}
+                        </footer>
+                      </blockquote>
+                    ) : (
+                      <div className="mt-2 rounded-2xl bg-[var(--accent-ochre-soft)] p-3.5">
+                        <p className="font-serif text-sm leading-relaxed text-[var(--text-primary)]">
+                          {section.quote.text}
+                        </p>
+                      </div>
+                    )
                   )}
                 </div>
               </Card>
@@ -186,7 +194,7 @@ export function SchoolPage({
             <div className="space-y-2">
               <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
                 Выберите трудность, с которой столкнулись сейчас — здесь собраны
-                {` ${MENTOR_TIPS.length}`} советов святых отцов и практических шагов.
+                {` ${MENTOR_TIPS.length}`} трезвых советов и практических шагов.
               </p>
 
               <div className="flex flex-wrap gap-1.5">
@@ -242,14 +250,22 @@ export function SchoolPage({
                       {tip.title}
                     </h2>
 
-                    <blockquote className="rounded-xl bg-[var(--accent-ochre-soft)] px-3.5 py-2.5">
-                      <p className="font-serif text-sm italic leading-relaxed text-[var(--text-primary)]">
-                        {formatRussianQuote(tip.quote.text)}
-                      </p>
-                      <footer className="mt-1 text-xs font-medium text-[var(--text-secondary)]">
-                        — {tip.quote.author}
-                      </footer>
-                    </blockquote>
+                    {tip.quote.author ? (
+                      <blockquote className="rounded-xl bg-[var(--accent-ochre-soft)] px-3.5 py-2.5">
+                        <p className="font-serif text-sm italic leading-relaxed text-[var(--text-primary)]">
+                          {formatRussianQuote(tip.quote.text)}
+                        </p>
+                        <footer className="mt-1 text-xs font-medium text-[var(--text-secondary)]">
+                          — {tip.quote.author}
+                        </footer>
+                      </blockquote>
+                    ) : (
+                      <div className="rounded-xl bg-[var(--accent-ochre-soft)] px-3.5 py-2.5">
+                        <p className="font-serif text-sm leading-relaxed text-[var(--text-primary)]">
+                          {tip.quote.text}
+                        </p>
+                      </div>
+                    )}
 
                     <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
                       {tip.advice}

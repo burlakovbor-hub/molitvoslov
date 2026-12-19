@@ -3,18 +3,21 @@ import { Card, ChevronDownIcon, RubricLabel } from '../ui';
 
 interface HistoricalContextBoxProps {
   text?: string;
+  summary?: string;
   label?: string;
   defaultOpen?: boolean;
 }
 
 export function HistoricalContextBox({
   text,
+  summary,
   label = 'Что здесь происходит',
   defaultOpen = true,
 }: HistoricalContextBoxProps) {
   const [isOpen, setIsOpen] = useState(defaultOpen);
-  const trimmed = text?.trim();
-  if (!trimmed) return null;
+  const trimmedText = text?.trim();
+  const trimmedSummary = summary?.trim();
+  if (!trimmedText && !trimmedSummary) return null;
 
   return (
     <Card tone="default" variant="stone" padding="none" className="overflow-hidden">
@@ -33,8 +36,13 @@ export function HistoricalContextBox({
         />
       </button>
       {isOpen && (
-        <div className="border-t border-[var(--border-soft)] px-4 py-3 text-[13px] leading-relaxed text-[var(--text-secondary)]">
-          {trimmed}
+        <div className="space-y-2.5 border-t border-[var(--border-soft)] px-4 py-3 text-[13px] leading-relaxed text-[var(--text-secondary)]">
+          {trimmedSummary && (
+            <p className="font-medium text-[var(--text-primary)]">
+              {trimmedSummary}
+            </p>
+          )}
+          {trimmedText && <p>{trimmedText}</p>}
         </div>
       )}
     </Card>

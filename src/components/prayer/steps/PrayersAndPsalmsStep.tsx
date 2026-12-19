@@ -162,16 +162,6 @@ export function PrayersAndPsalmsStep({
                 </button>
               </header>
 
-              {showPastoralRemarks && psalm.athanasiusNote && (
-                <aside className="rounded-xl border border-[var(--border-soft)] bg-[var(--bg-card)]/75 px-3.5 py-2.5 text-xs leading-relaxed text-[var(--text-secondary)]">
-                  {psalm.athanasiusNote}
-                </aside>
-              )}
-
-              {showPastoralRemarks && psalm.introRemark && (
-                <PastoralRemarkCallout remark={psalm.introRemark} />
-              )}
-
               <BreathTextRenderer
                 stanzas={psalm.stanzas}
                 showBreathFormatting={showBreathFormatting}
@@ -179,8 +169,13 @@ export function PrayersAndPsalmsStep({
                 dropCap
               />
 
-              {psalm.historicalContext && (
-                <HistoricalContextBox text={psalm.historicalContext} />
+              {(psalm.athanasiusNote || psalm.historicalContext) && (
+                <HistoricalContextBox
+                  label="О чём этот псалом · контекст"
+                  summary={psalm.athanasiusNote}
+                  text={psalm.historicalContext}
+                  defaultOpen={false}
+                />
               )}
             </article>
           </div>
